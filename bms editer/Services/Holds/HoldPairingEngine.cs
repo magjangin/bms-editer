@@ -18,11 +18,33 @@ public static class HoldPairingEngine
         IReadOnlyDictionary<string, string> wavTexts,
         GameProfile? profile)
     {
-        if (profile is null || profile.IsNone || profile.HoldRules.Count == 0 || notes.Count == 0)
+        if (profile is null || profile.IsNone || notes.Count == 0)
             return HoldPairingResult.Empty;
 
         var links = new List<HoldLink>();
         var diagnostics = new List<HoldDiagnostic>();
+
+        // 프로파일이 사용하는 채널 목록이 명시되어 있으면, 그 밖의 채널에 놓인 노트를 경고한다.
+        // 게임에서 조용히 무시되거나 연출용으로 쓰이는 채널에 실수로 찍는 것을 방지한다.
+        if (profile.Lanes.Count > 0)
+        {
+            var activeChannels = new HashSet<string>(
+                profile.Lanes.Select(l => l.Channel),
+                StringComparer.OrdinalIgnoreCase);
+
+            foreach (var note in notes)
+            {
+                if (!activeChannels.Contains(note.LaneId))
+                {
+                    diagnostics.Add(new HoldDiagnostic(
+                        HoldDiagnosticKind.UnusedChannel,
+                        HoldDiagnosticSeverity.Warning,
+                        note,
+                        "Channel",
+                        $"{profile.DisplayName}에서 사용하지 않는 레인({note.LaneId})입니다. 게임에서 무시될 수 있습니다."));
+                }
+            }
+        }
 
         foreach (var rule in profile.HoldRules)
         {

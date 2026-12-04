@@ -33,7 +33,22 @@ public sealed partial class MainWindowViewModel
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProfileVerificationText))]
     [NotifyPropertyChangedFor(nameof(IsProfileAssumed))]
+    [NotifyPropertyChangedFor(nameof(HasProfileLanes))]
     private GameProfile _selectedProfile = GameProfile.None;
+
+    // 선택한 프로파일에서 쓰지 않는 레인을 격자에서 숨길지 여부.
+    // 노트가 이미 배치된 비활성 레인은 실수로 보이지 않게 되지 않도록 숨김이 켜져 있어도 유지한다.
+    [ObservableProperty]
+    private bool _hideUnusedLanes;
+
+    public bool HasProfileLanes => SelectedProfile is { IsNone: false, Lanes.Count: > 0 };
+
+    public IReadOnlyList<LaneDefinition> DisplayLanes { get; private set; } = LaneDefinition.CreateDefault();
+
+    partial void OnHideUnusedLanesChanged(bool value)
+    {
+        RebuildDisplayLanes();
+    }
 
     public HoldProfileOrigin ProfileOrigin { get; private set; }
 
@@ -57,7 +72,83 @@ public sealed partial class MainWindowViewModel
             MarkDirty();
         }
 
+        RebuildDisplayLanes();
         RecomputeHolds();
+    }
+
+    // 프로파일의 레인 구성과 HideUnusedLanes 설정에 맞춰 격자·검색·통계에 보여줄 레인 목록을 만든다.
+    // Chart.Lanes(표준 저장 순서)는 건드리지 않아 저장 라운드트립 순서를 보존한다.
+    // 구성이 실제로 바뀔 때만 새 배열로 교체해 NoteRenderIndex 캐시 무효화를 최소화한다.
+    private void RebuildDisplayLanes()
+    {
+        var baseLanes = Chart.Lanes;
+        var profile = SelectedProfile;
+        List<LaneDefinition> next;
+
+        if (profile is null || profile.IsNone || profile.Lanes.Count == 0)
+        {
+            next = new List<LaneDefinition>(baseLanes);
+        }
+        else
+        {
+            next = new List<LaneDefinition>(profile.Lanes.Count + baseLanes.Count);
+            var activeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var pl in profile.Lanes)
+            {
+                if (string.IsNullOrWhiteSpace(pl.Channel))
+                    continue;
+
+                var id = pl.Channel.Trim().ToUpperInvariant();
+                if (!activeIds.Add(id))
+                    continue;
+
+                var header = string.IsNullOrWhiteSpace(pl.Label) ? id : pl.Label;
+                var color = string.IsNullOrWhiteSpace(pl.Color) ? null : pl.Color;
+                next.Add(new LaneDefinition(id, header, IsActive: true, ColorHint: color));
+            }
+
+            HashSet<string>? occupiedUnused = null;
+            if (HideUnusedLanes && Chart.Notes.Count > 0)
+            {
+                occupiedUnused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var note in Chart.Notes)
+                {
+                    if (!activeIds.Contains(note.LaneId))
+                        occupiedUnused.Add(note.LaneId);
+                }
+            }
+
+            foreach (var lane in baseLanes)
+            {
+                if (activeIds.Contains(lane.Id))
+                    continue;
+
+                if (HideUnusedLanes && (occupiedUnused is null || !occupiedUnused.Contains(lane.Id)))
+                    continue;
+
+                next.Add(new LaneDefinition(lane.Id, lane.Header, IsActive: false));
+            }
+        }
+
+        if (DisplayLanes.Count == next.Count)
+        {
+            var same = true;
+            for (var i = 0; i < next.Count; i++)
+            {
+                if (DisplayLanes[i] != next[i])
+                {
+                    same = false;
+                    break;
+                }
+            }
+
+            if (same)
+                return;
+        }
+
+        DisplayLanes = next.ToArray();
+        OnPropertyChanged(nameof(DisplayLanes));
     }
 
     // 문서를 열거나 비울 때 프로파일을 정한다.
@@ -100,6 +191,7 @@ public sealed partial class MainWindowViewModel
         SetProfileOrigin(origin);
 
         // 같은 프로파일이면 위 대입이 변경 알림을 내지 않는다. 노트는 바뀌었으니 직접 다시 읽는다.
+        RebuildDisplayLanes();
         RecomputeHolds();
     }
 
@@ -194,6 +286,9 @@ public sealed partial class MainWindowViewModel
             _isHoldRecomputePending = true;
             return;
         }
+
+        if (HideUnusedLanes && HasProfileLanes)
+            RebuildDisplayLanes();
 
         if ((SelectedProfile is null || SelectedProfile.IsNone)
             && HoldResult.Links.Count == 0

@@ -5,6 +5,14 @@
   "source": "GRC2 / Parsers/BmsNoteDataParser.cs · Processors/HoldNoteProcessor.cs MatchHoldNotes · Processors/FairyNoteProcessor.cs RunPrimaryFairyMatch",
   "note": "키음 코드 02=홀드 시작, 19=끝, 11~18=페어리 시작(8방향), 1A/1B=페어리 끝. 홀드는 끝 노트를 소비하지 않아 시작 여러 개가 같은 끝을 쓸 수 있습니다. 페어리는 줄을 세워 가장 오래 기다린 시작과 짝짓습니다. 채널 13은 노트 채널이 아닙니다.",
   "pathHints": [ "GUNVOLT RECORDS Cychronicle", "GUNVOLT" ],
+  "lanes": [
+    { "channel": "16", "label": "L1" },
+    { "channel": "11", "label": "L2" },
+    { "channel": "12", "label": "L3" },
+    { "channel": "14", "label": "R1" },
+    { "channel": "15", "label": "R2" },
+    { "channel": "18", "label": "R3" }
+  ],
   "holdRules": [
     {
       "kind": "Hold",
