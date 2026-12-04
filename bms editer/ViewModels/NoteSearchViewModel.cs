@@ -21,7 +21,9 @@ public sealed partial class LaneFilterItem : ObservableObject
     public LaneFilterItem(LaneDefinition lane)
     {
         LaneId = lane.Id;
-        Header = lane.Header;
+        Header = string.Equals(lane.Header, lane.Id, StringComparison.OrdinalIgnoreCase)
+            ? lane.Header
+            : $"{lane.Header} ({lane.Id})";
     }
 }
 
@@ -50,10 +52,7 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
 
     public NoteSearchViewModel(MainWindowViewModel owner) : base(owner)
     {
-        foreach (var lane in owner.Chart.Lanes)
-        {
-            Lanes.Add(new LaneFilterItem(lane));
-        }
+        SyncLanes();
 
         _lastKeyWidth = KeyWidth;
         _wavKeyFrom = ToBase36(1);
@@ -139,6 +138,26 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
         {
             RecomputeFilterUsability(notify: true);
             SyncKeyWidthRangeIfDefault();
+        }
+        else if (propertyName == nameof(MainWindowViewModel.DisplayLanes))
+        {
+            SyncLanes();
+        }
+    }
+
+    private void SyncLanes()
+    {
+        var previous = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Lanes)
+            previous[item.LaneId] = item.IsIncluded;
+
+        Lanes.Clear();
+        foreach (var lane in Owner.DisplayLanes)
+        {
+            var item = new LaneFilterItem(lane);
+            if (previous.TryGetValue(lane.Id, out var included))
+                item.IsIncluded = included;
+            Lanes.Add(item);
         }
     }
 

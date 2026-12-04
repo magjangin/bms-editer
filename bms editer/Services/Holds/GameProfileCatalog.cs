@@ -182,6 +182,7 @@ public sealed class GameProfileCatalog
         profile.Source ??= "";
         profile.Note ??= "";
         profile.PathHints = WithoutNulls(profile.PathHints);
+        profile.Lanes = NormalizeLanes(profile.Lanes);
         profile.HoldRules ??= new();
 
         foreach (var rule in profile.HoldRules)
@@ -235,6 +236,33 @@ public sealed class GameProfileCatalog
 
     private static List<string> WithoutNulls(List<string>? values) =>
         values?.Where(value => value is not null).ToList() ?? new();
+
+    private static List<ProfileLane> NormalizeLanes(List<ProfileLane>? lanes)
+    {
+        if (lanes is null)
+            return new();
+
+        var result = new List<ProfileLane>(lanes.Count);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var lane in lanes)
+        {
+            if (lane is null || string.IsNullOrWhiteSpace(lane.Channel))
+                continue;
+
+            var channel = lane.Channel.Trim().ToUpperInvariant();
+            if (!seen.Add(channel))
+                continue;
+
+            result.Add(new ProfileLane
+            {
+                Channel = channel,
+                Label = (lane.Label ?? "").Trim(),
+                Color = (lane.Color ?? "").Trim(),
+            });
+        }
+
+        return result;
+    }
 
     public GameProfile? Find(string? id) =>
         string.IsNullOrWhiteSpace(id)

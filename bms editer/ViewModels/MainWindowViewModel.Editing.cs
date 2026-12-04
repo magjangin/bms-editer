@@ -294,7 +294,7 @@ public sealed partial class MainWindowViewModel
         if (_selectedNotes.Count == 0) return;
 
         var split = Math.Max(1, BeatSplit);
-        var lanes = Chart.Lanes;
+        var lanes = DisplayLanes;
 
         // "수직위치 고정"이 켜져 있으면 시간 위치는 건드리지 않는다. 레인만 옮긴다.
         // (세로 뷰에서 세로축이 곧 시간축이라 체크박스 이름이 이렇게 붙어 있다)
