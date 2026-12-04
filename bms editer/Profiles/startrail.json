@@ -5,6 +5,15 @@
   "source": "sxtg2 / sxtg2-mod/Loaders/BmsParser.cs — NoteTypeMapping · TryResolveLane · PairHoldNotes",
   "note": "키음 값 02=롱노트 시작, 03=끝, 04=게이트 열림, 05=닫힘. 레인마다 대기 칸이 하나뿐이라 끝이 오기 전에 시작이 또 오면 앞 시작을 버립니다. 게이트는 채널과 무관하게 게임 레인 하나(9번)로 모여 짝지어집니다.",
   "pathHints": [ "Sixtar Gate STARTRAIL", "STARTRAIL" ],
+  "lanes": [
+    { "channel": "16", "label": "16" },
+    { "channel": "11", "label": "11" },
+    { "channel": "12", "label": "12" },
+    { "channel": "13", "label": "13" },
+    { "channel": "14", "label": "14" },
+    { "channel": "15", "label": "15" },
+    { "channel": "18", "label": "18" }
+  ],
   "holdRules": [
     {
       "kind": "Hold",

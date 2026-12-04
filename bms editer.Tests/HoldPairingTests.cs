@@ -111,7 +111,8 @@ public sealed class HoldPairingTests
         var result = Pair("deflate", DeflateWavs, Note("15", 1.0, "00B"), Note("15", 2.0, "00A"));
 
         Assert.Empty(result.Links);
-        Assert.Empty(result.Diagnostics);
+        Assert.Equal(2, result.Diagnostics.Count);
+        Assert.All(result.Diagnostics, d => Assert.Equal(HoldDiagnosticKind.UnusedChannel, d.Kind));
     }
 
     // ── 스타게이저 ─────────────────────────────────────────────────────────
@@ -201,7 +202,8 @@ public sealed class HoldPairingTests
         var result = Pair("gunvolt", NoWavs, Note("13", 1.0, "02"), Note("13", 2.0, "19"));
 
         Assert.Empty(result.Links);
-        Assert.Empty(result.Diagnostics);
+        Assert.Equal(2, result.Diagnostics.Count);
+        Assert.All(result.Diagnostics, d => Assert.Equal(HoldDiagnosticKind.UnusedChannel, d.Kind));
     }
 
     [Fact]
@@ -427,7 +429,8 @@ public sealed class HoldPairingTests
             Note("18", 1.0, "06"), Note("18", 2.0, "07"));
 
         Assert.Empty(result.Links);
-        Assert.Empty(result.Diagnostics);
+        Assert.Equal(4, result.Diagnostics.Count);
+        Assert.All(result.Diagnostics, d => Assert.Equal(HoldDiagnosticKind.UnusedChannel, d.Kind));
     }
 
     [Fact]

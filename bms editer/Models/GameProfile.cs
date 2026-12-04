@@ -25,6 +25,10 @@ public sealed class GameProfile
     // 차트 경로의 폴더 이름에 이 글자가 들어 있으면 이 게임으로 추정한다.
     public List<string> PathHints { get; set; } = new();
 
+    // 게임이 실제로 사용하는 레인 구성(순서·표시 라벨·색상 힌트).
+    // 비어 있으면 기본 7레인(16, 11~15, 18)을 모두 활성 레인으로 본다.
+    public List<ProfileLane> Lanes { get; set; } = new();
+
     public List<HoldRule> HoldRules { get; set; } = new();
 
     // 파일명 앞자리 UID 로 노트 종류를 정하는 게임만 쓴다.
@@ -33,6 +37,19 @@ public sealed class GameProfile
     public bool IsNone => string.IsNullOrEmpty(Id);
 
     public override string ToString() => DisplayName;
+}
+
+public sealed class ProfileLane
+{
+    // BMS 채널 ID (예: "16", "11"~"15", "18").
+    public string Channel { get; set; } = "";
+
+    // 격자 헤더에 표시할 게임 기준 라벨 (예: "↙", "드롭", "L1"). 비어 있으면 Channel 을 그대로 쓴다.
+    public string Label { get; set; } = "";
+
+    // 노트 채움색 힌트 ("Red", "Blue", "White", "Yellow", "Cyan", "Pink", "Green" 또는 "#RRGGBB").
+    // 비어 있으면 기본 채널 색상 규칙을 따른다.
+    public string Color { get; set; } = "";
 }
 
 public enum ProfileVerification

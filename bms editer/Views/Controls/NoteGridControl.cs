@@ -142,8 +142,46 @@ public sealed partial class NoteGridControl : TimelineControlBase
     private static readonly IBrush ScratchNoteBrush = new SolidColorBrush(Color.FromRgb(230, 40, 40)).ToImmutable();
     private static readonly IBrush BlackKeyNoteBrush = new SolidColorBrush(Color.FromRgb(40, 140, 230)).ToImmutable();
     private static readonly IBrush WhiteKeyNoteBrush = new SolidColorBrush(Color.FromRgb(240, 240, 240)).ToImmutable();
+    private static readonly IBrush YellowNoteBrush = new SolidColorBrush(Color.FromRgb(245, 200, 45)).ToImmutable();
+    private static readonly IBrush CyanNoteBrush = new SolidColorBrush(Color.FromRgb(55, 210, 235)).ToImmutable();
+    private static readonly IBrush PinkNoteBrush = new SolidColorBrush(Color.FromRgb(245, 110, 185)).ToImmutable();
+    private static readonly IBrush GreenNoteBrush = new SolidColorBrush(Color.FromRgb(85, 215, 105)).ToImmutable();
+    private static readonly Dictionary<string, IBrush> CustomNoteBrushes = new(StringComparer.OrdinalIgnoreCase);
 
-    // 노트 채움색도 세 가지뿐이라 나눠 쓴다. 예전에는 노트마다 새로 만들었다.
+    // 노트 채움색도 정적 불변 브러시를 나눠 쓴다. 프로파일 색상 힌트가 있으면 우선 적용한다.
+    private static IBrush GetNoteBrush(LaneDefinition lane)
+    {
+        if (!string.IsNullOrWhiteSpace(lane.ColorHint))
+        {
+            var hint = lane.ColorHint.Trim();
+            switch (hint.ToUpperInvariant())
+            {
+                case "RED": return ScratchNoteBrush;
+                case "BLUE": return BlackKeyNoteBrush;
+                case "WHITE": return WhiteKeyNoteBrush;
+                case "YELLOW": return YellowNoteBrush;
+                case "CYAN": return CyanNoteBrush;
+                case "PINK": return PinkNoteBrush;
+                case "GREEN": return GreenNoteBrush;
+            }
+
+            lock (CustomNoteBrushes)
+            {
+                if (CustomNoteBrushes.TryGetValue(hint, out var cached))
+                    return cached;
+
+                if (Color.TryParse(hint, out var parsed))
+                {
+                    var brush = new SolidColorBrush(parsed).ToImmutable();
+                    CustomNoteBrushes[hint] = brush;
+                    return brush;
+                }
+            }
+        }
+
+        return GetNoteBrush(lane.Id);
+    }
+
     private static IBrush GetNoteBrush(string laneId) => laneId switch
     {
         "16" => ScratchNoteBrush,                          // 스크래치는 빨강
@@ -153,11 +191,13 @@ public sealed partial class NoteGridControl : TimelineControlBase
 
     // 격자 펜과 배경도 매 프레임 새로 만들 이유가 없다.
     private static readonly IBrush GridBackgroundBrush = new SolidColorBrush(Color.FromArgb(40, 30, 60, 120)).ToImmutable();
+    private static readonly IBrush InactiveLaneBrush = new SolidColorBrush(Color.FromArgb(145, 10, 12, 16)).ToImmutable();
     private static readonly IPen LanePen = new Pen(Brushes.DimGray, 1).ToImmutable();
     private static readonly IPen SubBeatPen = new Pen(new SolidColorBrush(Color.FromArgb(55, 150, 160, 170)), 1).ToImmutable();
     private static readonly IPen BeatPen = new Pen(new SolidColorBrush(Color.FromArgb(120, 190, 200, 210)), 1).ToImmutable();
     private static readonly IPen MeasurePen = new Pen(Brushes.White, 1.5).ToImmutable();
-    private static readonly IBrush LaneHeaderBrush = new SolidColorBrush(Color.FromArgb(140, 200, 200, 200)).ToImmutable();
+    private static readonly IBrush LaneHeaderBrush = new SolidColorBrush(Color.FromArgb(165, 220, 220, 220)).ToImmutable();
+    private static readonly IBrush InactiveLaneHeaderBrush = new SolidColorBrush(Color.FromArgb(80, 160, 160, 160)).ToImmutable();
     private static readonly IBrush DragFillBrush = new SolidColorBrush(Color.FromArgb(60, 255, 220, 60)).ToImmutable();
     private static readonly IPen DragOutlinePen = new Pen(Brushes.Yellow, 1).ToImmutable();
     private static readonly Typeface LaneHeaderTypeface = new("Inter, Arial, sans-serif");
@@ -223,22 +263,32 @@ public sealed partial class NoteGridControl : TimelineControlBase
         AffectsMeasure<NoteGridControl>(LanesProperty, LaneWidthProperty);
     }
 
-    private readonly Dictionary<string, FormattedText> _laneHeaderFormattedTextCache = new();
+    private readonly Dictionary<(string Text, bool IsActive), FormattedText> _laneHeaderFormattedTextCache = new();
     private HashSet<BmsNote>? _cachedSelectedSet;
     private IReadOnlyList<BmsNote>? _lastObservedSelectedNotes;
 
-    private FormattedText GetOrCreateLaneHeaderFormattedText(string header)
+    private FormattedText GetOrCreateLaneHeaderFormattedText(LaneDefinition lane, bool isHorizontal)
     {
-        if (!_laneHeaderFormattedTextCache.TryGetValue(header, out var text))
+        var label = string.Equals(lane.Header, lane.Id, StringComparison.OrdinalIgnoreCase)
+            ? lane.Header
+            : isHorizontal
+                ? $"{lane.Header} {lane.Id}"
+                : $"{lane.Header}\n{lane.Id}";
+
+        var key = (label, lane.IsActive);
+        if (!_laneHeaderFormattedTextCache.TryGetValue(key, out var text))
         {
             text = new FormattedText(
-                header,
+                label,
                 System.Globalization.CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight,
                 LaneHeaderTypeface,
-                12.0,
-                LaneHeaderBrush);
-            _laneHeaderFormattedTextCache[header] = text;
+                11.5,
+                lane.IsActive ? LaneHeaderBrush : InactiveLaneHeaderBrush)
+            {
+                TextAlignment = TextAlignment.Center,
+            };
+            _laneHeaderFormattedTextCache[key] = text;
         }
         return text;
     }
@@ -292,6 +342,18 @@ public sealed partial class NoteGridControl : TimelineControlBase
             context.FillRectangle(Brushes.Black, visRect);
             context.FillRectangle(GridBackgroundBrush, visRect);
 
+            // 프로파일에서 사용하지 않는 비활성 레인은 어둡게 음영 처리해 실수 배치를 방지한다.
+            for (var i = 0; i < lanes.Count; i++)
+            {
+                if (lanes[i].IsActive)
+                    continue;
+
+                var inactiveRect = IsHorizontalView
+                    ? new Rect(visStart, i * laneThickness, visEnd - visStart, laneThickness)
+                    : new Rect(i * laneThickness, visStart, laneThickness, visEnd - visStart);
+                context.FillRectangle(InactiveLaneBrush, inactiveRect);
+            }
+
             var thicknessOffset = 0.0;
             for (var i = 0; i <= lanes.Count; i++)
             {
@@ -328,14 +390,14 @@ public sealed partial class NoteGridControl : TimelineControlBase
             }
         }
 
-        // 래인 번호(채널 번호) 텍스트 그리기 (보이는 구간에 걸칠 때만)
+        // 래인 번호(채널 번호·프로파일 라벨) 텍스트 그리기 (보이는 구간에 걸칠 때만)
         var headerPos = IsHorizontalView ? 8.0 : totalHeight - 8.0;
         if (headerPos >= minPos - 40 && headerPos <= maxPos + 40)
         {
             for (var i = 0; i < lanes.Count; i++)
             {
                 var lane = lanes[i];
-                var formattedText = GetOrCreateLaneHeaderFormattedText(lane.Header);
+                var formattedText = GetOrCreateLaneHeaderFormattedText(lane, IsHorizontalView);
 
                 if (IsHorizontalView)
                 {
@@ -345,7 +407,7 @@ public sealed partial class NoteGridControl : TimelineControlBase
                 else
                 {
                     var laneX = (i * laneThickness) + (laneThickness - formattedText.Width) / 2;
-                    context.DrawText(formattedText, new Point(laneX, totalHeight - formattedText.Height - 8));
+                    context.DrawText(formattedText, new Point(laneX, totalHeight - formattedText.Height - 6));
                 }
             }
         }
@@ -378,8 +440,9 @@ public sealed partial class NoteGridControl : TimelineControlBase
                     break;
 
                 var note = noteIndex.Notes[index];
-                var noteBrush = GetNoteBrush(note.LaneId);
-                var laneOffset = noteIndex.LaneIndices[index] * laneThickness;
+                var laneIdx = noteIndex.LaneIndices[index];
+                var noteBrush = GetNoteBrush(lanes[laneIdx]);
+                var laneOffset = laneIdx * laneThickness;
                 var isUnregistered = noteIndex.IsUnregisteredWav[index];
                 var currentPen = isUnregistered ? UnregisteredOutlinePen : NoteOutlinePen;
 

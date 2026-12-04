@@ -35,6 +35,9 @@ public enum HoldDiagnosticKind
 
     // 시작과 끝이 같은 자리다.
     ZeroLength,
+
+    // 선택한 게임 프로파일이 사용하지 않는 레인(채널)에 노트가 배치되어 있다.
+    UnusedChannel,
 }
 
 public enum HoldDiagnosticSeverity
