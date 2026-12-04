@@ -45,7 +45,7 @@ public partial class NoteStatsViewModel : OwnerObservingViewModel
 
     protected override void OnOwnerPropertyChanged(string? propertyName)
     {
-        if (propertyName == nameof(MainWindowViewModel.Notes))
+        if (propertyName is nameof(MainWindowViewModel.Notes) or nameof(MainWindowViewModel.DisplayLanes))
             Refresh();
     }
 
@@ -94,8 +94,16 @@ public partial class NoteStatsViewModel : OwnerObservingViewModel
 
         OnBeforeRefresh();
 
-        Stats = chart.Lanes
-            .Select(lane => new LaneNoteStat(lane.Id, lane.Header, laneCounts.GetValueOrDefault(lane.Id)))
+        Stats = Owner.DisplayLanes
+            .Select(lane =>
+            {
+                var header = string.Equals(lane.Header, lane.Id, StringComparison.OrdinalIgnoreCase)
+                    ? lane.Header
+                    : $"{lane.Header} ({lane.Id})";
+                if (!lane.IsActive)
+                    header += " [미사용]";
+                return new LaneNoteStat(lane.Id, header, laneCounts.GetValueOrDefault(lane.Id));
+            })
             .Where(stat => stat.Count > 0)
             .ToList();
 

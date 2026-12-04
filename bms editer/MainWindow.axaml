@@ -119,7 +119,7 @@
                         IsGridSyncFlashVisible="{Binding IsGridSyncFlashVisible}"
                         IsHorizontalView="{Binding IsHorizontalView}" />
                     <controls:NoteGridControl
-                        Lanes="{Binding Chart.Lanes}"
+                        Lanes="{Binding DisplayLanes}"
                         MeasureCount="{Binding MeasureCount}"
                         RowHeight="{Binding RowHeight}"
                         VerticalZoom="{Binding VerticalZoom}"
@@ -213,6 +213,11 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <TextBlock Text="{Binding ProfileOriginText}" TextWrapping="Wrap" Opacity="0.7" />
+                        <CheckBox Content="안 쓰는 레인 숨기기"
+                                  IsChecked="{Binding HideUnusedLanes}"
+                                  IsVisible="{Binding HasProfileLanes}"
+                                  Focusable="False"
+                                  ToolTip.Tip="선택한 게임 프로파일에서 사용하지 않는 레인을 격자에서 숨깁니다. 이미 노트가 배치된 레인은 안전을 위해 계속 표시됩니다" />
                         <TextBlock Text="{Binding ProfileVerificationText}" TextWrapping="Wrap" Opacity="0.85"
                                    IsVisible="{Binding !IsProfileAssumed}" />
                         <TextBlock Text="{Binding ProfileVerificationText}" TextWrapping="Wrap" Foreground="Orange"

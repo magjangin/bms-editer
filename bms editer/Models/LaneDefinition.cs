@@ -2,7 +2,11 @@ using System.Collections.Generic;
 
 namespace bms_editer.Models;
 
-public sealed record LaneDefinition(string Id, string Header)
+public sealed record LaneDefinition(
+    string Id,
+    string Header,
+    bool IsActive = true,
+    string? ColorHint = null)
 {
     public static IReadOnlyList<LaneDefinition> CreateDefault()
     {

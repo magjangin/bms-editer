@@ -5,6 +5,13 @@
   "source": "DEFLATE custom chart / Core/Bms/BmsParser.cs — PairHoldNotesByKeysound",
   "note": "파일명 키워드는 부분 일치이고 끝 키워드를 먼저 봅니다. 시작마다 같은 채널에서 뒤에 있는 아직 안 쓴 끝 중 가장 가까운 것 하나와 짝짓습니다.",
   "pathHints": [ "DEFLATE" ],
+  "lanes": [
+    { "channel": "16", "label": "1" },
+    { "channel": "11", "label": "2" },
+    { "channel": "12", "label": "3" },
+    { "channel": "13", "label": "4" },
+    { "channel": "14", "label": "드롭", "color": "Yellow" }
+  ],
   "holdRules": [
     {
       "kind": "Hold",
