@@ -4,7 +4,7 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
-## [0.2.0] - 2026-11-27
+## [0.2.0] - 2026-12-05
 
 ### 고침
 - 음원보다 긴 차트에서 음원 뒤쪽 마디와 노트가 격자 밖으로 잘리고, 재생이 음원 끝에서 멈춰 뒷부분 키음을 들을 수 없던 문제 해결. 마디 끝까지 타임라인과 격자가 확장되고 키음 재생이 이어집니다. (P-6)
@@ -13,7 +13,8 @@
 
 ### 추가·개선
 - 타임라인 전체 길이 및 재생 지속 시간 단일 공식 동기화 (`TotalTimelineDurationSeconds`, `EffectivePlaybackDuration`).
-- 단위 및 회귀 방지 테스트 추가 (전체 테스트 561개 100% 통과).
+- 게임 프로파일별 레인 구성: 내장 프로파일 7종(STARTRAIL·STARGAZER·GUNVOLT·Muse Dash·DEFLATE·PUMP IT UP RISE·UNBEATABLE)이 레인 순서·라벨·색상·미사용 레인을 정의하고, 격자 헤더·노트 색상·노트 검색·통계에 반영됩니다. 프로파일이 쓰지 않는 채널에 노트가 있으면 진단으로 알려 줍니다.
+- 단위 및 회귀 방지 테스트 추가 (전체 테스트 572개 100% 통과).
 
 ## [0.1.9] - 2026-11-26
 
