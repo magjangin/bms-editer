@@ -42,8 +42,15 @@ public partial class MainWindow
         _autoSaveTimer = new DispatcherTimer { Interval = AutoSaveInterval };
         _autoSaveTimer.Tick += async (_, _) =>
         {
-            if (DataContext is MainWindowViewModel current)
-                await current.AutoSaveInBackgroundAsync();
+            try
+            {
+                if (DataContext is MainWindowViewModel current)
+                    await current.AutoSaveInBackgroundAsync();
+            }
+            catch (Exception ex)
+            {
+                Log(ex, "자동 저장");
+            }
         };
         _autoSaveTimer.Start();
 
@@ -158,7 +165,14 @@ public partial class MainWindow
             }
         }
 
-        await OpenStartupFileAsync(vm);
+        try
+        {
+            await OpenStartupFileAsync(vm);
+        }
+        catch (Exception ex)
+        {
+            Log(ex, "시작 파일 열기");
+        }
     }
 
     private async Task OfferRecoveryAsync(
