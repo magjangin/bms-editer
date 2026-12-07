@@ -46,45 +46,52 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel vm)
             return;
 
-        var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).Where(p => !string.IsNullOrEmpty(p)).ToArray();
-        if (files is null || files.Length == 0)
-            return;
-
-        var first = files[0]!;
-        if (Directory.Exists(first))
+        try
         {
-            // 저장 안 한 작업이 있으면 LoadFolderMediaAsync 가 열 차트를 찾은 뒤에 묻는다.
-            await LoadFolderMediaAsync(vm, first);
-            return;
-        }
-
-        if (HasExtension(first, BmsExtensions))
-        {
-            if (!await vm.ConfirmDiscardIfNeededAsync("현재 작업 중인 내용이 모두 사라집니다.\n새 파일을 열까요?"))
+            var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).Where(p => !string.IsNullOrEmpty(p)).ToArray();
+            if (files is null || files.Length == 0)
                 return;
 
-            if (vm.LoadBms(first))
+            var first = files[0]!;
+            if (Directory.Exists(first))
+            {
+                // 저장 안 한 작업이 있으면 LoadFolderMediaAsync 가 열 차트를 찾은 뒤에 묻는다.
+                await LoadFolderMediaAsync(vm, first);
+                return;
+            }
+
+            if (HasExtension(first, BmsExtensions))
+            {
+                if (!await vm.ConfirmDiscardIfNeededAsync("현재 작업 중인 내용이 모두 사라집니다.\n새 파일을 열까요?"))
+                    return;
+
+                if (vm.LoadBms(first))
+                {
+                    RememberFolder(first);
+                    var dir = Path.GetDirectoryName(first);
+                    if (!string.IsNullOrEmpty(dir))
+                        await LoadCompanionMediaAsync(vm, dir);
+                }
+                else
+                {
+                    await ConfirmWindow.ShowMessageAsync(this, $"차트를 열지 못했습니다.\n\n{vm.LastErrorMessage}", "열기 실패");
+                }
+            }
+            else if (HasExtension(first, OggExtensions))
             {
                 RememberFolder(first);
-                var dir = Path.GetDirectoryName(first);
-                if (!string.IsNullOrEmpty(dir))
-                    await LoadCompanionMediaAsync(vm, dir);
+                if (await vm.LoadOggAsync(first) == OggLoadResult.Failed)
+                    await ConfirmWindow.ShowMessageAsync(this, $"OGG를 불러오지 못했습니다.\n\n{vm.LastErrorMessage}", "OGG 로드 실패");
             }
-            else
+            else if (HasExtension(first, VideoExtensions))
             {
-                await ConfirmWindow.ShowMessageAsync(this, $"차트를 열지 못했습니다.\n\n{vm.LastErrorMessage}", "열기 실패");
+                RememberFolder(first);
+                vm.LoadVideo(first);
             }
         }
-        else if (HasExtension(first, OggExtensions))
+        catch (Exception ex)
         {
-            RememberFolder(first);
-            if (await vm.LoadOggAsync(first) == OggLoadResult.Failed)
-                await ConfirmWindow.ShowMessageAsync(this, $"OGG를 불러오지 못했습니다.\n\n{vm.LastErrorMessage}", "OGG 로드 실패");
-        }
-        else if (HasExtension(first, VideoExtensions))
-        {
-            RememberFolder(first);
-            vm.LoadVideo(first);
+            Log(ex, "파일 끌어다 놓기");
         }
     }
 
