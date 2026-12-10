@@ -184,13 +184,29 @@ public sealed class DocumentSnapshotStore
         if (!Directory.Exists(directory))
             return Array.Empty<SnapshotInfo>();
 
-        return Directory.EnumerateFiles(directory, "*" + MetadataExtension)
-            .Select(metadataPath => ReadSnapshotInfo(metadataPath[..^MetadataExtension.Length]))
-            .OfType<SnapshotInfo>()
-            .Where(info => info.Kind == kind)
-            .OrderByDescending(info => info.SavedAtUtc)
-            .ThenByDescending(info => info.SnapshotPath, StringComparer.Ordinal)
-            .ToList();
+        return ListSnapshotsInDirectory(directory, kind);
+    }
+
+    private static List<SnapshotInfo> ListSnapshotsInDirectory(string directory, SnapshotKind kind)
+    {
+        var list = new List<SnapshotInfo>();
+        foreach (var metadataPath in Directory.EnumerateFiles(directory, "*" + MetadataExtension))
+        {
+            var info = ReadSnapshotInfo(metadataPath[..^MetadataExtension.Length]);
+            if (info is not null && info.Kind == kind)
+                list.Add(info);
+        }
+
+        if (list.Count > 1)
+        {
+            list.Sort(static (a, b) =>
+            {
+                var c = b.SavedAtUtc.CompareTo(a.SavedAtUtc);
+                return c != 0 ? c : StringComparer.Ordinal.Compare(b.SnapshotPath, a.SnapshotPath);
+            });
+        }
+
+        return list;
     }
 
     private SnapshotInfo WriteSnapshotBytes(string? originalPath, byte[] bytes, SnapshotKind kind, int codePage, bool hasPreamble)
@@ -236,19 +252,17 @@ public sealed class DocumentSnapshotStore
     // 종류마다 최근 KeepPerKind 벌만 남긴다. 복구를 기다리는 세션이 가리키는 것은 남긴다.
     private void Prune(string directory, SnapshotKind kind)
     {
+        var snapshots = ListSnapshotsInDirectory(directory, kind);
+        if (snapshots.Count <= KeepPerKind)
+            return;
+
         var referenced = ReferencedSnapshotPaths();
-
-        var stale = Directory.EnumerateFiles(directory, "*" + MetadataExtension)
-            .Select(metadataPath => ReadSnapshotInfo(metadataPath[..^MetadataExtension.Length]))
-            .OfType<SnapshotInfo>()
-            .Where(info => info.Kind == kind)
-            .OrderByDescending(info => info.SavedAtUtc)
-            .ThenByDescending(info => info.SnapshotPath, StringComparer.Ordinal)
-            .Skip(KeepPerKind)
-            .Where(info => !referenced.Contains(info.SnapshotPath));
-
-        foreach (var info in stale)
+        for (var i = KeepPerKind; i < snapshots.Count; i++)
         {
+            var info = snapshots[i];
+            if (referenced.Contains(info.SnapshotPath))
+                continue;
+
             TryDelete(info.SnapshotPath);
             TryDelete(info.SnapshotPath + MetadataExtension);
         }
@@ -328,7 +342,9 @@ public sealed class DocumentSnapshotStore
             found.Add(new AbandonedSession(sessionId, snapshot));
         }
 
-        return found.OrderByDescending(session => session.Snapshot.SavedAtUtc).ToList();
+        if (found.Count > 1)
+            found.Sort(static (a, b) => b.Snapshot.SavedAtUtc.CompareTo(a.Snapshot.SavedAtUtc));
+        return found;
     }
 
     // 복구했거나 버리기로 했다. 다시 묻지 않는다. 스냅숏은 이력으로 남는다.

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using bms_editer.Models;
 
 namespace bms_editer.Services;
@@ -31,18 +30,60 @@ public sealed class ChartTimeline
     private readonly List<double> _measureStartSeconds = new() { 0.0 };
     private readonly List<double> _bpmAtMeasureStart;
 
+    private static readonly Dictionary<int, double> EmptyMeasureLengths = new();
+    private static readonly Dictionary<int, List<BpmChange>> EmptyChangesByMeasure = new();
+
     public ChartTimeline(double baseBpm, IReadOnlyDictionary<int, double> measureLengths, IEnumerable<BpmChange> bpmChanges)
     {
         _baseBpm = double.IsFinite(baseBpm) && baseBpm > 0 ? baseBpm : 120.0;
-        _measureLengths = measureLengths
-            .Where(kv => double.IsFinite(kv.Value) && kv.Value > 0)
-            .ToDictionary(kv => kv.Key, kv => kv.Value);
         _bpmAtMeasureStart = new List<double> { _baseBpm };
 
-        _changesByMeasure = bpmChanges
-            .Where(c => double.IsFinite(c.Bpm) && c.Bpm > 0 && double.IsFinite(c.Position))
-            .GroupBy(c => c.Measure)
-            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Position).ToList());
+        if (measureLengths.Count > 0)
+        {
+            Dictionary<int, double>? filteredLengths = null;
+            foreach (var kv in measureLengths)
+            {
+                if (!double.IsFinite(kv.Value) || kv.Value <= 0)
+                    continue;
+
+                filteredLengths ??= new Dictionary<int, double>(measureLengths.Count);
+                filteredLengths[kv.Key] = kv.Value;
+            }
+            _measureLengths = filteredLengths ?? EmptyMeasureLengths;
+        }
+        else
+        {
+            _measureLengths = EmptyMeasureLengths;
+        }
+
+        Dictionary<int, List<BpmChange>>? groupedChanges = null;
+        foreach (var change in bpmChanges)
+        {
+            if (!double.IsFinite(change.Bpm) || change.Bpm <= 0 || !double.IsFinite(change.Position))
+                continue;
+
+            groupedChanges ??= new Dictionary<int, List<BpmChange>>();
+            if (!groupedChanges.TryGetValue(change.Measure, out var list))
+            {
+                list = new List<BpmChange>();
+                groupedChanges.Add(change.Measure, list);
+            }
+            list.Add(change);
+        }
+
+        if (groupedChanges is not null)
+        {
+            foreach (var list in groupedChanges.Values)
+            {
+                if (list.Count > 1)
+                    list.Sort(static (a, b) => a.Position.CompareTo(b.Position));
+            }
+            _changesByMeasure = groupedChanges;
+        }
+        else
+        {
+            _changesByMeasure = EmptyChangesByMeasure;
+        }
 
         HasBpmChanges = _changesByMeasure.Count > 0;
         HasMeasureLengthChanges = _measureLengths.Count > 0;
@@ -50,7 +91,7 @@ public sealed class ChartTimeline
 
     // BPM 도 마디 길이도 바뀌지 않는 보통의 차트.
     public static ChartTimeline Uniform(double bpm) =>
-        new(bpm, new Dictionary<int, double>(), Array.Empty<BpmChange>());
+        new(bpm, EmptyMeasureLengths, Array.Empty<BpmChange>());
 
     public static ChartTimeline FromChart(BmsChart chart, double baseBpm) =>
         new(baseBpm, chart.MeasureLengths, chart.BpmChanges);
