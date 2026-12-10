@@ -354,6 +354,7 @@ public sealed class OggWaveformControl : TimelineControlBase
         return (from, to);
     }
 
+    private const int MaxMeasureLabelCacheEntries = 512;
     private static readonly Typeface MeasureLabelTypeface = new("Inter, Arial, sans-serif");
     private readonly Dictionary<int, (double Seconds, FormattedText Formatted)> _measureLabelCache = new();
 
@@ -361,6 +362,9 @@ public sealed class OggWaveformControl : TimelineControlBase
     {
         if (_measureLabelCache.TryGetValue(measure, out var cached) && cached.Seconds == seconds)
             return cached.Formatted;
+
+        if (_measureLabelCache.Count >= MaxMeasureLabelCacheEntries)
+            _measureLabelCache.Clear();
 
         var text = $"#{measure:D3} ({seconds:F4}s)";
         var formatted = new FormattedText(
