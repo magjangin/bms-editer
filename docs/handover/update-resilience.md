@@ -17,6 +17,7 @@ v0.2.1 ~ v0.2.15(2026-12-10) 감사에서 정리했습니다. 새 장치를 더�
 * `.github/dependabot.yml` — 매주 월요일 NuGet(앱·테스트 프로젝트)과 GitHub Actions 업데이트 PR.
 * Avalonia* 는 `avalonia` 그룹으로 **한 PR 에서 같이** 올라가고, 메이저(12 → 13)는 API 가 바뀌므로 자동 PR 에서 뺀다. 메이저 이전은 손으로 하고 [dead-ends.md](dead-ends.md) 의 Avalonia 12 관련 항목을 먼저 읽는다.
 * xunit·Test SDK 는 `test-tooling` 그룹. 테스트 도구만 바뀐 PR 은 앱 동작에 영향이 없다.
+* 첫 그룹 업데이트(Avalonia 12.0.5 → 12.2.1, v0.2.16)에서 걸린 것은 테스트 보조 코드의 `Bitmap.Save(string, int?)` obsolete 하나였다(`PngBitmapEncoderOptions.Default` 오버로드로 교체). 앱 코드는 경고 0 으로 그대로 빌드됐다.
 * 모든 업데이트 PR 은 CI(`-warnaserror` 빌드 + 전체 테스트)를 통과해야 머지한다. CI 는 가상 오디오 장치를 깔아 `waveOut` 테스트까지 돈다.
 
 ## 3. CI · 릴리즈
