@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.18] - 2026-12-10
+
+### 추가·개선
+- CI·릴리즈 워크플로의 NuGet 캐시 액션을 `actions/cache` v4 → v6 으로 올렸습니다(Dependabot #9).
+- 전체 테스트 590개 통과.
+
 ## [0.2.17] - 2026-12-10
 
 ### 추가·개선
