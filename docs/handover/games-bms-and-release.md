@@ -28,7 +28,7 @@
   ```powershell
   dotnet build
   ```
-- **테스트** (현재 575개 단위/스모크 테스트 100% 통과 필수. 테스트는 CRLF·`waveOut`을 전제하므로 Windows에서 실행):
+- **테스트** (현재 579개 단위/스모크 테스트 100% 통과 필수. 테스트는 CRLF·`waveOut`을 전제하므로 Windows에서 실행):
   ```powershell
   dotnet test
   ```
