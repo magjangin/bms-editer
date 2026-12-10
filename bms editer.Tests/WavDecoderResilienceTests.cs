@@ -83,4 +83,24 @@ public sealed class WavDecoderResilienceTests : IDisposable
         Assert.NotNull(pcm);
         Assert.Equal(new short[] { 10, 20 }, pcm!.Samples);
     }
+
+    [Theory]
+    [InlineData(0xFFFFFFFFu)]
+    [InlineData(0x80000000u)]
+    [InlineData(0x7FFFFFF0u)]
+    public void 스트리밍_자리표시_data_크기도_파일_끝까지_읽는다(uint placeholder)
+    {
+        var samples = new short[] { 100, -100, 200, -200 };
+        var pcm = WavDecoder.Decode(WriteWav(44100, 2, samples, dataSizeField: placeholder, riffSizeField: 0xFFFFFFFFu));
+
+        Assert.NotNull(pcm);
+        Assert.Equal(samples, pcm!.Samples);
+    }
+
+    [Fact]
+    public void 표본이_하나도_없는_WAV는_실패로_알린다()
+    {
+        Assert.Null(WavDecoder.Decode(WriteWav(44100, 2, Array.Empty<short>())));
+        Assert.Null(WavDecoder.Decode(WriteWav(22050, 1, Array.Empty<short>())));
+    }
 }
