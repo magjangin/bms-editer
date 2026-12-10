@@ -25,6 +25,11 @@ docs/
 │   ├── grid_specification.md          # 마디 내부 그리드 분할 규칙 및 기본 동작 사양서
 │   ├── hold_pairing_spec.md           # 🔗 홀드 짝 맞추기 — 판별 방식 4가지·짝 정책 5가지·검사기·표시 사양 (게임 무관)
 │   └── game_profiles.md               # 🎮 게임별 값 단일 표 — 레인·키 폭·판별 전략·검증 상태
+├── handover/                          # 🤝 에이전트·사람 인수인계 (AGENTS.md 라우팅 대상)
+│   ├── architecture-and-rationale.md  # 기술 스택과 설계 의도(Rationale)
+│   ├── dead-ends.md                   # 시도했다가 폐기한 접근
+│   ├── games-bms-and-release.md       # 지원 게임·BMS 수식·빌드/CI/릴리즈 절차
+│   └── update-resilience.md           # 업데이트 내성·릴리즈 안전장치·런타임 내성 표
 └── issues/                            # 품질 관리 및 이슈 추적
     ├── known_issues.md                # 미해결 과제, 점검에서 찾은 확인 필요 항목, 실물 검증 체크리스트
     ├── resolved_issues.md             # 해결한 과제와 고친 방식, 커밋별 고친 기록
