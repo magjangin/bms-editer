@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.9] - 2026-12-10
+
+### 추가·개선
+- 업데이트 내성: Dependabot 이 매주 NuGet·GitHub Actions 업데이트 PR 을 엽니다. Avalonia 패키지 6종은 한 그룹으로만 올라가고, 메이저 업데이트(12→13)는 자동 PR 에서 제외합니다.
+- Avalonia 패키지 중 일부만 올라가 실행 때 창이 안 뜨는 상황을 막는 버전 일치 테스트 추가 (전체 테스트 590개 통과).
+
 ## [0.2.8] - 2026-12-10
 
 ### 추가·개선
