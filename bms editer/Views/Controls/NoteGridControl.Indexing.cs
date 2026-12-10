@@ -12,6 +12,8 @@ public sealed partial class NoteGridControl
     private HoldProblemRenderIndex? _holdProblemRenderIndex;
     private IReadOnlyList<LaneDefinition>? _laneIndexMapSource;
     private Dictionary<string, int> _laneIndexMap = new(StringComparer.Ordinal);
+    private IReadOnlyList<LaneDefinition>? _laneBrushesSource;
+    private IBrush[] _laneBrushes = Array.Empty<IBrush>();
 
     // 노트를 시간 순으로 세워 둔 그리기 전용 색인.
     //
@@ -185,6 +187,20 @@ public sealed partial class NoteGridControl
         _laneIndexMapSource = lanes;
         _laneIndexMap = map;
         return map;
+    }
+
+    private IBrush[] GetLaneBrushes(IReadOnlyList<LaneDefinition> lanes)
+    {
+        if (ReferenceEquals(_laneBrushesSource, lanes))
+            return _laneBrushes;
+
+        var brushes = new IBrush[lanes.Count];
+        for (var i = 0; i < lanes.Count; i++)
+            brushes[i] = GetNoteBrush(lanes[i]);
+
+        _laneBrushesSource = lanes;
+        _laneBrushes = brushes;
+        return brushes;
     }
 
     private HoldRenderIndex GetHoldRenderIndex(IReadOnlyList<HoldLink> links, IReadOnlyList<LaneDefinition> lanes)
