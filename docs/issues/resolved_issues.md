@@ -606,3 +606,15 @@
 * **U-13 (v0.2.13) 인수인계 문서** — `docs/handover/update-resilience.md`, 라우팅 테이블 갱신.
 * **U-14 (v0.2.14) 코드 설명서 동기화** — `code_explanation.md` 의 WavDecoder·KeySoundPlayer·SafeFileWriter·DocumentSnapshotStore·VideoPreviewControl 항목 갱신과 이 기록.
 * **U-15 (v0.2.15) 테스트 전방 호환·청소** — Dependabot 의 테스트 도구 PR(xunit 2.9.3·runner 4.0.2·Test.Sdk 18.13.0)이 새 분석기(`xUnit1031` 차단식 대기, `xUnit2029` `Assert.Empty`+`Where`)에 걸려 `-warnaserror` 빌드가 실패했다. 해당 테스트 3곳을 `async Task`+`await`, `Assert.DoesNotContain` 으로 바꿔 현 버전·새 버전 모두 경고 0·590개 통과를 로컬에서 확인했다. 로컬 게시 산출물(`publish/`)·병합 브랜치 정리.
+
+---
+
+## 🔁 V. 5회 반복 감사·성능 최적화·릴리즈 v0.2.19 ~ v0.2.23 (2026-12-10)
+
+Avalonia 12.2.1 환경에서 `async void` 예외 방어, LINQ 할당 제거, 렌더링 캐시, 문서·테스트 동기화를 5회 라운드에 걸쳐 점검·개선·릴리즈했습니다(590개 → **597개** 통과, 경고 0).
+
+* **V-1 (v0.2.19) `async void` 예외 방어 및 창 닫힘·디스포즈 안전성** — `MainWindow.OnWindowClosing`·`OnPlaybackFailed` 예외 처리 보강, `WavPaletteWindow.OnAddWavClick` 중복 실행 가드 및 `ErrorLog.Write` 전환, 닫힘 상태 플래그(`_isWindowClosed`)로 자동 저장 타이머 틱 방어(+1 테스트).
+* **V-2 (v0.2.20) `BmsWriter` LINQ 할당 제거** — `#WAV` 중복 제거·정렬과 노트 그룹화·정렬에서 `GroupBy`/`OrderBy`/`ToList`/`Where` 할당을 제거해 저장·자동 저장 GC 부담 감소(+1 테스트).
+* **V-3 (v0.2.21) `NoteGridControl`·`OggWaveformControl` 렌더링 최적화** — `GetLaneBrushes` 사전 캐시로 프레임당 문자열 할당·락 조회 제거, `DrawSingleNote` 통합, 마디 라벨 `FormattedText` 캐시 상한(512개) 적용(+4 테스트).
+* **V-4 (v0.2.22) `ChartTimeline`·`DocumentSnapshotStore` 할당·I/O 최적화** — `ChartTimeline` 생성자 LINQ 제거 및 일반 차트 공유 빈 딕셔너리 적용, `ListSnapshotsInDirectory` 통합 및 `Prune` 조기 종료(+1 테스트).
+* **V-5 (v0.2.23) Avalonia 12.2.1 점검 및 문서·버전 동기화** — `CompiledBindings`·경고 0 상태 재검증, `AGENTS.md`·`known_issues.md`·`resolved_issues.md`·`CHANGELOG.md` 테스트 수·이력 동기화.
