@@ -67,15 +67,19 @@ public static class BmsWriter
         // WavTable(재생에 쓰는 표)은 원래부터 마지막 것만 남기는데 WavItems 에는 둘 다
         // 들어 있어서, 저장하면 #WAV01 이 두 줄로 늘어났다. 저장할 때마다 늘어나고,
         // 재생과 파일이 서로 다른 파일을 가리키게 된다.
-        var uniqueWavItems = wavItems
-            .GroupBy(w => w.Key.PadLeft(keyWidth, '0'), StringComparer.OrdinalIgnoreCase)
-            .Select(g => g.Last())
-            .OrderBy(w => w.Key.PadLeft(keyWidth, '0'), StringComparer.OrdinalIgnoreCase);
-
-        foreach (var wav in uniqueWavItems)
+        var uniqueWavMap = new Dictionary<string, BmsWavItem>(wavItems.Count, StringComparer.OrdinalIgnoreCase);
+        foreach (var wav in wavItems)
         {
-            var key = wav.Key.PadLeft(keyWidth, '0');
-            sb.Append("#WAV").Append(key).Append(' ').AppendLine(ResolveOutputPath(wav, outputDirectory));
+            var key = wav.Key.Length >= keyWidth ? wav.Key : wav.Key.PadLeft(keyWidth, '0');
+            uniqueWavMap[key] = wav;
+        }
+
+        var sortedWavItems = new List<KeyValuePair<string, BmsWavItem>>(uniqueWavMap);
+        sortedWavItems.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Key, b.Key));
+
+        foreach (var entry in sortedWavItems)
+        {
+            sb.Append("#WAV").Append(entry.Key).Append(' ').AppendLine(ResolveOutputPath(entry.Value, outputDirectory));
         }
         sb.AppendLine();
 
@@ -113,33 +117,65 @@ public static class BmsWriter
             }
         }
 
-        var groups = chart.Notes
-            .GroupBy(n => (n.Measure, n.BranchId, n.LaneId))
-            .OrderBy(g => g.Key.Measure)
-            .ThenBy(g => g.Key.BranchId)
-            .ThenBy(g => laneOrder.TryGetValue(g.Key.LaneId, out var order) ? order : int.MaxValue);
-
-        foreach (var group in groups)
+        var groupedNotes = new Dictionary<(int Measure, int BranchId, string LaneId), List<BmsNote>>();
+        foreach (var note in chart.Notes)
         {
-            var notes = group.OrderBy(n => n.Position).ToList();
+            var key = (note.Measure, note.BranchId, note.LaneId);
+            if (!groupedNotes.TryGetValue(key, out var list))
+            {
+                list = new List<BmsNote>();
+                groupedNotes.Add(key, list);
+            }
+            list.Add(note);
+        }
+
+        var orderedGroups = new List<(int Measure, int BranchId, string LaneId, int LaneSortOrder, List<BmsNote> Notes)>(groupedNotes.Count);
+        foreach (var kv in groupedNotes)
+        {
+            var lOrder = laneOrder.TryGetValue(kv.Key.LaneId, out var order) ? order : int.MaxValue;
+            orderedGroups.Add((kv.Key.Measure, kv.Key.BranchId, kv.Key.LaneId, lOrder, kv.Value));
+        }
+
+        orderedGroups.Sort((a, b) =>
+        {
+            var c = a.Measure.CompareTo(b.Measure);
+            if (c != 0) return c;
+            c = a.BranchId.CompareTo(b.BranchId);
+            if (c != 0) return c;
+            return a.LaneSortOrder.CompareTo(b.LaneSortOrder);
+        });
+
+        foreach (var group in orderedGroups)
+        {
+            var notes = group.Notes;
+            if (notes.Count > 1)
+                notes.Sort((a, b) => a.Position.CompareTo(b.Position));
+
             var slots = FillSlots(notes, ComputeResolution(notes), keyWidth, emptySlot);
 
-            var measureTag = group.Key.Measure.ToString("000", CultureInfo.InvariantCulture);
-            var lIndex = laneOrder.TryGetValue(group.Key.LaneId, out var o) ? o + 1 : 100;
-            var text = $"#{measureTag}{group.Key.LaneId}:{string.Concat(slots)}";
+            var measureTag = group.Measure.ToString("000", CultureInfo.InvariantCulture);
+            var lIndex = group.LaneSortOrder < int.MaxValue ? group.LaneSortOrder + 1 : 100;
+            var text = $"#{measureTag}{group.LaneId}:{string.Concat(slots)}";
 
-            if (group.Key.BranchId > 0)
+            if (group.BranchId > 0)
             {
                 // 원문 줄에서 온 노트면 그 줄 자리에, 아니면(옮긴 노트) 같은 갈래의 마지막 줄 바로 뒤에 둔다.
-                var sourceOrder = notes.Where(n => n.SourceLineOrder > 0).Select(n => n.SourceLineOrder).DefaultIfEmpty(0).Min();
+                var sourceOrder = 0;
+                for (var i = 0; i < notes.Count; i++)
+                {
+                    var lineOrder = notes[i].SourceLineOrder;
+                    if (lineOrder > 0 && (sourceOrder == 0 || lineOrder < sourceOrder))
+                        sourceOrder = lineOrder;
+                }
+
                 double order = sourceOrder > 0
                     ? sourceOrder
-                    : lastOrderByBranch.TryGetValue(group.Key.BranchId, out var last) ? last + 0.5 : double.MaxValue;
-                conditionalLines.Add((order, (group.Key.Measure * 1000) + lIndex, text));
+                    : lastOrderByBranch.TryGetValue(group.BranchId, out var last) ? last + 0.5 : double.MaxValue;
+                conditionalLines.Add((order, (group.Measure * 1000) + lIndex, text));
             }
             else
             {
-                plainLines.Add((group.Key.Measure, lIndex, text));
+                plainLines.Add((group.Measure, lIndex, text));
             }
         }
 
