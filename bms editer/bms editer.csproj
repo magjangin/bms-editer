@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <!-- 버전은 이 한 줄만 고친다. 나머지는 여기서 따라온다. release.yml 이 이 값과 태그를 맞춰 본다. -->
-    <Version>0.2.17</Version>
+    <Version>0.2.18</Version>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
