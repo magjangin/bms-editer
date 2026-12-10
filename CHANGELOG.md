@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.12] - 2026-12-10
+
+### 추가·개선
+- 릴리즈 도구: `scripts/bump-version.ps1 <버전>` 한 번으로 `csproj` 버전과 `CHANGELOG.md` 항목 틀을 함께 올립니다. 현재보다 낮은 버전은 거부하고, 태그 명령을 안내합니다(Windows PowerShell 5.1·PowerShell 7 모두 동작).
+- 전체 테스트 590개 통과.
+
 ## [0.2.11] - 2026-12-10
 
 ### 추가·개선

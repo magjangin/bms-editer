@@ -20,6 +20,7 @@ BMS/BMSC 리듬게임 차트 에디터(`rhythm bms editer`, 구 `bms editer`). `
 dotnet build                                                         # 경고 0 / 오류 0 필수
 dotnet test                                                          # 590개 테스트 통과 필수 (Windows / CRLF·waveOut)
 dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
+./scripts/bump-version.ps1 0.2.13                                    # 릴리즈 버전 올림(csproj + CHANGELOG 틀)
 ```
 - **SDK 고정**: 루트 `global.json` 이 .NET 10 SDK 대역(`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지)을 고정합니다. 11.x 프리뷰나 다른 메이저가 설치돼도 빌드가 그쪽으로 넘어가지 않습니다.
 - **의존성 업데이트**: `.github/dependabot.yml` 이 매주 월요일 NuGet·Actions 업데이트 PR 을 엽니다. Avalonia* 는 한 그룹으로만 올라가고 메이저는 제외되며, `AvaloniaPackageVersionTests` 가 버전이 갈린 PR 을 막습니다.
