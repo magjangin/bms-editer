@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.13] - 2026-12-10
+
+### 문서
+- `docs/handover/update-resilience.md` 신설: SDK 고정·버전 단일 출처·Dependabot(Avalonia 그룹)·CI 캐시·릴리즈 멱등·버전 올림 스크립트와, 스트리밍 WAV·임시 파일·동시 발음·영상 예외 같은 런타임 내성을 한 표로 정리했습니다. `AGENTS.md` 라우팅 테이블과 `docs/README.md` 구조도에 `handover/` 를 추가했습니다.
+- 전체 테스트 590개 통과.
+
 ## [0.2.12] - 2026-12-10
 
 ### 추가·개선
