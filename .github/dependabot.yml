@@ -1,0 +1,33 @@
+# 의존성 업데이트를 주 1회 PR 로 받는다. CI(ci.yml)가 빌드·전체 테스트로 걸러 준다.
+#
+# Avalonia 패키지는 한 버전으로 맞물려 움직여야 한다(Avalonia·Desktop·Themes·Fonts·Headless·Skia).
+# 하나만 올라가면 런타임에 MissingMethodException 으로 창이 안 뜬다. 그래서 한 그룹으로 묶고,
+# 메이저(12 → 13)는 API 가 바뀌므로 자동 PR 에서 빼고 손으로 옮긴다.
+# AvaloniaPackageVersionTests 가 버전이 어긋난 PR 을 테스트 단계에서 떨어뜨린다.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - "/bms editer"
+      - "/bms editer.Tests"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      avalonia:
+        patterns: ["Avalonia*"]
+      test-tooling:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+    ignore:
+      - dependency-name: "Avalonia*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
