@@ -4,6 +4,15 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.15] - 2026-12-10
+
+### 고침
+- 업데이트 내성: 최신 xunit(2.9.3)·러너(4.0.2)·Test SDK(18.13.0)의 분석기 규칙(`xUnit1031`·`xUnit2029`)에 걸리던 테스트 3곳을 고쳐, 테스트 도구 업데이트가 `-warnaserror` 빌드를 깨지 않게 했습니다(현 버전·새 버전 모두 경고 0, 전체 통과 확인).
+
+### 문서
+- 남은 일에 Avalonia 12.2.1 업데이트의 걸림돌(`Bitmap.Save` obsolete)과 처리 순서를 적었습니다. 해결 기록 U 절을 마무리했습니다.
+- 전체 테스트 590개 통과.
+
 ## [0.2.14] - 2026-12-10
 
 ### 문서

@@ -205,6 +205,6 @@ public sealed class SafetyWindowTests : IDisposable
         Assert.Equal(2, owner.Chart.Notes.Count);
 
         // 되살렸으니 다음에 켤 때 또 묻지 않는다.
-        Assert.Empty(Store("probe").FindAbandonedSessions().Where(s => s.SessionId == "crashed"));
+        Assert.DoesNotContain(Store("probe").FindAbandonedSessions(), s => s.SessionId == "crashed");
     });
 }
