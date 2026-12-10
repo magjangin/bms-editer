@@ -100,11 +100,26 @@ public partial class MainWindow : Window
     // 새로 만들기·열기에는 확인창이 있었는데 정작 창 닫기에는 없었다.
     // Closing 은 await 할 수 없으므로, 일단 닫기를 취소하고 물어본 뒤
     // 사용자가 정말 닫겠다고 하면 그때 다시 Close() 한다.
-    private void OnPlaybackFailed(string message) =>
-        _ = ConfirmWindow.ShowMessageAsync(this, message, "재생 실패");
+    private async void OnPlaybackFailed(string message)
+    {
+        if (_isWindowClosed)
+            return;
+
+        try
+        {
+            await ConfirmWindow.ShowMessageAsync(this, message, "재생 실패");
+        }
+        catch (Exception ex)
+        {
+            Log(ex, "재생 실패 안내");
+        }
+    }
 
     private void OnWindowClosed(object? sender, EventArgs e)
     {
+        _isWindowClosed = true;
+        Closing -= OnWindowClosing;
+        Closed -= OnWindowClosed;
         Waveform.ScrubRequested -= OnWaveformScrubRequested;
         EditorSurface.PointerCaptureLost -= OnEditorSurfacePointerCaptureLost;
 
@@ -123,6 +138,7 @@ public partial class MainWindow : Window
 
     private bool _isClosingConfirmed;
     private bool _isClosingDialogOpen;
+    private bool _isWindowClosed;
 
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
@@ -170,6 +186,10 @@ public partial class MainWindow : Window
 
             _isClosingConfirmed = true;
             Close();
+        }
+        catch (Exception ex)
+        {
+            Log(ex, "창 닫기 확인");
         }
         finally
         {

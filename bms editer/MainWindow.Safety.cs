@@ -42,6 +42,9 @@ public partial class MainWindow
         _autoSaveTimer = new DispatcherTimer { Interval = AutoSaveInterval };
         _autoSaveTimer.Tick += async (_, _) =>
         {
+            if (_isWindowClosed)
+                return;
+
             try
             {
                 if (DataContext is MainWindowViewModel current)
