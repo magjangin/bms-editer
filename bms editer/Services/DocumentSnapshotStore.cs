@@ -257,6 +257,8 @@ public sealed class DocumentSnapshotStore
     // 한 달 넘게 손대지 않은 문서의 스냅숏 폴더를 지운다. 실행할 때 한 번 부른다.
     public void PruneOldDocuments()
     {
+        RemoveStaleTempFiles(SessionsDirectory);
+
         if (!Directory.Exists(SnapshotsDirectory))
             return;
 
@@ -267,6 +269,7 @@ public sealed class DocumentSnapshotStore
         {
             try
             {
+                RemoveStaleTempFiles(directory);
                 var files = Directory.GetFiles(directory);
                 if (files.Any(referenced.Contains))
                     continue;
@@ -400,6 +403,29 @@ public sealed class DocumentSnapshotStore
         {
             TryDelete(tempPath);
             throw;
+        }
+    }
+
+    // WriteAtomically 가 쓰다 말고 죽으면 "<이름>.<guid>.tmp" 가 남는다. 자동 저장은 몇 분마다 돌아서
+    // 전원이 자주 나가는 PC 에서는 이것만 쌓여 문서 폴더가 한 달 정리에서도 "최근 것"으로 살아남았다.
+    // 지금 다른 실행이 쓰고 있을 수 있으니 충분히 오래된 것만 지운다.
+    private void RemoveStaleTempFiles(string directory)
+    {
+        if (!Directory.Exists(directory))
+            return;
+
+        var cutoff = _utcNow() - SafeFileWriter.StaleTempAge;
+        try
+        {
+            foreach (var path in Directory.EnumerateFiles(directory, "*.tmp"))
+            {
+                if (File.GetLastWriteTimeUtc(path) < cutoff)
+                    TryDelete(path);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 다음 실행 때 다시 본다.
         }
     }
 
