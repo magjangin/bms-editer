@@ -4,6 +4,16 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.19] - 2026-12-10
+
+### 고침
+- `MainWindow.OnWindowClosing` 및 `OnPlaybackFailed` 의 `async void` 예외를 잡아 창 닫기·재생 실패 알림 중 미처리 예외가 새지 않도록 방어했습니다.
+- `WavPaletteWindow.OnAddWavClick` 에 중복 실행 가드(`_isAddingWav`)를 두고 Release 빌드에서도 사라지지 않도록 `ErrorLog.Write` 로 오류를 기록하게 고쳤습니다.
+- `MainWindow.OnWindowClosed` 에서 닫힘 상태 플래그와 `Closing`/`Closed` 이벤트 해제를 보강해 닫힌 뒤 자동 저장 타이머 틱이 동작하지 않도록 막았습니다.
+
+### 추가·개선
+- 창 닫힘·디스포즈 회귀 테스트 1건을 추가했습니다(전체 테스트 591개 통과).
+
 ## [0.2.18] - 2026-12-10
 
 ### 추가·개선
