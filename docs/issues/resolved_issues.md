@@ -605,4 +605,4 @@
 * **U-12 (v0.2.12) `scripts/bump-version.ps1`** — csproj·CHANGELOG 틀 동시 갱신, 낮은 버전 거부.
 * **U-13 (v0.2.13) 인수인계 문서** — `docs/handover/update-resilience.md`, 라우팅 테이블 갱신.
 * **U-14 (v0.2.14) 코드 설명서 동기화** — `code_explanation.md` 의 WavDecoder·KeySoundPlayer·SafeFileWriter·DocumentSnapshotStore·VideoPreviewControl 항목 갱신과 이 기록.
-* **U-15 (v0.2.15) 청소** — 로컬 게시 산출물·병합된 브랜치 정리와 인수인계 최종 점검.
+* **U-15 (v0.2.15) 테스트 전방 호환·청소** — Dependabot 의 테스트 도구 PR(xunit 2.9.3·runner 4.0.2·Test.Sdk 18.13.0)이 새 분석기(`xUnit1031` 차단식 대기, `xUnit2029` `Assert.Empty`+`Where`)에 걸려 `-warnaserror` 빌드가 실패했다. 해당 테스트 3곳을 `async Task`+`await`, `Assert.DoesNotContain` 으로 바꿔 현 버전·새 버전 모두 경고 0·590개 통과를 로컬에서 확인했다. 로컬 게시 산출물(`publish/`)·병합 브랜치 정리.

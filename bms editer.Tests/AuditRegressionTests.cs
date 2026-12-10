@@ -540,9 +540,9 @@ public sealed class AuditRegressionTests : IDisposable
     // ── HoldProblemRenderIndex 렌더링 회귀 ──────────────────────────────────
 
     [Fact]
-    public void NoteGridControl_HoldProblemNotes_렌더링과_갱신이_정상_동작한다()
+    public async Task NoteGridControl_HoldProblemNotes_렌더링과_갱신이_정상_동작한다()
     {
-        HeadlessUnitTestSession
+        await HeadlessUnitTestSession
             .GetOrStartForAssembly(typeof(AuditRegressionTests).Assembly)
             .Dispatch(() =>
             {
@@ -570,9 +570,7 @@ public sealed class AuditRegressionTests : IDisposable
                 grid.HoldProblemNotes = new[] { problem1, problem2 };
                 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
                 window.Close();
-            }, CancellationToken.None)
-            .GetAwaiter()
-            .GetResult();
+            }, CancellationToken.None);
     }
 
     // ── v0.1.7 전면 감사·내성 강화 회귀 테스트 ─────────────────────────────
