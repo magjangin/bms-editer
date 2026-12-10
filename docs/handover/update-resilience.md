@@ -1,0 +1,50 @@
+# 업데이트 내성 · 릴리즈 안전장치
+
+의존성·SDK·런타임이 바뀌거나 릴리즈를 다시 돌려도 결과가 흔들리지 않게 둔 장치를 모은 문서입니다.
+v0.2.1 ~ v0.2.15(2026-12-10) 감사에서 정리했습니다. 새 장치를 더하면 이 표에 한 줄을 추가합니다.
+
+## 1. 빌드 환경 고정
+
+| 장치 | 위치 | 왜 |
+|---|---|---|
+| SDK 대역 고정 | `global.json` (`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지) | .NET 11 프리뷰 등이 깔려도 빌드가 다른 메이저로 넘어가지 않는다. 10.0.x 안의 기능 대역 갱신은 받아들인다 |
+| 버전 단일 출처 | `bms editer/bms editer.csproj` 의 `<Version>` 한 줄 | Assembly/File/InformationalVersion 은 `$(Version)` 에서 파생. 예전에는 네 곳을 손으로 맞춰야 했다 |
+| 버전 일치 테스트 | `VersionConsistencyTests` | 파생 설정이 깨져 `ErrorLog` 의 "앱 버전"과 탐색기 속성이 갈리면 실패 |
+| Avalonia 동반 버전 테스트 | `AvaloniaPackageVersionTests` | Avalonia* 중 일부만 올라가면 빌드는 되지만 실행 때 `MissingMethodException` 으로 창이 안 뜬다 |
+
+## 2. 의존성 업데이트
+
+* `.github/dependabot.yml` — 매주 월요일 NuGet(앱·테스트 프로젝트)과 GitHub Actions 업데이트 PR.
+* Avalonia* 는 `avalonia` 그룹으로 **한 PR 에서 같이** 올라가고, 메이저(12 → 13)는 API 가 바뀌므로 자동 PR 에서 뺀다. 메이저 이전은 손으로 하고 [dead-ends.md](dead-ends.md) 의 Avalonia 12 관련 항목을 먼저 읽는다.
+* xunit·Test SDK 는 `test-tooling` 그룹. 테스트 도구만 바뀐 PR 은 앱 동작에 영향이 없다.
+* 모든 업데이트 PR 은 CI(`-warnaserror` 빌드 + 전체 테스트)를 통과해야 머지한다. CI 는 가상 오디오 장치를 깔아 `waveOut` 테스트까지 돈다.
+
+## 3. CI · 릴리즈
+
+| 장치 | 위치 | 효과 |
+|---|---|---|
+| NuGet 캐시 | `ci.yml`, `release.yml` (`actions/cache`, 키 = csproj + `global.json` 해시) | 매 실행 수백 MB 복원 생략 |
+| 중복 실행 취소 | `ci.yml` `concurrency` | 같은 브랜치에 연달아 밀면 앞 실행 취소. main 은 커밋마다 결과 유지 |
+| 태그·버전·CHANGELOG 대조 | `release.yml` "Check version matches tag" | 셋 중 하나라도 다르면 게시 전에 멈춤 |
+| exe 파일 버전 대조 | `release.yml` "Verify exe version" | 실제 올릴 `bms editer.exe` 의 `FileVersion` 이 태그와 같은지 확인 |
+| 재실행 멱등 | `release.yml` "Package and release" | 릴리즈가 이미 있으면 `upload --clobber` + `edit` 로 덮어씀. Re-run 이 "already exists" 로 실패하지 않는다 |
+| 버전 올림 스크립트 | `scripts/bump-version.ps1 <버전>` | csproj 와 CHANGELOG 틀을 함께 올리고, 낮은 버전은 거부. PS 5.1·7 겸용(UTF-8 BOM) |
+
+릴리즈 순서: `./scripts/bump-version.ps1 X.Y.Z` → CHANGELOG 내용 채움 → 빌드·테스트 → main 머지 →
+`git tag -a vX.Y.Z -m "rhythm bms editer vX.Y.Z"` → `git push origin main vX.Y.Z` (로컬 백업 원격 `local` 에도 같이 민다).
+
+## 4. 실행 환경 변화에 대한 내성 (런타임)
+
+| 상황 | 대응 | 위치 |
+|---|---|---|
+| DAW·레코더가 스트리밍 방식으로 쓴 WAV(데이터 크기 `0xFFFFFFFF`) | data 청크를 파일 끝까지 읽음 | `WavDecoder.Decode` |
+| 표본이 없거나 60분 넘는 음원 | "성공·무음" 대신 실패(null) → `PlaySound` 대체 재생 | `WavDecoder` |
+| 저장 도중 전원 차단으로 남은 `차트.bms.<guid>.tmp` | 다음 저장 때 10분 넘은 것만 정리 | `SafeFileWriter.RemoveStaleTempFiles` |
+| 자동 저장 도중 비정상 종료로 남은 복구 폴더 `.tmp` | 실행 시 10분 넘은 것 정리 후 문서 폴더 나이 판단 | `DocumentSnapshotStore.PruneOldDocuments` |
+| 긴 키음이 촘촘히 겹침 | 동시 발음 96개 상한, 오래된 소리부터 제거 | `KeySoundPlayer.MaxVoices` |
+| 영상 폴더 이동·경로 이상·WebView2 런타임 갱신 직후 낯선 예외 | 앱 오류 창 대신 영상 칸에 "비디오 로드 오류" + `logs` 기록 | `VideoPreviewControl.LoadVideo/ClearVideo` |
+
+## 5. 하지 않은 것 (의도)
+
+* **`packages.lock.json` 은 아직 도입하지 않음(검증 전 후보)** — 직접 참조는 csproj 에 정확한 버전으로 고정돼 있지만 전이 의존성은 고정되지 않는다. 도입하려면 `win-x64` 단일 exe 게시(RID 지정)와 테스트 복원이 같은 잠금 파일로 `--locked-mode` 를 통과하는지 CI 에서 먼저 확인해야 한다.
+* **Avalonia 메이저 자동 업데이트 안 함** — AGENTS 규칙 5의 Avalonia 12 드롭 API(`e.DataTransfer`·`TryGetFiles()`) 변경처럼 메이저마다 컴파일은 되더라도 동작이 바뀌는 자리가 있다. 사람이 릴리즈 노트를 읽고 옮긴다.
