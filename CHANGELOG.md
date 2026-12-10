@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.22] - 2026-12-10
+
+### 추가·개선
+- `ChartTimeline` 생성자에서 `Where`/`GroupBy`/`OrderBy`/`ToDictionary` LINQ 할당을 제거하고, BPM 변화·마디 길이 변경이 없는 일반 차트(`Uniform` 포함)에서는 공유 빈 딕셔너리를 사용해 불필요한 힙 할당을 없앴습니다.
+- `DocumentSnapshotStore` 의 스냅숏 목록 조회·정리 중복 로직을 `ListSnapshotsInDirectory` 로 통합하고, 보존 개수 이하일 때 `ReferencedSnapshotPaths` 탐색을 조기 종료하도록 개선했습니다.
+- `ChartTimeline` 역순 BPM 변화·비정상 입력 필터링 회귀 테스트 1건을 추가했습니다(전체 테스트 597개 통과). 
+
 ## [0.2.21] - 2026-12-10
 
 ### 추가·개선

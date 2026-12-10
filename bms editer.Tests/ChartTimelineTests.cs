@@ -241,4 +241,25 @@ public sealed class ChartTimelineTests : IDisposable
         Assert.Equal(3.0, timeline.SecondsAt(2.0), 9);   // 1마디 0.5배 = 1초
         Assert.Equal(4.0, timeline.SecondsAt(3.0), 9);   // 2마디 @240 = 1초
     }
+
+    [Fact]
+    public void 역순_BPM_변화와_비정상_입력도_정확히_걸러내고_정렬한다()
+    {
+        var lengths = new Dictionary<int, double> { [0] = double.NaN, [1] = -1.0, [2] = 0.5 };
+        var changes = new[]
+        {
+            new BpmChange(Measure: 1, Position: 0.5, Bpm: 240),
+            new BpmChange(Measure: 1, Position: 0.0, Bpm: 60),
+            new BpmChange(Measure: 1, Position: 0.25, Bpm: double.PositiveInfinity),
+        };
+
+        var timeline = new ChartTimeline(120, lengths, changes);
+
+        Assert.True(timeline.HasMeasureLengthChanges);
+        Assert.True(timeline.HasBpmChanges);
+        Assert.Equal(1.0, timeline.GetMeasureLength(0));
+        Assert.Equal(0.5, timeline.GetMeasureLength(2));
+        // 0마디(2.0s) + 1마디 전반 @60(2.0s) + 후반 @240(0.5s) = 4.5s
+        Assert.Equal(4.5, timeline.SecondsAt(2.0), 9);
+    }
 }
