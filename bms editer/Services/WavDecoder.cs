@@ -52,12 +52,16 @@ public static class WavDecoder
             {
                 var chunkIdBytes = reader.ReadBytes(4);
                 var chunkId = System.Text.Encoding.ASCII.GetString(chunkIdBytes);
-                var chunkSize = reader.ReadInt32();
+                var chunkSize = reader.ReadUInt32();
+                var remainingBytes = stream.Length - stream.Position;
 
-                if (chunkSize < 0)
+                // 녹음 중에 끊긴 파일이나 스트리밍 방식으로 쓰는 도구(일부 DAW·레코더)는 data 크기를
+                // 0xFFFFFFFF 같은 자리표시 값으로 남긴다. 예전에는 int 로 읽어 음수가 되면 그대로 멈춰
+                // 멀쩡한 표본이 있는데도 키음이 통째로 빠졌다. data 는 파일 끝까지를 크기로 삼는다.
+                if (chunkSize > remainingBytes && chunkId != "data")
                     break;
 
-                var safeChunkSize = (int)Math.Min((long)chunkSize, stream.Length - stream.Position);
+                var safeChunkSize = (int)Math.Min(Math.Min((long)chunkSize, remainingBytes), int.MaxValue);
 
                 if (chunkId == "fmt ")
                 {
@@ -135,7 +139,10 @@ public static class WavDecoder
                 return null;
 
             var resampled = ResampleToStereo44100(sourceFrames, channels, sampleRate);
-            return new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
+
+            // 너무 길거나(60분 초과) 변환 결과가 비면 "풀었지만 소리 없음" 대신 실패로 알린다.
+            // 그래야 부르는 쪽이 PlaySound 대체 재생으로 넘어가거나 누락으로 표시할 수 있다.
+            return resampled.Length == 0 ? null : new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
         }
         catch
         {
@@ -188,7 +195,7 @@ public static class WavDecoder
             }
 
             var resampled = ResampleToStereo44100(sourceFrames, data.Channels, data.SampleRate);
-            return new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
+            return resampled.Length == 0 ? null : new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
         }
         catch
         {
