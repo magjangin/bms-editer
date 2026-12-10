@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.17] - 2026-12-10
+
+### 추가·개선
+- 의존성 업데이트: WebView2 1.0.3124.44 → 1.0.4370.26, CommunityToolkit.Mvvm 8.4.0 → 8.4.2, 테스트 도구(xunit 2.9.3·runner 4.0.2·Test SDK 18.13.0), GitHub Actions(checkout v7·setup-dotnet v6·upload-artifact v7). 실제 앱에서 차트·영상 미리보기·재생·종료를 확인했습니다.
+- 전체 테스트 590개 통과.
+
 ## [0.2.16] - 2026-12-10
 
 ### 추가·개선
