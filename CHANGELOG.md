@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.11] - 2026-12-10
+
+### 추가·개선
+- 릴리즈 내성: 릴리즈 워크플로를 다시 돌려도(Re-run) "이미 있는 릴리즈"로 실패하지 않고 zip 자산을 덮어쓰고 노트를 갱신합니다.
+- 게시 전에 실제 `bms editer.exe` 의 파일 버전이 태그와 같은지 확인합니다.
+- 전체 테스트 590개 통과.
+
 ## [0.2.10] - 2026-12-10
 
 ### 추가·개선
