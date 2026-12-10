@@ -1,6 +1,6 @@
 # rhythm bms editer — Agent Guidelines
 
-BMS/BMSC 리듬게임 차트 에디터(`rhythm bms editer`, 구 `bms editer`). `.NET 10.0` (`net10.0`, C# 13, `Nullable`), `Avalonia UI 12.0.5` (Skia, `FluentTheme`, `CompiledBindings`), `CommunityToolkit.Mvvm 8.4.0`, Win32 `waveOut` + `NVorbis` + `WebView2` 기반이며 앱 데이터는 `%LocalAppData%\rhythm bms editer`를 사용합니다. 시간 변환 표준은 `time = tick * 240 / bpm`입니다.
+BMS/BMSC 리듬게임 차트 에디터(`rhythm bms editer`, 구 `bms editer`). `.NET 10.0` (`net10.0`, C# 13, `Nullable`), `Avalonia UI 12.2.1` (Skia, `FluentTheme`, `CompiledBindings`), `CommunityToolkit.Mvvm 8.4.0`, Win32 `waveOut` + `NVorbis` + `WebView2` 기반이며 앱 데이터는 `%LocalAppData%\rhythm bms editer`를 사용합니다. 시간 변환 표준은 `time = tick * 240 / bpm`입니다.
 
 ---
 

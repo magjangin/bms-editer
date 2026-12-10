@@ -118,5 +118,6 @@ internal sealed class GridSnapshot
         return Color.FromArgb(_pixels[index + 3], _pixels[index + 2], _pixels[index + 1], _pixels[index]);
     }
 
-    public void Save(string path) => _bitmap.Save(path);
+    // Avalonia 12.2 부터 Save(string, int?) 는 obsolete. 형식을 PNG 로 명시한다.
+    public void Save(string path) => _bitmap.Save(path, PngBitmapEncoderOptions.Default);
 }
