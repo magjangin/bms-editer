@@ -182,6 +182,35 @@ public sealed class SafetyTests : IDisposable
         Assert.True(File.Exists(fresh.SnapshotPath));
     }
 
+    [Fact]
+    public void 쓰다_만_자동_저장_임시_파일은_오래된_것만_치운다()
+    {
+        var store = Store("s1");
+        store.BeginSession();
+        var snapshot = store.WriteSnapshot(Path.Combine(_directory, "song", "hwa2.bms"), "x", new UTF8Encoding(false));
+        var documentDirectory = Path.GetDirectoryName(snapshot.SnapshotPath)!;
+        var sessionsDirectory = Path.Combine(RecoveryRoot, "sessions");
+
+        var staleSnapshot = Path.Combine(documentDirectory, $"a.bms.{Guid.NewGuid():N}.tmp");
+        var staleSession = Path.Combine(sessionsDirectory, $"s0.json.{Guid.NewGuid():N}.tmp");
+        var writing = Path.Combine(documentDirectory, $"b.bms.{Guid.NewGuid():N}.tmp");
+        foreach (var file in new[] { staleSnapshot, staleSession, writing })
+            File.WriteAllText(file, "partial");
+
+        File.SetLastWriteTimeUtc(staleSnapshot, _clock - TimeSpan.FromHours(1));
+        File.SetLastWriteTimeUtc(staleSession, _clock - TimeSpan.FromHours(1));
+        File.SetLastWriteTimeUtc(writing, _clock + TimeSpan.FromMinutes(1));
+        File.SetLastWriteTimeUtc(snapshot.SnapshotPath, _clock);
+        File.SetLastWriteTimeUtc(snapshot.SnapshotPath + ".json", _clock);
+
+        store.PruneOldDocuments();
+
+        Assert.False(File.Exists(staleSnapshot));
+        Assert.False(File.Exists(staleSession));
+        Assert.True(File.Exists(writing));
+        Assert.True(File.Exists(snapshot.SnapshotPath));
+    }
+
     // ── S-3 자동 저장: 뷰모델 ────────────────────────────────────────────────
 
     [Fact]

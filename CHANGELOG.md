@@ -4,6 +4,14 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.5] - 2026-12-10
+
+### 고침
+- 자동 저장 도중 비정상 종료되면 복구 폴더(`%LocalAppData%\rhythm bms editer\recovery`)에 쓰다 만 임시 파일이 쌓이고, 그 때문에 한 달 지난 문서 폴더가 정리되지 않던 문제. 실행할 때 10분 넘은 임시 파일을 치웁니다.
+
+### 추가·개선
+- 회귀 방지 테스트 추가 (전체 테스트 582개 통과).
+
 ## [0.2.4] - 2026-12-10
 
 ### 고침
