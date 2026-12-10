@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.23] - 2026-12-11
+
+### 문서
+- `AGENTS.md`, `docs/issues/known_issues.md`, `docs/issues/resolved_issues.md` 의 테스트 수(597개)와 v0.2.19~v0.2.23 5회 감사·최적화 이력(V 절)을 최신화했습니다.
+- Avalonia 12.2.1 `CompiledBindings` 및 전체 Release 빌드 경고 0 / 전체 테스트 597개 통과를 재검증했습니다. 
+
 ## [0.2.22] - 2026-12-10
 
 ### 추가·개선
