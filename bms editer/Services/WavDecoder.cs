@@ -121,6 +121,15 @@ public static class WavDecoder
             if (audioFormat != 1 && audioFormat != 3)
                 return null;
 
+            // 키음 대부분은 이미 44.1kHz 16비트다. 이때는 float 로 풀었다가 다시 short 로 줄이지 않고
+            // 그대로 옮긴다. 중간 float 배열(원본의 두 배 크기)과 표본마다의 나눗셈·곱셈이 사라지고,
+            // 왕복 변환에서 생기던 1 LSB 손실(32767 → 32766)도 없어진다.
+            if (audioFormat == 1 && bitsPerSample == 16 && sampleRate == TargetSampleRate && channels is 1 or 2)
+            {
+                var direct = CopyPcm16(dataBytes, channels);
+                return direct.Length == 0 ? null : new PcmAudioData(direct, TargetSampleRate, TargetChannels);
+            }
+
             var sourceFrames = ExtractFrames(dataBytes, audioFormat, channels, bitsPerSample);
             if (sourceFrames is null || sourceFrames.Length == 0)
                 return null;
@@ -132,6 +141,32 @@ public static class WavDecoder
         {
             return null;
         }
+    }
+
+    // 44.1kHz 16비트 PCM 을 스테레오 short 배열로 바로 옮긴다. 모노는 좌우에 같은 값을 넣는다.
+    internal static short[] CopyPcm16(byte[] data, int channels)
+    {
+        var frames = data.Length / (sizeof(short) * channels);
+        if (frames <= 0)
+            return Array.Empty<short>();
+
+        var source = MemoryMarshal.Cast<byte, short>(data.AsSpan(0, frames * channels * sizeof(short)));
+        var output = new short[frames * TargetChannels];
+
+        if (channels == 2)
+        {
+            source.CopyTo(output);
+            return output;
+        }
+
+        for (var i = 0; i < frames; i++)
+        {
+            var sample = source[i];
+            output[i * 2] = sample;
+            output[i * 2 + 1] = sample;
+        }
+
+        return output;
     }
 
     private static PcmAudioData? DecodeOgg(string filePath)
