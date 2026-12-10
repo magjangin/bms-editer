@@ -240,7 +240,7 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
 
         lock (_lock)
         {
-            _activeVoices.Add(new Voice(pcm.Samples, startFrame));
+            AddVoiceLocked(new Voice(pcm.Samples, startFrame));
         }
 
         WakeMixer();
@@ -299,10 +299,26 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
             if (requiredGeneration is { } generation && generation != _stopGeneration)
                 return;
 
-            _activeVoices.Add(new Voice(pcm.Samples));
+            AddVoiceLocked(new Voice(pcm.Samples));
         }
 
         WakeMixer();
+    }
+
+    // 동시에 울릴 수 있는 소리의 상한.
+    //
+    // 꼬리가 긴 키음(심벌·패드)을 16분음표로 촘촘히 찍은 구간이나 빠른 스크럽에서는 소리가 끝나기 전에
+    // 새 소리가 계속 쌓인다. 상한이 없으면 믹서가 40ms 버퍼 하나에 수백 개를 합산하느라 제때
+    // 버퍼를 못 채워 소리가 끊기고(언더런), 그 구간 전체의 박자가 흔들렸다.
+    // 가장 먼저 시작한 소리(대개 거의 다 사그라든 꼬리)부터 뺀다.
+    public const int MaxVoices = 96;
+
+    private void AddVoiceLocked(Voice voice)
+    {
+        if (_activeVoices.Count >= MaxVoices)
+            _activeVoices.RemoveRange(0, _activeVoices.Count - MaxVoices + 1);
+
+        _activeVoices.Add(voice);
     }
 
     private void WakeMixer()
