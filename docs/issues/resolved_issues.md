@@ -584,3 +584,25 @@
   - `ActivePlaybackBranchId` 프로퍼티를 도입하여, 기본적으로 공통 노트(`BranchId == 0`)와 첫 번째 유효 분기(또는 사용자가 지정한 갈래)의 노트만 오디오 믹서에 스케줄링되도록 개선.
 * **T-4: 신규 회귀 방지 단위 테스트 4건 추가 및 검증**
   - 음원보다 긴 차트의 타임라인 길이 보존, ViewModel 총 타임라인 시간 계산, 미등록 키음 노트 판정, 조건 분기 재생 필터링 테스트 추가.
+
+---
+
+## 🔁 U. 15회 반복 감사·업데이트 내성·릴리즈 v0.2.1 ~ v0.2.15 (2026-12-10)
+
+라운드마다 감사 → 개선 → 빌드(경고 0) → 전체 테스트 → main 병합 → 태그 릴리즈를 반복했습니다. 572개 → **590개** 이상 통과. 장치 전체 표는 [update-resilience.md](../handover/update-resilience.md).
+
+* **U-1 (v0.2.1) WAV 고속 경로** — 44.1kHz 16비트 WAV 는 float 중간 배열 없이 `CopyPcm16` 로 복사. 메모리·연산 절감, 1 LSB 왕복 손실 제거.
+* **U-2 (v0.2.2) 스트리밍 WAV** — data 크기를 `uint` 로 읽고 남은 바이트로 자름(`0xFFFFFFFF` 허용). 빈 결과는 null.
+* **U-3 (v0.2.3) 동시 발음 상한** — `KeySoundPlayer.MaxVoices = 96`, 오래된 소리부터 제거해 믹서 언더런 방지.
+* **U-4 (v0.2.4) 저장 임시 파일 정리** — `SafeFileWriter.RemoveStaleTempFiles`: 이름.32자리16진수.tmp 형식·10분 경과만.
+* **U-5 (v0.2.5) 복구 폴더 임시 파일 정리** — `DocumentSnapshotStore.PruneOldDocuments` 가 세션·문서 폴더의 오래된 `.tmp` 를 먼저 지움.
+* **U-6 (v0.2.6) 영상 예외 격리** — `VideoPreviewControl.TryGetVideoFolder` + `async void` 최후 catch 에서 `ErrorLog` 기록.
+* **U-7 (v0.2.7) 버전 단일 출처** — `$(Version)` 파생 + `VersionConsistencyTests`.
+* **U-8 (v0.2.8) `global.json`** — .NET 10 SDK 대역 고정(`latestFeature`, 프리뷰 금지).
+* **U-9 (v0.2.9) Dependabot** — Avalonia 그룹·메이저 제외 + `AvaloniaPackageVersionTests`.
+* **U-10 (v0.2.10) CI 캐시·동시성** — NuGet 캐시, main 외 브랜치 중복 실행 취소.
+* **U-11 (v0.2.11) 릴리즈 멱등** — 기존 릴리즈면 `upload --clobber`/`edit`, 게시 전 exe `FileVersion` 대조.
+* **U-12 (v0.2.12) `scripts/bump-version.ps1`** — csproj·CHANGELOG 틀 동시 갱신, 낮은 버전 거부.
+* **U-13 (v0.2.13) 인수인계 문서** — `docs/handover/update-resilience.md`, 라우팅 테이블 갱신.
+* **U-14 (v0.2.14) 코드 설명서 동기화** — `code_explanation.md` 의 WavDecoder·KeySoundPlayer·SafeFileWriter·DocumentSnapshotStore·VideoPreviewControl 항목 갱신과 이 기록.
+* **U-15 (v0.2.15) 청소** — 로컬 게시 산출물·병합된 브랜치 정리와 인수인계 최종 점검.
