@@ -471,4 +471,39 @@ public sealed class RenderingPerformanceRegressionTests
         Assert.Null(await vm.AutoSaveInBackgroundAsync());
         Assert.False(Directory.Exists(Path.Combine(directory, "snapshots")));
     }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void 사용자_색상_힌트_레인의_노트가_가로세로와_원사각_모양으로_정상_렌더된다(bool isHorizontal, bool isCircle) => HoldTestSupport.RunOnUiThread(() =>
+    {
+        var lanes = new[]
+        {
+            new LaneDefinition("11", "K1", ColorHint: "#12AB34"),
+            new LaneDefinition("12", "K2", ColorHint: "CYAN"),
+        };
+        var grid = new NoteGridControl
+        {
+            Lanes = lanes,
+            Notes = new[]
+            {
+                new BmsNote { LaneId = "11", Measure = 0, Position = 0.25, WavKey = "01" },
+                new BmsNote { LaneId = "12", Measure = 0, Position = 0.5, WavKey = "ZZ" },
+            },
+            WavTable = new Dictionary<string, string> { ["01"] = "a.wav" },
+            IsHorizontalView = isHorizontal,
+            IsCircleNoteShape = isCircle,
+            MeasureCount = 4,
+            BeatSplit = 4,
+            GridMeasure = 4,
+            RowHeight = 16,
+            VerticalZoom = 1,
+            Bpm = 120,
+        };
+
+        var snapshot = GridSnapshot.Capture(grid);
+        Assert.True(snapshot.Width > 0 && snapshot.Height > 0);
+    });
 }
