@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.20] - 2026-12-10
+
+### 추가·개선
+- `BmsWriter.Write` 에서 `#WAV` 중복 제거·정렬과 노트 그룹화·정렬 구간의 LINQ(`GroupBy`/`OrderBy`/`ToList`/`Where`) 할당을 제거해 저장·자동 저장 시 GC 할당을 줄였습니다.
+- 역순 노트 및 중복 `#WAV` 저장 순서 회귀 테스트 1건을 추가했습니다(전체 테스트 592개 통과).
+
 ## [0.2.19] - 2026-12-10
 
 ### 고침

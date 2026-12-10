@@ -178,4 +178,24 @@ public sealed class RoundTripCleanlinessTests : IDisposable
         Assert.Contains("#PLAYER 4", saved);
         Assert.Contains("#RANK 4", saved);
     }
+
+    [Fact]
+    public void 역순_노트와_중복_WAV가_섞여도_정규_순서로_저장된다()
+    {
+        var path = WriteChart("#BPM 120\r\n#WAV02 b.wav\r\n#WAV01 a.wav\r\n#WAV01 a2.wav\r\n#00211:02\r\n#00111:01\r\n");
+        var parsed = BmsParser.Parse(path);
+
+        // 역순으로 노트 추가
+        parsed.Chart.Notes.Add(new bms_editer.Models.BmsNote { Measure = 1, LaneId = "11", Position = 0.5, WavKey = "02" });
+        var text = WriteBack(parsed, path);
+
+        var wav1Index = text.IndexOf("#WAV01 a2.wav", StringComparison.Ordinal);
+        var wav2Index = text.IndexOf("#WAV02 b.wav", StringComparison.Ordinal);
+        var m1Index = text.IndexOf("#00111:0102", StringComparison.Ordinal);
+        var m2Index = text.IndexOf("#00211:02", StringComparison.Ordinal);
+
+        Assert.True(wav1Index >= 0 && wav2Index > wav1Index);
+        Assert.True(m1Index >= 0 && m2Index > m1Index);
+        Assert.DoesNotContain("a.wav", text);
+    }
 }
