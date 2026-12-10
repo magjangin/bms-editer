@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.14] - 2026-12-10
+
+### 문서
+- `docs/architecture/code_explanation.md` 의 `WavDecoder`·`KeySoundPlayer`·`SafeFileWriter`·`DocumentSnapshotStore`·`VideoPreviewControl` 설명을 이번 변경(고속 경로·스트리밍 WAV·동시 발음 상한·임시 파일 정리·영상 예외 격리)에 맞췄습니다.
+- `docs/issues/resolved_issues.md` 에 U 절(v0.2.1~v0.2.15 라운드별 기록)을 추가했습니다.
+- 전체 테스트 590개 통과.
+
 ## [0.2.13] - 2026-12-10
 
 ### 문서
