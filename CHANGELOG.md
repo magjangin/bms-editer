@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.8] - 2026-12-10
+
+### 추가·개선
+- 업데이트 내성: 루트에 `global.json` 을 두어 빌드 SDK 를 .NET 10 대역(10.0.100 이상, 같은 메이저 안의 최신 기능 대역, 프리뷰 제외)으로 고정합니다. 개발 PC·CI 에 .NET 11 프리뷰 등이 깔려도 빌드 결과가 바뀌지 않습니다.
+- 전체 테스트 589개 통과.
+
 ## [0.2.7] - 2026-12-10
 
 ### 추가·개선
