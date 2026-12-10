@@ -106,6 +106,30 @@ public sealed class SaveIntegrityTests : IDisposable
         Assert.Empty(Directory.GetFiles(_directory, "*.tmp"));
     }
 
+    [Fact]
+    public void 저장하면_예전에_죽으며_남긴_임시_파일만_치운다()
+    {
+        var path = Path.Combine(_directory, "hwa2.bms");
+        var stale = Path.Combine(_directory, $"hwa2.bms.{Guid.NewGuid():N}.tmp");
+        var fresh = Path.Combine(_directory, $"hwa2.bms.{Guid.NewGuid():N}.tmp");
+        var foreign = Path.Combine(_directory, "hwa2.bms.backup.tmp");
+        var otherChart = Path.Combine(_directory, $"other.bms.{Guid.NewGuid():N}.tmp");
+        foreach (var file in new[] { stale, fresh, foreign, otherChart })
+            File.WriteAllText(file, "x");
+
+        var old = DateTime.UtcNow - SafeFileWriter.StaleTempAge - TimeSpan.FromMinutes(1);
+        File.SetLastWriteTimeUtc(stale, old);
+        File.SetLastWriteTimeUtc(foreign, old);
+        File.SetLastWriteTimeUtc(otherChart, old);
+
+        SafeFileWriter.WriteAllText(path, "#TITLE x\r\n", new UTF8Encoding(false));
+
+        Assert.False(File.Exists(stale));
+        Assert.True(File.Exists(fresh));
+        Assert.True(File.Exists(foreign));
+        Assert.True(File.Exists(otherChart));
+    }
+
     // ── 18. #RANDOM/#IF 차트가 저장하면 통째로 무너진다 ────────────────────────
 
     [Fact]
