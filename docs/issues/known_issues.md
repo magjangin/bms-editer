@@ -29,7 +29,7 @@
 |------|------|------|-------------|
 | **1** | 팔레트 역할 뱃지 ([사양 §8](../specifications/hold_pairing_spec.md#8-표시-rendering)) | 작음 | 번호와 역할이 반대인 프로파일(`00B`=시작/`00A`=끝)에서 뒤집어 찍는 실수를 **찍기 전에** 막습니다 |
 | **2** | [드래그로 홀드 배치 (P4)](../specifications/hold_pairing_spec.md#13-드래그로-홀드-배치--입력-충돌을-먼저-풀어야-한다) | 중간 | 홀드 자동 감지와 Undo/Redo가 완료되어 착수 가능합니다 |
-| **2.5** | Dependabot PR 처리 | 작음 | Avalonia 12.2.1 그룹 PR 은 `HoldTestSupport.cs` 의 `Bitmap.Save(string, int?)` 가 obsolete(`BitmapEncoderOptions` 오버로드 권장)라 `-warnaserror` 에서 막힌다. 고친 뒤 실앱으로 창·드롭·재생을 확인하고 머지한다. 테스트 도구 PR 은 v0.2.15 에서 호환 처리돼 재실행하면 통과한다 |
+| **2.5** | Dependabot PR 처리 | 작음 | ✅ Avalonia 12.2.1 은 v0.2.16 에서 반영(`Bitmap.Save` → `PngBitmapEncoderOptions` 오버로드, 실앱 열기·재생·종료 확인). 테스트 도구·WebView2·CommunityToolkit·Actions PR 은 CI 결과를 보고 머지 |
 | **3** | [🔍 2026-09-22 점검에서 찾은 것](#-2026-09-22-점검에서-찾은-것-확인-필요) | — | 조건 블록 안 헤더(3번) 등 실사용 확인 후 판단할 항목 |
 
 > ✅ **S-12 미등록 `#WAV` 노트 격자 구분**, **P-6 음원보다 긴 차트 지원**, **P-12 조건 블록 갈래 재생 필터링**은 2026-11-27 v0.2.0 에서 해결 완료되었습니다 → [해결 기록 T](resolved_issues.md#-t-전체-파일-감사-기능-개선-및-v020-릴리즈-2026-11-27)
