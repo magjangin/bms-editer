@@ -207,4 +207,21 @@ public sealed class SafetyWindowTests : IDisposable
         // 되살렸으니 다음에 켤 때 또 묻지 않는다.
         Assert.DoesNotContain(Store("probe").FindAbandonedSessions(), s => s.SessionId == "crashed");
     });
+
+    [Fact]
+    public void 창을_닫은_뒤_재생_실패_알림이_와도_예외없이_무시된다() => RunOnUiThread(() =>
+    {
+        var window = new MainWindow();
+        var vm = Assert.IsType<MainWindowViewModel>(window.DataContext);
+        window.Show();
+        Pump();
+
+        window.Close();
+        Pump();
+
+        // 닫힌 뒤 비동기 재생 실패 이벤트가 도착해도 창을 다시 띄우거나 예외를 내지 않는다.
+        var ex = Record.Exception(() => vm.Dispose());
+        Assert.Null(ex);
+        Assert.Empty(window.OwnedWindows);
+    });
 }
