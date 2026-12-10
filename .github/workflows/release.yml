@@ -45,6 +45,14 @@ jobs:
       - name: Publish single exe
         run: dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 
+      # 올릴 exe 가 정말 이 태그의 버전인지 본다. 버전 파생 설정이 깨지면 여기서 멈춘다.
+      - name: Verify exe version
+        shell: pwsh
+        run: |
+          $expected = "${{ github.ref_name }}".TrimStart('v') + '.0'
+          $actual = (Get-Item "publish/win-x64/bms editer.exe").VersionInfo.FileVersion
+          if ($actual -ne $expected) { throw "exe 파일 버전($actual) 이 태그($expected) 와 다릅니다." }
+
       - name: Package and release
         shell: pwsh
         env:
@@ -62,4 +70,13 @@ jobs:
           $body = if ($end) { $rest[0..($end - 2)] } else { $rest }
           $notes = ($body -join "`n") + "`n`n### 설치`nzip 을 풀고 ``bms editer.exe`` 하나를 실행합니다(Windows x64, .NET 설치 불필요).`n`nSHA256: ``$hash```n"
           Set-Content -Path notes.md -Value $notes -Encoding utf8
-          gh release create $tag $zip --title "rhythm bms editer $tag" --notes-file notes.md
+          # 실패한 릴리즈를 다시 돌리면(Re-run) 릴리즈가 이미 있어 create 가 실패했다.
+          # 있으면 자산을 덮어쓰고 노트만 고친다.
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip --clobber
+            gh release edit $tag --title "rhythm bms editer $tag" --notes-file notes.md
+          } else {
+            gh release create $tag $zip --title "rhythm bms editer $tag" --notes-file notes.md
+          }
+          if ($LASTEXITCODE -ne 0) { throw "릴리즈 게시 실패 ($LASTEXITCODE)" }

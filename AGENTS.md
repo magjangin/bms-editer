@@ -23,7 +23,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 ```
 - **SDK 고정**: 루트 `global.json` 이 .NET 10 SDK 대역(`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지)을 고정합니다. 11.x 프리뷰나 다른 메이저가 설치돼도 빌드가 그쪽으로 넘어가지 않습니다.
 - **의존성 업데이트**: `.github/dependabot.yml` 이 매주 월요일 NuGet·Actions 업데이트 PR 을 엽니다. Avalonia* 는 한 그룹으로만 올라가고 메이저는 제외되며, `AvaloniaPackageVersionTests` 가 버전이 갈린 PR 을 막습니다.
-- **CI/릴리즈**: `.github/workflows/ci.yml`(`-warnaserror`) · `.github/workflows/release.yml` (`csproj` `<Version>` 한 줄 — Assembly/File/InformationalVersion 은 자동 파생 + `CHANGELOG.md` `## [<버전>]` 동기화 후 `v<버전>` 태그 푸시).
+- **CI/릴리즈**: `.github/workflows/ci.yml`(`-warnaserror`) · `.github/workflows/release.yml` (`csproj` `<Version>` 한 줄 — Assembly/File/InformationalVersion 은 자동 파생 + `CHANGELOG.md` `## [<버전>]` 동기화 후 `v<버전>` 태그 푸시). 릴리즈는 exe 파일 버전을 태그와 대조하고, 재실행해도 기존 릴리즈에 자산을 덮어써 멱등입니다.
 
 ---
 
