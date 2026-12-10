@@ -7,7 +7,7 @@
 ## 1. 기술 스택
 - **프레임워크**: .NET 10.0 (`net10.0`), C# 13 (`Nullable` 활성화)
 - **UI 툴킷**: Avalonia UI 12.2.1 (Skia 렌더링, `FluentTheme`, `CompiledBindings`)
-- **MVVM**: CommunityToolkit.Mvvm 8.4.0
+- **MVVM**: CommunityToolkit.Mvvm 8.4.2
 - **오디오 / 비디오 엔진**:
   - `KeySoundPlayer`: Win32 `waveOut` 네이티브 헤더 직접 제어 + 무잠금 사전 디코딩 버퍼 믹싱
   - `OggAudioPlayer`: `NVorbis` 기반 PCM16 스트리밍
