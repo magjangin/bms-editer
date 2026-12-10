@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.16] - 2026-12-10
+
+### 추가·개선
+- Avalonia UI 12.0.5 → 12.2.1 업데이트(Avalonia·Desktop·Themes.Fluent·Fonts.Inter·Headless·Skia 6종 동시). 테스트 보조 코드의 obsolete `Bitmap.Save(string, int?)` 를 PNG 옵션 오버로드로 바꿨습니다. 실제 앱에서 차트 열기·화면 그리기·재생·종료를 확인했습니다.
+- 전체 테스트 590개 통과.
+
 ## [0.2.15] - 2026-12-10
 
 ### 고침
