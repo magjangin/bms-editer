@@ -26,7 +26,7 @@ jobs:
 
       # 복원은 매번 수백 MB(Avalonia·Skia·WebView2)를 받는다. 프로젝트 파일·SDK 고정이 같으면 재사용한다.
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'global.json') }}
