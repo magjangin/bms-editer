@@ -154,6 +154,29 @@ public sealed class KeySoundPlayerTests
     }
 
     [Fact]
+    public void KeySoundPlayer_동시_발음이_상한을_넘지_않는다()
+    {
+        using var player = new KeySoundPlayer();
+        // 10초짜리 긴 소리: 믹서가 도는 동안 끝나지 않는다.
+        var path = CreateSyntheticWavFile(44100, 2, 16, 1, 441000);
+
+        try
+        {
+            player.Preload(path);
+            for (var i = 0; i < KeySoundPlayer.MaxVoices * 3; i++)
+                player.ScheduleIfDecoded(path, 5.0);
+
+            Assert.InRange(player.ActiveVoiceCount, 1, KeySoundPlayer.MaxVoices);
+            player.StopAll();
+            Assert.Equal(0, player.ActiveVoiceCount);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void KeySoundPlayer_ClearCache_비우기가_정상_동작한다()
     {
         using var player = new KeySoundPlayer();
