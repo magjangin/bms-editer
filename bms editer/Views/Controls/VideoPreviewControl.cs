@@ -151,6 +151,14 @@ public sealed class VideoPreviewControl : Control, IDisposable
             _statusText = "비디오 로드 오류";
             InvalidateVisual();
         }
+        catch (Exception ex)
+        {
+            // async void 라 여기서 새면 앱 전체 오류 창으로 번진다. 영상은 덤이므로 기록만 남기고
+            // 편집은 계속하게 한다. (경로 문자·권한·WebView2 런타임 갱신 직후의 낯선 예외 등)
+            ErrorLog.Write(ex, "영상 불러오기");
+            _statusText = "비디오 로드 오류";
+            InvalidateVisual();
+        }
     }
 
     public async void ClearVideo()
@@ -173,6 +181,10 @@ public sealed class VideoPreviewControl : Control, IDisposable
         catch (Exception ex) when (ex is COMException or ObjectDisposedException or InvalidOperationException)
         {
             // 컨트롤러가 이미 닫힌 경우 무시한다.
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex, "영상 비우기");
         }
     }
 
@@ -462,14 +474,32 @@ public sealed class VideoPreviewControl : Control, IDisposable
         if (_webView is null)
             return;
 
-        var directory = Path.GetDirectoryName(filePath);
-        if (string.IsNullOrWhiteSpace(directory))
-            return;
+        var directory = TryGetVideoFolder(filePath);
+        if (directory is null)
+            throw new DirectoryNotFoundException($"영상 폴더를 찾을 수 없습니다: {filePath}");
 
         _webView.SetVirtualHostNameToFolderMapping(
             PreviewHostName,
             directory,
             CoreWebView2HostResourceAccessKind.Allow);
+    }
+
+    // WebView2 에 매핑할 영상 폴더. 경로가 잘못됐거나 폴더가 사라졌으면 null.
+    // SetVirtualHostNameToFolderMapping 은 없는 폴더에 ArgumentException 을 던진다.
+    internal static string? TryGetVideoFolder(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+            return null;
+
+        try
+        {
+            var directory = Path.GetDirectoryName(Path.GetFullPath(filePath));
+            return !string.IsNullOrWhiteSpace(directory) && Directory.Exists(directory) ? directory : null;
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
+        {
+            return null;
+        }
     }
 
     private static string SetTimeScript(double seconds, double tolerance, bool play, double playbackRate)
