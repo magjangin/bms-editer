@@ -184,8 +184,8 @@ public sealed class ReleaseAuditRegressionTests : IDisposable
     // ── 폴더를 끌어다 놓아도 저장 안 한 작업을 묻는다 ───────────────────────
 
     [Fact]
-    public void 폴더를_열_때_저장_안_한_작업이_있으면_먼저_묻고_거절하면_그대로_둔다() =>
-        HeadlessUnitTestSession
+    public async Task 폴더를_열_때_저장_안_한_작업이_있으면_먼저_묻고_거절하면_그대로_둔다() =>
+        await HeadlessUnitTestSession
             .GetOrStartForAssembly(typeof(ReleaseAuditRegressionTests).Assembly)
             .Dispatch(async () =>
             {
@@ -216,9 +216,7 @@ public sealed class ReleaseAuditRegressionTests : IDisposable
                 // 고친 채 닫으면 "저장하고 닫을까요?" 창이 떠서 테스트가 끝나지 않는다.
                 vm.MarkClean();
                 window.Close();
-            }, CancellationToken.None)
-            .GetAwaiter()
-            .GetResult();
+            }, CancellationToken.None);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct TestWaveFormat
