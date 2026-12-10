@@ -427,6 +427,7 @@ public sealed partial class NoteGridControl : TimelineControlBase
         if (notes is not null)
         {
             var noteIndex = GetNoteRenderIndex(notes, lanes);
+            var laneBrushes = GetLaneBrushes(lanes);
             var axis = CreateNoteAxis(timelineLength);
             var isHorizontal = IsHorizontalView;
             var isCircle = IsCircleNoteShape;
@@ -441,71 +442,19 @@ public sealed partial class NoteGridControl : TimelineControlBase
 
                 var note = noteIndex.Notes[index];
                 var laneIdx = noteIndex.LaneIndices[index];
-                var noteBrush = GetNoteBrush(lanes[laneIdx]);
+                var noteBrush = laneBrushes[laneIdx];
                 var laneOffset = laneIdx * laneThickness;
                 var isUnregistered = noteIndex.IsUnregisteredWav[index];
                 var currentPen = isUnregistered ? UnregisteredOutlinePen : NoteOutlinePen;
 
-                if (isHorizontal)
-                {
-                    if (isCircle)
-                    {
-                        var radius = Math.Min(7.5, (laneThickness - 4) / 2);
-                        var center = new Point(noteTPos, laneOffset + laneThickness / 2);
-                        context.DrawEllipse(noteBrush, currentPen, center, radius, radius);
-                        if (isUnregistered)
-                        {
-                            var off = radius * 0.7;
-                            context.DrawLine(UnregisteredHatchPen, new Point(center.X - off, center.Y - off), new Point(center.X + off, center.Y + off));
-                            context.DrawLine(UnregisteredHatchPen, new Point(center.X - off, center.Y + off), new Point(center.X + off, center.Y - off));
-                        }
-                    }
-                    else
-                    {
-                        var rect = new Rect(noteTPos - 3, laneOffset + 2, 6, laneThickness - 4);
-                        context.FillRectangle(noteBrush, rect);
-                        context.DrawRectangle(null, currentPen, rect);
-                        if (isUnregistered)
-                        {
-                            context.DrawLine(UnregisteredHatchPen, rect.TopLeft, rect.BottomRight);
-                            context.DrawLine(UnregisteredHatchPen, rect.BottomLeft, rect.TopRight);
-                        }
-                    }
-                }
-                else
-                {
-                    if (isCircle)
-                    {
-                        var radius = Math.Min(7.5, (laneThickness - 4) / 2);
-                        var center = new Point(laneOffset + laneThickness / 2, noteTPos);
-                        context.DrawEllipse(noteBrush, currentPen, center, radius, radius);
-                        if (isUnregistered)
-                        {
-                            var off = radius * 0.7;
-                            context.DrawLine(UnregisteredHatchPen, new Point(center.X - off, center.Y - off), new Point(center.X + off, center.Y + off));
-                            context.DrawLine(UnregisteredHatchPen, new Point(center.X - off, center.Y + off), new Point(center.X + off, center.Y - off));
-                        }
-                    }
-                    else
-                    {
-                        var rect = new Rect(laneOffset + 2, noteTPos - 3, laneThickness - 4, 6);
-                        context.FillRectangle(noteBrush, rect);
-                        context.DrawRectangle(null, currentPen, rect);
-                        if (isUnregistered)
-                        {
-                            context.DrawLine(UnregisteredHatchPen, rect.TopLeft, rect.BottomRight);
-                            context.DrawLine(UnregisteredHatchPen, rect.BottomLeft, rect.TopRight);
-                        }
-                    }
-                }
+                DrawSingleNote(context, noteBrush, currentPen, noteTPos, laneOffset, laneThickness, isHorizontal, isCircle, isUnregistered);
 
                 if (selectedSet is not null && selectedSet.Contains(note))
                 {
-                    var highlightPen = SelectionPen;
                     var highlightRect = isHorizontal
                         ? new Rect(noteTPos - 7, laneOffset + 1, 14, laneThickness - 2)
                         : new Rect(laneOffset + 1, noteTPos - 7, laneThickness - 2, 14);
-                    context.DrawRectangle(null, highlightPen, highlightRect);
+                    context.DrawRectangle(null, SelectionPen, highlightRect);
                 }
             }
         }
@@ -520,6 +469,45 @@ public sealed partial class NoteGridControl : TimelineControlBase
         }
 
         DrawGridSyncFlash(context, totalWidth, totalHeight);
+    }
+
+    private static void DrawSingleNote(
+        DrawingContext context,
+        IBrush noteBrush,
+        IPen outlinePen,
+        double noteTPos,
+        double laneOffset,
+        double laneThickness,
+        bool isHorizontal,
+        bool isCircle,
+        bool isUnregistered)
+    {
+        if (isCircle)
+        {
+            var radius = Math.Min(7.5, (laneThickness - 4) / 2);
+            var center = isHorizontal
+                ? new Point(noteTPos, laneOffset + laneThickness / 2)
+                : new Point(laneOffset + laneThickness / 2, noteTPos);
+            context.DrawEllipse(noteBrush, outlinePen, center, radius, radius);
+            if (isUnregistered)
+            {
+                var off = radius * 0.7;
+                context.DrawLine(UnregisteredHatchPen, new Point(center.X - off, center.Y - off), new Point(center.X + off, center.Y + off));
+                context.DrawLine(UnregisteredHatchPen, new Point(center.X - off, center.Y + off), new Point(center.X + off, center.Y - off));
+            }
+            return;
+        }
+
+        var rect = isHorizontal
+            ? new Rect(noteTPos - 3, laneOffset + 2, 6, laneThickness - 4)
+            : new Rect(laneOffset + 2, noteTPos - 3, laneThickness - 4, 6);
+        context.FillRectangle(noteBrush, rect);
+        context.DrawRectangle(null, outlinePen, rect);
+        if (isUnregistered)
+        {
+            context.DrawLine(UnregisteredHatchPen, rect.TopLeft, rect.BottomRight);
+            context.DrawLine(UnregisteredHatchPen, rect.BottomLeft, rect.TopRight);
+        }
     }
 
     // 홀드 몸통.

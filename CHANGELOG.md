@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.21] - 2026-12-10
+
+### 추가·개선
+- `NoteGridControl` 렌더링 루프에서 레인별 브러시(`GetLaneBrushes`)를 사전 캐시해 프레임당 노트 수만큼 발생하던 문자열 할당(`Trim`/`ToUpperInvariant`)과 딕셔너리 락 조회를 제거하고, 가로/세로 노트 그리기를 `DrawSingleNote` 헬퍼로 통합했습니다.
+- `OggWaveformControl` 의 마디 라벨 `FormattedText` 캐시(`_measureLabelCache`)에 상한(512개)을 두어 초대형 차트 스크롤 시 메모리 누적을 방지했습니다.
+- 가로/세로·원/사각·사용자 색상 힌트 레인 렌더링 테스트 4건을 추가했습니다(전체 테스트 596개 통과). 
+
 ## [0.2.20] - 2026-12-10
 
 ### 추가·개선
