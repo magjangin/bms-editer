@@ -24,6 +24,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 ```
 - **SDK 고정**: 루트 `global.json` 이 .NET 10 SDK 대역(`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지)을 고정합니다. 11.x 프리뷰나 다른 메이저가 설치돼도 빌드가 그쪽으로 넘어가지 않습니다.
 - **의존성 업데이트**: `.github/dependabot.yml` 이 매주 월요일 NuGet·Actions 업데이트 PR 을 엽니다. Avalonia* 는 한 그룹으로만 올라가고 메이저는 제외되며, `AvaloniaPackageVersionTests` 가 버전이 갈린 PR 을 막습니다.
+- **최적화는 실측 후 반영**: 옛 코드와 결과가 같음을 확인하고 `DOTNET_TieredCompilation=0`·best-of-N 으로 전후를 잰 뒤 [performance_measurements.md](docs/architecture/performance_measurements.md) 표에 더합니다. 측정 없이 넣은 "최적화"가 실제로 느렸던 사례가 있습니다(v0.2.25·v0.2.40).
 - **CI/릴리즈**: `.github/workflows/ci.yml`(`-warnaserror`) · `.github/workflows/release.yml` (`csproj` `<Version>` 한 줄 — Assembly/File/InformationalVersion 은 자동 파생 + `CHANGELOG.md` `## [<버전>]` 동기화 후 `v<버전>` 태그 푸시). 릴리즈는 exe 파일 버전을 태그와 대조하고, 재실행해도 기존 릴리즈에 자산을 덮어써 멱등입니다.
 
 ---
@@ -37,7 +38,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 | 실패한 시도 (Dead Ends) | [dead-ends.md](docs/handover/dead-ends.md) | 롤백·폐기된 14가지 접근 (`8b44887`, `d7775f9`, `waveOutSetVolume`, 헤드리스 `RunJobs`/`Close`, main CI 동시성 그룹 등) |
 | 지원 게임 · BMS · 릴리즈 | [games-bms-and-release.md](docs/handover/games-bms-and-release.md) | 지원 게임 8종·분석 원칙(`ilspycmd`/`SignatureDumper`)·BMS 수식·CI/릴리즈 절차 |
 | 전체 문서 허브 | [docs/README.md](docs/README.md) | 기존 아키텍처·게임 가이드·사양서·이슈 트래커 전체 인덱스 |
-| 코드 구조 · 동기화 · AV | [docs/architecture/](docs/architecture/) | [code_explanation.md](docs/architecture/code_explanation.md), [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md), [video_ogg_principles.md](docs/architecture/video_ogg_principles.md) |
+| 코드 구조 · 동기화 · AV | [docs/architecture/](docs/architecture/) | [code_explanation.md](docs/architecture/code_explanation.md), [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md), [video_ogg_principles.md](docs/architecture/video_ogg_principles.md), [performance_measurements.md](docs/architecture/performance_measurements.md) |
 | 박자 · 게임별 가이드 | [docs/guides/](docs/guides/) | [beat_sync_workflow.md](docs/guides/beat_sync_workflow.md) 및 STARTRAIL·STARGAZER·GRC·DEFLATE·PIU RISE·Muse Dash |
 | 그리드 · 홀드 · 프로파일 | [docs/specifications/](docs/specifications/) | [grid_specification.md](docs/specifications/grid_specification.md), [hold_pairing_spec.md](docs/specifications/hold_pairing_spec.md), [game_profiles.md](docs/specifications/game_profiles.md) |
 | 이슈 · 채보 시간 분석 | [docs/issues/](docs/issues/) | [known_issues.md](docs/issues/known_issues.md), [resolved_issues.md](docs/issues/resolved_issues.md), [authoring_time.md](docs/issues/authoring_time.md) |

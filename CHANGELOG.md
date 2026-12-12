@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.42] - 2026-12-12
+
+### 문서
+- 최적화 전후 실측 기록 `docs/architecture/performance_measurements.md` 를 새로 만들었습니다. 믹서 정수 합산(51~64ms → 42ms), 재생 노트 정렬(v0.2.25 는 `OrderBy` 보다 느렸고 v0.2.41 에서 1.9ms → 1.4ms), 홀드 짝짓기 LINQ 제거(짝 1만 개 합성 차트 4.6ms → 3.3ms, 실제 차트는 차이 없음, 옛 코드와 결과 동일 확인), 차트 열기 존재 확인(SSD 는 오차 수준), 폐기한 파형 피크 최적화의 수치와, 계층 컴파일을 끄고 best-of-N 으로 옛 코드와 결과·시간을 비교하는 측정 방법을 담았습니다.
+- `docs/README.md` 와 `AGENTS.md` 라우팅 표에 연결하고, `AGENTS.md` 에 "최적화는 실측 후 반영" 규칙을 추가했습니다.
+- 전체 테스트 624개 통과.
+
 ## [0.2.41] - 2026-12-12
 
 ### 고침
