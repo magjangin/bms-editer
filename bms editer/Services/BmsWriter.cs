@@ -108,11 +108,7 @@ public static class BmsWriter
                     : raw.Text));
 
                 if (raw.BranchId > 0)
-                {
-                    lastOrderByBranch[raw.BranchId] = lastOrderByBranch.TryGetValue(raw.BranchId, out var last)
-                        ? Math.Max(last, order)
-                        : order;
-                }
+                    RaiseLastOrder(lastOrderByBranch, raw.BranchId, order);
             }
             else if (raw.IsData)
             {
@@ -123,6 +119,10 @@ public static class BmsWriter
         var groupedNotes = new Dictionary<(int Measure, int BranchId, string LaneId), List<BmsNote>>();
         foreach (var note in chart.Notes)
         {
+            // 노트 줄도 세어야 새 노트 줄이 갈래의 첫 줄이 아니라 끝에 붙는다.
+            if (note.BranchId > 0 && note.SourceLineOrder > 0)
+                RaiseLastOrder(lastOrderByBranch, note.BranchId, note.SourceLineOrder);
+
             var key = (note.Measure, note.BranchId, note.LaneId);
             if (!groupedNotes.TryGetValue(key, out var list))
             {
@@ -257,6 +257,12 @@ public static class BmsWriter
 
     private static string FormatKey(string code, int keyWidth) =>
         code.Length >= keyWidth ? code.Substring(0, keyWidth) : code.PadLeft(keyWidth, '0');
+
+    private static void RaiseLastOrder(Dictionary<int, int> lastOrderByBranch, int branchId, int order)
+    {
+        if (!lastOrderByBranch.TryGetValue(branchId, out var last) || order > last)
+            lastOrderByBranch[branchId] = order;
+    }
 
     private static string PadKey(string key, int keyWidth) =>
         key.Length >= keyWidth ? key : key.PadLeft(keyWidth, '0');
