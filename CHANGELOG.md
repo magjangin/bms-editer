@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.26] - 2026-12-12
+
+### 추가·개선
+- `HoldPairingEngine` 이 편집마다 도는 묶음·정렬 구간의 `GroupBy`/`OrderBy`/`ThenBy`/`ToList` 를 묶음 사전과 `List.Sort` 로 바꿨습니다. 묶음은 처음 나온 순서대로 처리하고 (시각, 동시 순위, Index) 비교라 결과 순서는 이전과 같습니다. 레인 키는 대소문자 무시 비교자로 묶어 노트마다 `ToUpperInvariant` 문자열을 만들지 않습니다.
+- 갈래·채널이 섞여 들어와도 묶음끼리 넘나들지 않고 처음 나온 묶음 순서로 결과를 내는지 확인하는 회귀 테스트 1건을 추가했습니다(전체 테스트 600개 통과).
+
 ## [0.2.25] - 2026-12-12
 
 ### 추가·개선
