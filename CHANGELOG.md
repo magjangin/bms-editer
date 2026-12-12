@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.68] - 2026-12-12
+
+### 문서
+- 3차 반복(v0.2.55~v0.2.68)을 정리했습니다. `docs/issues/resolved_issues.md` 에 Y 절(14회차, 고친 결함 7건·기록한 한계 1건)을 추가했습니다. `AGENTS.md` 의 필수 테스트 수를 729개로 바꾸고, 무작위 시험 9종과 `BMS_FUZZ_ROUNDS`·`BMS_FUZZ_START` 사용법을 적었습니다. `docs/handover/update-resilience.md` §5 에 무작위 시험을 넣는 절차와 SDK 가 바뀌었을 때 먼저 볼 것을, `docs/issues/known_issues.md` 에 테스트 수 이력을 더했습니다.
+- 반복을 여기서 멈춘 이유: 마지막 두 회차(v0.2.65·v0.2.67)가 새 결함을 찾지 못했습니다. 다음 후보는 실제 장치가 필요한 오디오 실측과 UI 조작입니다.
+- 전체 테스트 729개 통과.
+
 ## [0.2.67] - 2026-12-12
 
 ### 추가·개선
