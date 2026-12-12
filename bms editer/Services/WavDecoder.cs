@@ -180,27 +180,42 @@ public static class WavDecoder
     {
         try
         {
-            var data = OggDecoder.Decode(filePath);
-            if (data.Pcm16.Length == 0 || data.SampleRate <= 0 || data.Channels <= 0)
-                return null;
-
-            var sampleCount = data.Pcm16.Length / sizeof(short);
-            var shorts = MemoryMarshal.Cast<byte, short>(data.Pcm16.AsSpan(0, sampleCount * sizeof(short)));
-
-            var frameCount = sampleCount / data.Channels;
-            var sourceFrames = new float[frameCount * data.Channels];
-            for (var i = 0; i < sourceFrames.Length; i++)
-            {
-                sourceFrames[i] = shorts[i] / 32768f;
-            }
-
-            var resampled = ResampleToStereo44100(sourceFrames, data.Channels, data.SampleRate);
-            return resampled.Length == 0 ? null : new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
+            return FromOggPcm(OggDecoder.Decode(filePath));
         }
         catch
         {
             return null;
         }
+    }
+
+    // OGG 를 푼 16비트 PCM 을 믹서 형식(44.1kHz 스테레오 short)으로 맞춘다.
+    //
+    // OGG 키음도 대부분 이미 44.1kHz 다. WAV 와 같은 빠른 길(CopyPcm16)로 그대로 옮긴다.
+    // 예전에는 늘 short → float(원본 두 배 크기 배열) → 재표본화 → short 를 돌아서, 수천 개 키음을 미리 읽는
+    // 큰 차트에서 디코딩 뒤 변환이 눈에 띄게 걸렸고 왕복 변환 때문에 표본마다 최대 1 LSB 씩 작아졌다.
+    internal static PcmAudioData? FromOggPcm(OggAudioData data)
+    {
+        if (data.Pcm16.Length == 0 || data.SampleRate <= 0 || data.Channels <= 0)
+            return null;
+
+        if (data.SampleRate == TargetSampleRate && data.Channels is 1 or 2)
+        {
+            var direct = CopyPcm16(data.Pcm16, data.Channels);
+            return direct.Length == 0 ? null : new PcmAudioData(direct, TargetSampleRate, TargetChannels);
+        }
+
+        var sampleCount = data.Pcm16.Length / sizeof(short);
+        var shorts = MemoryMarshal.Cast<byte, short>(data.Pcm16.AsSpan(0, sampleCount * sizeof(short)));
+
+        var frameCount = sampleCount / data.Channels;
+        var sourceFrames = new float[frameCount * data.Channels];
+        for (var i = 0; i < sourceFrames.Length; i++)
+        {
+            sourceFrames[i] = shorts[i] / 32768f;
+        }
+
+        var resampled = ResampleToStereo44100(sourceFrames, data.Channels, data.SampleRate);
+        return resampled.Length == 0 ? null : new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
     }
 
     private static float[]? ExtractFrames(byte[] data, short format, short channels, short bitsPerSample)

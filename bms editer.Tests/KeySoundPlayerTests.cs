@@ -195,4 +195,35 @@ public sealed class KeySoundPlayerTests
             if (File.Exists(path)) File.Delete(path);
         }
     }
+
+    private static byte[] Pcm16Bytes(params short[] samples)
+    {
+        var bytes = new byte[samples.Length * sizeof(short)];
+        Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length);
+        return bytes;
+    }
+
+    [Fact]
+    public void OGG_44100_키음은_표본을_손실_없이_그대로_옮기고_모노는_좌우에_복사한다()
+    {
+        var stereo = WavDecoder.FromOggPcm(new OggAudioData(Pcm16Bytes(32767, -32768, 1, -1), 44100, 2, 0));
+        Assert.NotNull(stereo);
+        Assert.Equal(new short[] { 32767, -32768, 1, -1 }, stereo!.Samples);
+
+        var mono = WavDecoder.FromOggPcm(new OggAudioData(Pcm16Bytes(1000, -2000), 44100, 1, 0));
+        Assert.NotNull(mono);
+        Assert.Equal(new short[] { 1000, 1000, -2000, -2000 }, mono!.Samples);
+    }
+
+    [Fact]
+    public void OGG_다른_표본율은_예전처럼_44100_스테레오로_바꾸고_빈_자료는_실패로_알린다()
+    {
+        var half = WavDecoder.FromOggPcm(new OggAudioData(Pcm16Bytes(0, 0, 16384, 16384), 22050, 2, 0));
+        Assert.NotNull(half);
+        Assert.Equal(44100, half!.SampleRate);
+        Assert.Equal(4, half.FrameCount);
+
+        Assert.Null(WavDecoder.FromOggPcm(new OggAudioData(Array.Empty<byte>(), 44100, 2, 0)));
+        Assert.Null(WavDecoder.FromOggPcm(new OggAudioData(Pcm16Bytes(1, 2), 0, 2, 0)));
+    }
 }
