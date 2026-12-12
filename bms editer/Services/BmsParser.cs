@@ -196,6 +196,22 @@ public static partial class BmsParser
 
             maxMeasure = Math.Max(maxMeasure, measureNum);
 
+            // 데이터에 영숫자 아닌 글자가 섞인 줄(#00113:0101 뒤에 붙은 글, 01 02 처럼 띄어 쓴 데이터)은
+            // 노트로 읽지 않고 원문 그대로 둔다. 예전에는 두 자리씩 잘라 "0 "·"뒤에" 같은 번호의 노트를 만들어서,
+            // 저장하면 그 쓰레기 노트가 다시 써지며 원래 줄의 노트 자리까지 바뀌었다(무작위 왕복 시험이 찾음).
+            // 원문 그대로 두면 게임이 그 줄을 읽는 방식도 바뀌지 않는다.
+            if (!IsPlainData(dataStr))
+            {
+                chart.PreservedLines.Add(new BmsRawLine
+                {
+                    Text = line,
+                    Measure = measureNum,
+                    Order = lineIndex,
+                    BranchId = branch.CurrentBranchId,
+                });
+                continue;
+            }
+
             // 데이터 자르기 단위 크기 결정 (2자리 또는 3자리)
             var chunkSize = DetermineChunkSize(dataStr, has3DigitWav, headers.Has2DigitWav, chart.WavTable);
 
@@ -228,6 +244,17 @@ public static partial class BmsParser
         chart.Header.Bpm = parsedBpm;
         chart.MeasureCount = measureCount;
         return new BmsParseResult(chart, wavItems, encoding);
+    }
+
+    private static bool IsPlainData(string data)
+    {
+        foreach (var c in data)
+        {
+            if (!char.IsAsciiLetterOrDigit(c))
+                return false;
+        }
+
+        return true;
     }
 
     // #BASE 62 는 번호의 대소문자를 구분한다(aa 와 AA 가 다른 키음). 에디터는 36진 번호만 알아서 전부 대문자로 읽는다.

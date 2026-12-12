@@ -38,12 +38,17 @@ public sealed class ChartFuzzTests : IDisposable
     [Fact]
     public void 헤더와_표기가_다양한_무작위_차트도_저장하고_다시_열면_같다() => RoundTrip(extended: true);
 
-    private void RoundTrip(bool extended)
+    // 손으로 쓰거나 다른 에디터가 만든 차트의 흔한 오류: 닫히지 않은 블록, 짝 없는 #ENDIF·#ENDSW,
+    // #RANDOM 없는 #IF, 홀수 길이·아주 긴 데이터, ; 와 // 주석, 빈 값 헤더.
+    [Fact]
+    public void 블록이_깨지거나_줄이_이상한_무작위_차트도_저장하고_다시_열면_같다() => RoundTrip(extended: true, malformed: true);
+
+    private void RoundTrip(bool extended, bool malformed = false)
     {
         var compared = 0;
         for (var seed = FirstSeed; seed < FirstSeed + Rounds; seed++)
         {
-            var source = BuildChart(new Random(seed), extended);
+            var source = BuildChart(new Random(seed), extended, malformed);
             try
             {
                 var first = Open(source);
@@ -115,7 +120,7 @@ public sealed class ChartFuzzTests : IDisposable
         return string.Join("\n", lines);
     }
 
-    private static string BuildChart(Random random, bool extended = false)
+    private static string BuildChart(Random random, bool extended = false, bool malformed = false)
     {
         var threeDigits = random.Next(4) == 0;
         var text = new List<string> { "#TITLE fuzz", $"#BPM {random.Next(60, 300)}" };
@@ -130,6 +135,9 @@ public sealed class ChartFuzzTests : IDisposable
         string Line()
         {
             var measure = random.Next(0, 12).ToString("000", CultureInfo.InvariantCulture);
+            if (malformed && random.Next(4) == 0)
+                return MalformedLine();
+
             if (extended && random.Next(3) == 0)
                 return ExtendedLine();
 
@@ -173,6 +181,26 @@ public sealed class ChartFuzzTests : IDisposable
                 11 => $"#{measure}11:{Data(random.Next(1, 9)).ToLowerInvariant()}",
                 12 => $"#{measure}03:{random.Next(1, 255):x2}",
                 _ => "#" + measure + "14:" + Data(random.Next(1, 17)),
+            };
+        }
+
+        string MalformedLine()
+        {
+            var measure = random.Next(0, 12).ToString("000", CultureInfo.InvariantCulture);
+            return random.Next(12) switch
+            {
+                0 => "#ENDIF",
+                1 => "#ENDSW",
+                2 => "#ENDRANDOM",
+                3 => "#IF " + random.Next(1, 3),
+                4 => "; 세미콜론 주석 " + random.Next(9),
+                5 => "// 슬래시 주석",
+                6 => $"#{measure}11:{Data(random.Next(1, 5))}0",
+                7 => $"#{measure}12:{Data(192)}",
+                8 => "#TITLE",
+                9 => "#ELSE",
+                10 => "#CASE " + random.Next(1, 3),
+                _ => $"#{measure}13:{Data(random.Next(1, 9))} 뒤에 붙은 글",
             };
         }
 
