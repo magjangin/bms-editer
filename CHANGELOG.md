@@ -4,6 +4,14 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.31] - 2026-12-12
+
+### 고침
+- CI 의 `concurrency` 그룹이 브랜치 이름(`ci-refs/heads/main`)뿐이라, main 에 머지를 연달아 밀면 `cancel-in-progress: false` 여도 GitHub 이 그룹당 대기 실행을 하나만 남기고 앞서 기다리던 CI 를 취소하던 문제를 고쳤습니다. main 은 커밋(sha)마다 그룹을 따로 두어 모든 머지 커밋의 CI 결과가 남습니다. 다른 브랜치는 예전처럼 앞 실행을 취소합니다.
+
+### 추가·개선
+- `ci.yml` 의 main 그룹이 커밋별인지 확인하는 회귀 테스트 1건을 `ReleaseConsistencyTests` 에 추가했습니다(전체 테스트 612개 통과).
+
 ## [0.2.30] - 2026-12-12
 
 ### 추가·개선
