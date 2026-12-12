@@ -42,6 +42,9 @@
 8. **키음은 재생 위치 기준으로 예약 (`KeySoundPlayer.ScheduleIfDecoded`)**
    - 믹서는 40ms 버퍼 3개를 앞서 채웁니다. 재생 중 노트를 그냥 넣으면 대기열 뒤에 붙어 배경음보다 늦습니다. `waveOutGetPosition`으로 얻은 재생 프레임에 남은 시간을 더해 시작 프레임을 정하고, 믹서가 그 프레임에 섞습니다. 앞서 보는 양은 `KeySoundLookaheadSeconds`(0.25초, 실제 시간)이고 대기열보다 커야 합니다. 두 장치의 시계가 돌기 전의 위치 값은 믿을 수 없으므로 그동안은 예약하지 않습니다. 시작 지점 바로 뒤의 노트를 위해 `OggAudioPlayer.Play`의 `leadInSeconds`로 곡 앞에 0.2초 무음을 넣으며, 무음 동안 `GetPlayedSeconds`는 음수입니다.
 
+   - **음원이 끝난 뒤**에는 장치 시계(`waveOutGetPosition`)가 음원 끝에서 멈춥니다(실측). 음원보다 긴 차트는 `HasReachedEnd` 를 본 때부터 벽시계로 이어 가고(`_audioEndedTimestamp`), 멈출 때는 `EffectivePlaybackDuration`(마지막 노트 − 음원 오프셋)까지 커서를 둡니다(v0.2.47).
+   - **화면 자리 ↔ 시각 변환은 늘 `TotalTimelineDurationSeconds`** 로 합니다(컨트롤 `DurationSeconds` 에 묶인 값). 음원 길이나 마지막 노트 길이를 곱하면 누른 자리와 커서가 어긋납니다(v0.2.0~v0.2.45 의 버그, v0.2.46 에서 수정).
+
 9. **재생 관련 변경은 실제 출력으로 측정**
    - 무음 PCM이나 단위 테스트로는 키음 타이밍·음량을 알 수 없습니다. 실제로 `d7775f9`는 테스트를 전부 통과하면서 키음을 37ms에서 111ms로 늦췄습니다. 왼쪽 채널 배경음 클릭과 오른쪽 채널 키음 클릭을 프로세스 루프백(`VAD\Process_Loopback`)으로 녹음해 시차를 재십시오. 시스템 전체 루프백은 다른 앱 소리가 섞입니다. 곡 중간만 재지 말고 재생 시작 직후, 40ms 미만의 짧은 소리, 곡 끝 경계를 함께 재십시오.
 

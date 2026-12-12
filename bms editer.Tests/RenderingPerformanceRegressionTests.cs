@@ -501,6 +501,52 @@ public sealed class RenderingPerformanceRegressionTests
         return true;
     }
 
+    // 음원(0.5초)이 끝난 뒤에 노트가 있는 차트. 장치 시계는 음원 끝에서 멈추므로 벽시계로 이어 가야 한다.
+    [Fact]
+    public Task 음원이_끝난_뒤의_노트까지_재생하고_스스로_멈춘다() => HeadlessUnitTestSession
+        .GetOrStartForAssembly(typeof(HoldTestSupport).Assembly)
+        .Dispatch(PlayPastAudioEndAsync, CancellationToken.None);
+
+    private static async Task<bool> PlayPastAudioEndAsync()
+    {
+        const double seconds = 0.5;
+        const int sampleRate = 8000;
+        var audio = new OggAudioData(new byte[(int)(seconds * sampleRate) * 4], sampleRate, 2, seconds);
+
+        var window = new MainWindow();
+        var vm = (MainWindowViewModel)window.DataContext!;
+        vm.DecodeOgg = _ => audio;
+        vm.Bpm = 240;
+
+        // 240 BPM 한 마디 = 1초. 노트는 1.25초.
+        vm.SelectedWavItem = new BmsWavItem { Key = "01" };
+        vm.PlaceNoteCommand.Execute(new NotePlacementArgs("11", 1, 0.25));
+        window.Show();
+
+        Assert.Equal(OggLoadResult.Loaded, await vm.LoadOggAsync("dummy.ogg"));
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        vm.TogglePlaybackCommand.Execute(null);
+        Assert.True(vm.IsPlaying, vm.LastErrorMessage);
+
+        // 뒷부분에서 멈췄다 이어 틀면 처음이 아니라 그 자리에서 이어진다.
+        await WaitUntilAsync(() => vm.PlaybackPositionSeconds > 0.8, TimeSpan.FromSeconds(3));
+        vm.TogglePlaybackCommand.Execute(null);
+        Assert.False(vm.IsPlaying);
+        Assert.InRange(vm.PlaybackPositionSeconds, 0.8, 1.25);
+        vm.TogglePlaybackCommand.Execute(null);
+        Assert.InRange(vm.PlaybackPositionSeconds, 0.8, 1.25);
+
+        await WaitUntilAsync(() => !vm.IsPlaying, TimeSpan.FromSeconds(5));
+        Assert.False(vm.IsPlaying);
+        Assert.InRange(vm.PlaybackPositionSeconds, 1.25, 1.31);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 1.1, 4.0);
+
+        vm.MarkClean();
+        window.Close();
+        return true;
+    }
+
     private static async Task WaitUntilAsync(Func<bool> done, TimeSpan timeout)
     {
         var deadline = DateTime.UtcNow + timeout;
