@@ -360,4 +360,23 @@ public sealed class NoteEditingTests : IDisposable
         Assert.Equal(new[] { "04", "02", "05", "01", "03" }, sorted.Select(n => n.WavKey));
         Assert.Empty(MainWindowViewModel.SortByTimeStable(Array.Empty<BmsNote>()));
     }
+
+    [Fact]
+    public void 새_키음_번호는_자릿수나_대소문자만_다른_기존_번호와_겹치지_않는다()
+    {
+        // 3자리 차트에 2자리 "01" 과 소문자 "00a" 가 섞여 있다. 문자열로만 보면 "001"·"00A" 가 비어 보이지만
+        // 저장하면 폭·대문자가 맞춰져 같은 번호가 된다.
+        var vm = new MainWindowViewModel();
+        vm.Chart.WavTable["01"] = "one.wav";
+        vm.Chart.WavTable["002"] = "two.wav";
+        for (var value = 3; value <= 9; value++)
+            vm.Chart.WavTable[$"00{value}"] = $"{value}.wav";
+        vm.Chart.WavTable["00a"] = "ten.wav";
+
+        var wavPath = Path.Combine(_directory, "new.wav");
+        File.WriteAllText(wavPath, "x");
+        Assert.True(vm.AddWav(wavPath));
+
+        Assert.Equal("00B", vm.WavList[^1].Key);
+    }
 }
