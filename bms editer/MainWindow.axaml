@@ -213,6 +213,8 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                         <TextBlock Text="{Binding ProfileOriginText}" TextWrapping="Wrap" Opacity="0.7" />
+                        <TextBlock Text="{Binding ProfileLoadErrorText}" TextWrapping="Wrap" Foreground="Orange"
+                                   IsVisible="{Binding HasProfileLoadErrors}" />
                         <CheckBox Content="안 쓰는 레인 숨기기"
                                   IsChecked="{Binding HideUnusedLanes}"
                                   IsVisible="{Binding HasProfileLanes}"

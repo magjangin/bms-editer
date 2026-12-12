@@ -205,7 +205,34 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
 
     [ObservableProperty] private string _statusMessage = "조건을 정한 뒤 아래 작업 버튼을 누르세요.";
 
-    // 조건에 맞는 노트를 차트 순서 그대로 모아 돌려준다.
+    // 번호 범위를 읽을 수 없으면 그 이유. 비워 둔 칸은 "제한 없음"이라 잘못이 아니다.
+    //
+    // 예전에는 읽을 수 없는 글자가 들어 있으면 그쪽 끝을 조용히 열어 뒀다. 한글 입력 상태로 잘못 친 한 글자 때문에
+    // [삭제]·[번호 일괄 변경]이 고르려던 몇 개가 아니라 차트 전체에 걸렸다.
+    private string? KeyRangeError
+    {
+        get
+        {
+            foreach (var text in new[] { WavKeyFrom, WavKeyTo })
+            {
+                if (!string.IsNullOrWhiteSpace(text) && !TryParseBase36(text, out _))
+                    return $"번호 범위의 '{text.Trim()}' 을(를) 읽을 수 없습니다. {ToBase36(1)} ~ {new string('Z', KeyWidth)} 로 적거나 비워 두세요.";
+            }
+
+            return null;
+        }
+    }
+
+    private bool ReportKeyRangeError()
+    {
+        if (KeyRangeError is not { } error)
+            return false;
+
+        StatusMessage = error;
+        return true;
+    }
+
+    // 조건에 맞는 노트를 차트 순서 그대로 모아 돌려준다. 번호 범위를 읽을 수 없으면 아무것도 맞지 않는다.
     public IReadOnlyList<BmsNote> FindMatches()
     {
         var laneIds = Lanes
@@ -213,13 +240,13 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
             .Select(lane => lane.LaneId)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        if (laneIds.Count == 0)
+        if (laneIds.Count == 0 || KeyRangeError is not null)
             return Array.Empty<BmsNote>();
 
         var measureLow = Math.Min(MeasureFrom, MeasureTo);
         var measureHigh = Math.Max(MeasureFrom, MeasureTo);
 
-        // 번호 범위는 base-36 값으로 비교한다. 입력이 잘못돼 있으면 그쪽 끝을 열어 둔다.
+        // 번호 범위는 base-36 값으로 비교한다. 비워 두면 그쪽 끝을 열어 둔다.
         var keyLow = TryParseBase36(WavKeyFrom, out var parsedLow) ? parsedLow : 0;
         var keyHigh = TryParseBase36(WavKeyTo, out var parsedHigh) ? parsedHigh : MaxKeyValue;
         if (keyLow > keyHigh)
@@ -261,6 +288,9 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
     [RelayCommand]
     private void SelectMatches()
     {
+        if (ReportKeyRangeError())
+            return;
+
         var matches = FindMatches();
         Owner.SetNoteSelection(matches, NoteSelectionSource.Search);
         StatusMessage = matches.Count == 0
@@ -278,6 +308,9 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
     [RelayCommand]
     private async Task DeleteMatchesAsync()
     {
+        if (ReportKeyRangeError())
+            return;
+
         var matches = FindMatches();
 
         if (matches.Count >= ConfirmThreshold && !await ConfirmBulkAsync(
@@ -323,6 +356,9 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
             return;
         }
 
+        if (ReportKeyRangeError())
+            return;
+
         var matches = FindMatches();
         if (matches.Count == 0)
         {
@@ -362,6 +398,9 @@ public sealed partial class NoteSearchViewModel : OwnerObservingViewModel
             StatusMessage = $"바꿀 번호는 {ToBase36(1)} ~ {new string('Z', KeyWidth)} 사이여야 합니다.";
             return;
         }
+
+        if (ReportKeyRangeError())
+            return;
 
         var normalizedKey = ToBase36(parsed);
         var matches = FindMatches();
