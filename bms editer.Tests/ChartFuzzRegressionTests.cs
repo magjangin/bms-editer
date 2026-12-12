@@ -119,4 +119,30 @@ public sealed class ChartFuzzRegressionTests : IDisposable
 
         Assert.DoesNotContain(saved, line => line.StartsWith("#BMSEDITER_OFFSET", StringComparison.Ordinal));
     }
+
+    // v0.2.61: 깨진 차트 모드(씨앗 1)가 찾은 것. 데이터 뒤에 글이 붙은 노트 줄을 두 자리씩 잘라
+    // "0 "·"뒤에" 같은 번호의 노트를 만들었고, 저장하면 그 쓰레기가 다시 써지며 노트 자리가 바뀌었다.
+    [Theory]
+    [InlineData("#00113:0101 뒤에 붙은 글")]
+    [InlineData("#00113:01 01")]
+    [InlineData("#00113:01,01")]
+    public void 영숫자_아닌_글자가_섞인_노트_줄은_노트로_읽지_않고_원문_그대로_저장한다(string line)
+    {
+        var first = Open("#WAV01 a.wav", line, "#00114:01");
+
+        Assert.Equal("14", Assert.Single(first.Chart.Notes).LaneId);
+        Assert.Contains(line, SaveLines(first));
+
+        var second = Open(SaveLines(first));
+        Assert.Equal("14", Assert.Single(second.Chart.Notes).LaneId);
+        Assert.Contains(line, SaveLines(second));
+    }
+
+    [Fact]
+    public void 끝의_공백만_있는_노트_줄은_예전처럼_노트로_읽는다()
+    {
+        var chart = Open("#WAV01 a.wav", "#00113:0101   ").Chart;
+
+        Assert.Equal(2, chart.Notes.Count(n => n.LaneId == "13"));
+    }
 }
