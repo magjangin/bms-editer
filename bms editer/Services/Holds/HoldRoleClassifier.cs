@@ -243,6 +243,8 @@ internal static class UidTypeResolver
         return type;
     }
 
-    private static string? Slice(string text, int offset, int length) =>
-        offset >= 0 && length > 0 && offset + length <= text.Length ? text.Substring(offset, length) : null;
+    // offset·length 는 사용자가 고칠 수 있는 프로파일 JSON 에서 온다. int 로 더하면 아주 큰 값에서 넘쳐 음수가 되어
+    // 검사를 통과하고 Substring 이 던졌다(편집할 때마다 도는 짝 계산이라 UI 스레드 예외). long 으로 더한다.
+    internal static string? Slice(string text, int offset, int length) =>
+        offset >= 0 && length > 0 && (long)offset + length <= text.Length ? text.Substring(offset, length) : null;
 }
