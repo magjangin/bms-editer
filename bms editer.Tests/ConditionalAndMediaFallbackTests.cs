@@ -263,4 +263,33 @@ public sealed class ConditionalAndMediaFallbackTests : IDisposable
 
         Assert.Equal(["#WAV001 a.wav"], Between(SaveLines(BmsParser.Parse(path), path), "#IF 1", "#ENDIF"));
     }
+
+    // ── #WAV 경로 원문(v0.2.45) ────────────────────────────────────────────────
+
+    [Fact]
+    public void 같은_폴더에_저장하면_상대_경로는_적힌_그대로_절대_경로는_상대로_쓴다()
+    {
+        Directory.CreateDirectory(Path.Combine(_directory, "sounds"));
+        File.WriteAllText(Path.Combine(_directory, "sounds", "kick.wav"), "x");
+        var absolute = Path.Combine(_directory, "sounds", "kick.wav");
+        var path = WriteChart($"#BPM 120\n#WAV01 sounds/kick.wav\n#WAV02 {absolute}\n#WAV03 ./missing.wav\n");
+
+        var lines = SaveLines(BmsParser.Parse(path), path);
+
+        Assert.Contains("#WAV01 sounds/kick.wav", lines);
+        Assert.Contains(@"#WAV02 sounds\kick.wav", lines);
+        Assert.Contains("#WAV03 ./missing.wav", lines);
+    }
+
+    [Fact]
+    public void 다른_폴더에_저장하면_키음을_계속_가리키는_상대_경로로_바꾼다()
+    {
+        Directory.CreateDirectory(Path.Combine(_directory, "sounds"));
+        File.WriteAllText(Path.Combine(_directory, "sounds", "kick.wav"), "x");
+        var path = WriteChart("#BPM 120\n#WAV01 sounds/kick.wav\n");
+
+        var lines = SaveLines(BmsParser.Parse(path), Path.Combine(_directory, "charts", "chart.bms"));
+
+        Assert.Contains(@"#WAV01 ..\sounds\kick.wav", lines);
+    }
 }
