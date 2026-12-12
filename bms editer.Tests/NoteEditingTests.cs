@@ -313,6 +313,69 @@ public sealed class NoteEditingTests : IDisposable
         Assert.Empty(vm.WavList);
     }
 
+    // ── 갈래(#IF) 안 노트의 이동·복제 (v0.2.48) ───────────────────────────────
+
+    private MainWindowViewModel LoadBranchChart(string body)
+    {
+        var path = Path.Combine(_directory, "branch.bms");
+        File.WriteAllText(path, "#BPM 120\n#WAV01 a.wav\n" + body);
+        var vm = new MainWindowViewModel();
+        Assert.True(vm.LoadBms(path), vm.LastErrorMessage);
+        return vm;
+    }
+
+    private const string TwoBranches = "#RANDOM 2\n#IF 1\n#00111:01\n#ENDIF\n#IF 2\n#00111:01\n#ENDIF\n#ENDRANDOM\n";
+
+    [Fact]
+    public void 복제한_노트는_원본과_같은_갈래에_남는다()
+    {
+        var vm = LoadBranchChart(TwoBranches);
+
+        var result = vm.CopyNotesByMeasureOffset(vm.Notes, 2);
+
+        // 두 갈래의 같은 자리는 겹친 것이 아니므로 둘 다 복제된다.
+        Assert.Equal(new NoteCopyResult(2, 0, 0), result);
+        var path = Path.Combine(_directory, "saved.bms");
+        Assert.True(vm.SaveBms(path), vm.LastErrorMessage);
+        var text = File.ReadAllText(path).Replace("\r\n", "\n");
+        Assert.Contains("#IF 1\n#00111:01\n#00311:01\n#ENDIF", text);
+        Assert.Contains("#IF 2\n#00111:01\n#00311:01\n#ENDIF", text);
+    }
+
+    [Fact]
+    public void 두_갈래가_같은_자리를_써도_함께_옮길_수_있다()
+    {
+        var vm = LoadBranchChart(TwoBranches);
+
+        vm.SetNoteSelection(vm.Notes);
+        vm.MoveSelectedNotesCommand.Execute(NoteMoveDirection.LaneNext);
+
+        Assert.All(vm.Notes, note => Assert.Equal("12", note.LaneId));
+    }
+
+    [Fact]
+    public void 갈래_노트는_블록_밖_노트_위로는_옮기지_않는다()
+    {
+        var vm = LoadBranchChart("#00112:01\n#RANDOM 2\n#IF 1\n#00111:01\n#ENDIF\n#ENDRANDOM\n");
+
+        vm.SetNoteSelection(vm.Notes.Where(note => note.BranchId > 0).ToArray());
+        vm.MoveSelectedNotesCommand.Execute(NoteMoveDirection.LaneNext);
+
+        Assert.Equal("11", vm.Notes.Single(note => note.BranchId > 0).LaneId);
+        Assert.Equal(new NoteCopyResult(1, 0, 0), vm.CopyNotesByMeasureOffset(vm.SelectedNotes, 1));
+    }
+
+    [Fact]
+    public void 파일에서부터_겹쳐_있던_노트가_섞여도_선택을_옮길_수_있다()
+    {
+        var vm = LoadBranchChart("#00111:01\n#00111:01\n#00211:01\n");
+
+        vm.SetNoteSelection(vm.Notes);
+        vm.MoveSelectedNotesCommand.Execute(NoteMoveDirection.LaneNext);
+
+        Assert.Equal(3, vm.Notes.Count(note => note.LaneId == "12"));
+    }
+
     // ── 29. 노트 배치·삭제 시 Notes 컬렉션 참조가 갱신되어 UI가 다시 그려진다 ───
 
     [Fact]
