@@ -176,7 +176,7 @@ public sealed class OggAudioPlayer : IDisposable
         if (byteCount <= 0)
             return;
 
-        var pcm = GetPlaybackPcm();
+        var pcm = AudioOutput.Muted ? new byte[_pcmBytes.Length] : GetPlaybackPcm();
 
         ThrowIfFailed(WaveOutOpen(out _waveOut, -1, ref format, IntPtr.Zero, IntPtr.Zero, 0));
         try
