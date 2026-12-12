@@ -555,7 +555,8 @@ public sealed partial class MainWindowViewModel
         var key = target.Key;
         var usedBy = CountNotesUsingWavKey(key);
 
-        if (usedBy > 0)
+        // 같은 번호가 두 번 정의된 차트면 하나를 지워도 남은 정의가 소리를 낸다. 유령 노트가 되지 않으니 묻지 않는다.
+        if (usedBy > 0 && FindOtherDefinition(target) is null)
         {
             if (ConfirmAsync is not { } confirm)
                 return;
@@ -570,7 +571,12 @@ public sealed partial class MainWindowViewModel
                 return;
         }
 
-        Chart.WavTable.Remove(key);
+        // 예전에는 번호를 표에서 무조건 지워서, 목록에 같은 번호가 남아 있는데도 그 노트들이 소리를 잃었다.
+        if (FindOtherDefinition(target) is { } remaining)
+            Chart.WavTable[key] = remaining.FilePath;
+        else
+            Chart.WavTable.Remove(key);
+
         WavList.Remove(target);
 
         // 갈래 안에서만 정의된 키음은 정의 줄이 보존 줄로 남아 있다. 같이 지우지 않으면 저장 후 다시 열 때 되살아난다.
@@ -580,6 +586,11 @@ public sealed partial class MainWindowViewModel
         if (ReferenceEquals(SelectedWavItem, target))
             SelectedWavItem = null;
     }
+
+    // 같은 번호의 다른 정의. 여럿이면 저장·재생과 같은 규칙으로 마지막 것을 고른다.
+    private BmsWavItem? FindOtherDefinition(BmsWavItem item) =>
+        WavList.LastOrDefault(other =>
+            !ReferenceEquals(other, item) && string.Equals(other.Key, item.Key, StringComparison.OrdinalIgnoreCase));
 
     [RelayCommand]
     private void PlaceNote(NotePlacementArgs args)
