@@ -18,11 +18,11 @@ BMS/BMSC 리듬게임 차트 에디터(`rhythm bms editer`, 구 `bms editer`). `
 
 ```powershell
 dotnet build                                                         # 경고 0 / 오류 0 필수
-dotnet test                                                          # 685개 테스트 통과 필수 (Windows / CRLF·waveOut)
+dotnet test                                                          # 691개 테스트 통과 필수 (Windows / CRLF·waveOut)
 dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 ./scripts/bump-version.ps1 0.2.13                                    # 릴리즈 버전 올림(csproj + CHANGELOG 틀)
 ```
-- **테스트는 무음**: `SilentTestRun` 이 `AudioOutput.Muted` 를 켜서 장치로 나가는 표본만 0 으로 만듭니다(재생 위치·버퍼 흐름은 실제 장치 그대로). 앱을 자동으로 띄워 볼 때는 환경 변수 `BMSEDITER_MUTE=1`, 테스트 소리를 직접 들어야 할 때만 `BMSEDITER_TEST_SOUND=1`. 소리를 내는 출력 경로를 새로 만들면 이 스위치를 꼭 보게 하십시오.
+- **테스트·에이전트 실행은 무음, 사람은 소리 출력**: `SilentTestRun` 이 테스트 중 `AudioOutput.Muted` 를 켜고, 앱 직접 실행 시에는 에이전트/CI 환경 변수(`ANTIGRAVITY_AGENT`, `CLAUDECODE`, `CODEX_THREAD_ID`, `CI` 등)가 있으면 자동 무음, 사람이 직접 실행하면 소리가 정상 출력됩니다. 강제 제어는 `BMSEDITER_MUTE=1`/`0`, 테스트 소리 확인은 `BMSEDITER_TEST_SOUND=1`. 소리를 내는 출력 경로를 새로 만들면 이 스위치를 꼭 보게 하십시오.
 - **SDK 고정**: 루트 `global.json` 이 .NET 10 SDK 대역(`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지)을 고정합니다. 11.x 프리뷰나 다른 메이저가 설치돼도 빌드가 그쪽으로 넘어가지 않습니다.
 - **의존성 업데이트**: `.github/dependabot.yml` 이 매주 월요일 NuGet·Actions 업데이트 PR 을 엽니다. Avalonia* 는 한 그룹으로만 올라가고 메이저는 제외되며, `AvaloniaPackageVersionTests` 가 버전이 갈린 PR 을 막습니다.
 - **최적화는 실측 후 반영**: 옛 코드와 결과가 같음을 확인하고 `DOTNET_TieredCompilation=0`·best-of-N 으로 전후를 잰 뒤 [performance_measurements.md](docs/architecture/performance_measurements.md) 표에 더합니다. 측정 없이 넣은 "최적화"가 실제로 느렸던 사례가 있습니다(v0.2.25·v0.2.40).
