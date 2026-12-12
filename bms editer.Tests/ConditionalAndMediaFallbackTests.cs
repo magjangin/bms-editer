@@ -131,4 +131,31 @@ public sealed class ConditionalAndMediaFallbackTests : IDisposable
 
         Assert.EndsWith("intro.mp4", wav.FilePath);
     }
+
+    [Fact]
+    public void 차트_폴더_파일_목록으로_찾은_키음_경로는_예전_File_Exists_결과와_같다()
+    {
+        // 차트 폴더 바로 아래 파일은 한 번 나열한 목록에서 찾는다. 대소문자·하위 폴더·확장자 대체·
+        // 하위 폴더 색인·없는 파일이 모두 예전과 같은 경로로 풀려야 한다.
+        File.WriteAllText(Path.Combine(_directory, "Kick.WAV"), "x");
+        File.WriteAllText(Path.Combine(_directory, "snare.ogg"), "x");
+        Directory.CreateDirectory(Path.Combine(_directory, "sub"));
+        File.WriteAllText(Path.Combine(_directory, "sub", "hat.wav"), "x");
+        File.WriteAllText(Path.Combine(_directory, "sub", "deep.wav"), "x");
+
+        var parsed = BmsParser.Parse(WriteChart(
+            "#WAV01 kick.wav\r\n#WAV02 snare.wav\r\n#WAV03 sub/hat.wav\r\n#WAV04 deep.wav\r\n#WAV05 none.wav\r\n"));
+        var items = parsed.WavItems.ToDictionary(item => item.Key);
+
+        Assert.Equal(Path.Combine(_directory, "kick.wav"), items["01"].FilePath, ignoreCase: true);
+        Assert.False(items["01"].IsPathGuessed);
+        Assert.Equal(Path.Combine(_directory, "snare.ogg"), items["02"].FilePath);
+        Assert.True(items["02"].IsPathGuessed);
+        Assert.Equal(Path.GetFullPath(Path.Combine(_directory, "sub/hat.wav")), items["03"].FilePath);
+        Assert.False(items["03"].IsPathGuessed);
+        Assert.Equal(Path.Combine(_directory, "sub", "deep.wav"), items["04"].FilePath);
+        Assert.True(items["04"].IsPathGuessed);
+        Assert.Equal(Path.Combine(_directory, "none.wav"), items["05"].FilePath);
+        Assert.False(items["05"].IsPathGuessed);
+    }
 }
