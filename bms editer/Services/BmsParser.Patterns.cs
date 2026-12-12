@@ -56,6 +56,13 @@ public static partial class BmsParser
         RegexOptions.IgnoreCase)]
     private static partial Regex ControlFlowRegex();
 
+    [GeneratedRegex(@"^\s*#BASE\s+62\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex Base62Regex();
+
+    // 번호에 소문자가 든 정의 줄이나 데이터 줄. 마디 길이(02)·BPM(03, 16진) 채널의 값은 번호가 아니라서 뺀다.
+    [GeneratedRegex(@"^\s*#(?:(?:[Ww][Aa][Vv]|[Bb][Mm][Pp]|[Bb][Pp][Mm]|[Ss][Tt][Oo][Pp])(?=\w*[a-z])[0-9a-zA-Z]{2,3}\s|[0-9]{3,}(?!0[23])[0-9a-zA-Z]{2}:.*[a-z])")]
+    private static partial Regex LowercaseKeyRegex();
+
     // 인코딩을 가릴 때만 쓰는, #WAV/#BMP 줄의 파일명 추출용.
     [GeneratedRegex(@"^#(?:WAV|BMP)[0-9a-zA-Z]{2,3}\s+(.+)$", RegexOptions.IgnoreCase)]
     private static partial Regex MediaLineRegex();

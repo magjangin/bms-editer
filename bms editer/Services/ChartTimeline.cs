@@ -73,11 +73,10 @@ public sealed class ChartTimeline
 
         if (groupedChanges is not null)
         {
-            foreach (var list in groupedChanges.Values)
-            {
-                if (list.Count > 1)
-                    list.Sort(static (a, b) => a.Position.CompareTo(b.Position));
-            }
+            // 같은 자리에 03 과 08 이 함께 있으면 뒤에 적힌 것이 이긴다. 순서를 지키는 정렬이어야 한다.
+            foreach (var measure in new List<int>(groupedChanges.Keys))
+                groupedChanges[measure] = StableSort.By(groupedChanges[measure], static change => change.Position);
+
             _changesByMeasure = groupedChanges;
         }
         else
