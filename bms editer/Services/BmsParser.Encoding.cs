@@ -28,7 +28,7 @@ public static partial class BmsParser
         new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     private static (string[] Lines, Encoding Encoding) ReadAllLines(
-        string filePath, string directory, Lazy<Dictionary<string, string>> fileNameIndex)
+        string filePath, MediaLookup media)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
@@ -42,7 +42,7 @@ public static partial class BmsParser
         if (TryDecodeStrict(bytes, StrictUtf8, out var utf8Text))
             return (SplitLines(utf8Text), DefaultEncoding);
 
-        return DecodeLegacy(bytes, directory, fileNameIndex);
+        return DecodeLegacy(bytes, media);
     }
 
     private static bool TryReadByBom(byte[] bytes, out string text, out Encoding encoding)
@@ -97,7 +97,7 @@ public static partial class BmsParser
     //
     // 둘 다 못 가르면 CP932 로 둔다. 야생의 BMS 차트는 Shift_JIS 가 가장 많다.
     private static (string[] Lines, Encoding Encoding) DecodeLegacy(
-        byte[] bytes, string directory, Lazy<Dictionary<string, string>> fileNameIndex)
+        byte[] bytes, MediaLookup media)
     {
         Encoding? bestEncoding = null;
         string? bestText = null;
@@ -117,7 +117,7 @@ public static partial class BmsParser
             }
 
             var text = candidate.GetString(bytes);
-            var resolved = CountResolvableMedia(text, directory, fileNameIndex);
+            var resolved = CountResolvableMedia(text, media);
             var score = ScoreLegacyText(text);
 
             if (resolved > bestResolved || (resolved == bestResolved && score > bestScore))
@@ -138,8 +138,10 @@ public static partial class BmsParser
         return (SplitLines(bestText), bestEncoding);
     }
 
-    private static int CountResolvableMedia(string text, string directory, Lazy<Dictionary<string, string>> fileNameIndex)
+    private static int CountResolvableMedia(string text, MediaLookup media)
     {
+        var directory = media.Directory;
+        var fileNameIndex = media.Index;
         var found = 0;
 
         foreach (var line in SplitLines(text))
@@ -158,7 +160,7 @@ public static partial class BmsParser
 
             try
             {
-                if (directory.Length > 0 && File.Exists(Path.Combine(directory, mediaPath)))
+                if (directory.Length > 0 && media.Exists(mediaPath))
                 {
                     found++;
                     continue;
