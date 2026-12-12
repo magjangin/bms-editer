@@ -4,6 +4,15 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.28] - 2026-12-12
+
+### 고침
+- `%LocalAppData%` 를 얻지 못하는 계정(서비스 계정·일부 샌드박스·망가진 프로필)에서 `AppDataPaths.Root` 가 `rhythm bms editer` 라는 상대 경로가 되어 자동 저장·오류 기록이 현재 폴더에 흩어지던 문제를 고쳤습니다. 기준 폴더가 비었거나 절대 경로가 아니면 임시 폴더, 그것도 없으면 실행 폴더 아래를 씁니다.
+
+### 추가·개선
+- 기준 폴더 결정을 `AppDataPaths.ResolveRoot(localAppData, fallbackBase)` 로 분리해 실제 `%LocalAppData%` 를 건드리지 않고 시험할 수 있게 했습니다. 예전 `bms editer` 폴더 1회 이전 동작은 그대로입니다.
+- 실행 환경 내성 테스트 묶음 `ResilienceTests` 를 새로 만들고 경로 대체·이전 테스트 6건을 추가했습니다(전체 테스트 607개 통과).
+
 ## [0.2.27] - 2026-12-12
 
 ### 추가·개선
