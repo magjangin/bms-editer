@@ -4,6 +4,14 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.27] - 2026-12-12
+
+### 추가·개선
+- `HoldPolicies` 의 `NearestUnconsumedTail`·`NearestTailShared` 가 목록을 시작/끝으로 나눌 때 `Where(...).ToList()` 와 `Where` 열거를 따로 돌던 것을 `SplitHeadsAndTails` 한 번 순회로 합쳤습니다.
+- 쓰인 끝·공유 횟수를 `HashSet<BmsNote>`·`Dictionary<BmsNote,int>` 대신 끝의 칸 번호 배열(`bool[]`/`int[]`)로 기록해 해시 조회를 없앴습니다. 짝 결과와 진단 순서는 이전과 같습니다.
+- 진단 문구마다 불리는 `KindName` 이 `ToUpperInvariant` 문자열을 만들지 않고 대소문자 무시 비교를 쓰도록 바꿨습니다.
+- 시작보다 앞선 끝·같은 자리 끝·남은 끝이 고아로 남는지와 종류 이름 대소문자 처리를 확인하는 회귀 테스트 1건을 추가했습니다(전체 테스트 601개 통과).
+
 ## [0.2.26] - 2026-12-12
 
 ### 추가·개선
