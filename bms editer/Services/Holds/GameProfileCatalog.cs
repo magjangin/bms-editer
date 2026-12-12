@@ -69,7 +69,7 @@ public sealed class GameProfileCatalog
 
         if (!string.IsNullOrEmpty(overrideDirectory) && Directory.Exists(overrideDirectory))
         {
-            foreach (var file in Directory.EnumerateFiles(overrideDirectory, "*.json").OrderBy(f => f, StringComparer.Ordinal))
+            foreach (var file in ListOverrideFiles(overrideDirectory, errors))
             {
                 try
                 {
@@ -87,6 +87,26 @@ public sealed class GameProfileCatalog
             .ToArray();
 
         return new GameProfileCatalog(profiles, errors);
+    }
+
+    // 덮어쓰기 폴더의 *.json 을 이름 순으로. 폴더 자체를 못 읽으면 기록만 하고 빈 목록을 돌려준다.
+    //
+    // 예전에는 열거가 파일별 try 바깥에 있었다. 끊긴 정션·네트워크 드라이브·권한이 바뀐 폴더면
+    // Exists 는 true 인데 열거가 던져, Default(Lazy) 가 예외를 기억한 채 메인 뷰모델 생성이 실패해
+    // 앱이 아예 켜지지 않았다. 덮어쓰기는 선택 기능이라 못 읽으면 내장 프로파일만으로 계속한다.
+    private static string[] ListOverrideFiles(string directory, List<string> errors)
+    {
+        try
+        {
+            var files = Directory.GetFiles(directory, "*.json");
+            Array.Sort(files, StringComparer.Ordinal);
+            return files;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            errors.Add($"{directory}: {ex.Message}");
+            return Array.Empty<string>();
+        }
     }
 
     public static IEnumerable<(string Name, string Json)> ReadEmbedded()

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using bms_editer.Services;
+using bms_editer.Services.Holds;
 using Xunit;
 
 namespace bms_editer.Tests;
@@ -79,5 +80,34 @@ public sealed class ResilienceTests : IDisposable
         Assert.Contains("머리말", text);
         Assert.Contains("생략했습니다", text);
         Assert.True(text.Length < ErrorLog.MaxExceptionChars + 4096, $"기록이 {text.Length}자입니다.");
+    }
+
+    [Fact]
+    public void 프로파일_덮어쓰기_폴더를_못_읽어도_내장_프로파일로_켜지고_이유를_남긴다()
+    {
+        // 대상이 사라진 정션: Directory.Exists 는 true 인데 열거는 던진다(끊긴 네트워크 드라이브와 같은 모양).
+        var target = Path.Combine(_directory, "target");
+        var link = Path.Combine(_directory, "profiles");
+        Directory.CreateDirectory(target);
+        using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = "cmd.exe",
+            ArgumentList = { "/c", "mklink", "/J", link, target },
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+        })!)
+        {
+            mklink.WaitForExit();
+            Assert.Equal(0, mklink.ExitCode);
+        }
+
+        Directory.Delete(target);
+        Assert.True(Directory.Exists(link));
+
+        var catalog = GameProfileCatalog.Load(link);
+
+        Assert.Equal(GameProfileCatalog.Load(null).Profiles.Count, catalog.Profiles.Count);
+        Assert.Contains(catalog.LoadErrors, error => error.StartsWith(link, StringComparison.OrdinalIgnoreCase));
     }
 }
