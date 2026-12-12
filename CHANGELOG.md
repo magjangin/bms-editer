@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.25] - 2026-12-12
+
+### 추가·개선
+- 재생 시작·재생 중 노트 변경 때 도는 시각 정렬(`GetSortedNotes`)을 `OrderBy` 대신 `SortByTimeStable`(시각·원래 자리 튜플 키 + `Array.Sort` 한 번)로 바꿨습니다. 같은 시각의 노트는 예전처럼 원래 순서를 지키고(안정 정렬), 키 배열·인덱스 맵·델리게이트 호출 부담이 줄어 큰 차트의 재생 시작이 빨라집니다.
+- 같은 시각 노트의 순서가 `OrderBy` 결과와 같은지 확인하는 회귀 테스트 1건을 추가했습니다(전체 테스트 599개 통과).
+
 ## [0.2.24] - 2026-12-12
 
 ### 추가·개선
