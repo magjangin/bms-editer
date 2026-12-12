@@ -4,6 +4,15 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.64] - 2026-12-12
+
+### 고침
+- 사용자 프로파일 JSON 의 `uidTable` 자리 값(`typeLength`·`typeOffset`·`prefixLength`·`wideOffset` 등)이 아주 크면 `offset + length` 가 int 범위를 넘어 음수가 되면서 범위 검사를 통과하고, 짝 계산이 `ArgumentOutOfRangeException` 을 던지던 문제를 고쳤습니다. 짝 계산은 편집할 때마다 UI 스레드에서 돌아서 노트 하나 찍을 때마다 예외가 났습니다. 덧셈을 long 으로 합니다(`UidTypeResolver.Slice`).
+
+### 추가·개선
+- 프로파일 무작위 시험 `ProfileFuzzTests` 를 추가했습니다. 내장 프로파일 7종의 JSON 값 1~3개를 null·음수·`int.MaxValue`·1e300·빈 글자·잘못된 정규식(`(`)·빈 배열/객체 등으로 바꾸고, 읽기는 `FormatException`/`JsonException` 으로만 거절하는지, 읽기를 통과한 프로파일로 짝을 읽고 키음 뱃지를 정할 때 예외가 없는지 확인합니다. 위 문제를 씨앗 19001 에서 찾았고, 고친 뒤 60,000회 통과했습니다. 기본 300회.
+- 회귀 테스트 4건(넘치는 자리 값, 음수 자리)을 추가했습니다(전체 테스트 720개 통과).
+
 ## [0.2.63] - 2026-12-12
 
 ### 문서
