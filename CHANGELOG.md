@@ -4,6 +4,11 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.29] - 2026-12-12
+
+### 추가·개선
+- 릴리즈 일관성 테스트 `ReleaseConsistencyTests` 4건을 추가했습니다. csproj `<Version>` 과 CHANGELOG 맨 위 항목 일치, CHANGELOG 버전 내림차순·중복 없음, `bump-version.ps1` 빈 틀(`- `만 있는 줄) 잔존 금지, `global.json` 프리뷰 차단과 CI·릴리즈 워크플로 `dotnet-version`·`TargetFramework` 메이저 일치를 main 의 CI 단계에서 먼저 확인합니다. 예전에는 태그를 민 뒤 `release.yml` 에서야 어긋남을 알아채 태그를 지우고 다시 밀어야 했습니다(전체 테스트 611개 통과).
+
 ## [0.2.28] - 2026-12-12
 
 ### 고침
