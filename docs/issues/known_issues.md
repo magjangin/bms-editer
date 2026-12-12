@@ -27,7 +27,7 @@
 
 | 순위 | 항목 | 크기 | 왜 여기인가 |
 |------|------|------|-------------|
-| **1** | 팔레트 역할 뱃지 ([사양 §8](../specifications/hold_pairing_spec.md#8-표시-rendering)) | 작음 | 번호와 역할이 반대인 프로파일(`00B`=시작/`00A`=끝)에서 뒤집어 찍는 실수를 **찍기 전에** 막습니다 |
+| ~~1~~ | ~~팔레트 역할 뱃지~~ ([사양 §8](../specifications/hold_pairing_spec.md#8-표시-rendering)) | 작음 | ✅ v0.2.50 해결. 키음 목록·팔레트에 `▶ 홀드 시작`/`■ 홀드 끝` 을 붙여, 번호와 역할이 반대인 프로파일에서 뒤집어 찍는 실수를 찍기 전에 막습니다 |
 | **2** | [드래그로 홀드 배치 (P4)](../specifications/hold_pairing_spec.md#13-드래그로-홀드-배치--입력-충돌을-먼저-풀어야-한다) | 중간 | 홀드 자동 감지와 Undo/Redo가 완료되어 착수 가능합니다 |
 | **2.5** | Dependabot PR 처리 | 작음 | ✅ Avalonia 12.2.1 은 v0.2.16 에서 반영(`Bitmap.Save` → `PngBitmapEncoderOptions` 오버로드, 실앱 열기·재생·종료 확인). 테스트 도구·WebView2·CommunityToolkit·Actions PR 도 v0.2.17 에서 반영(실앱 영상 미리보기 확인) |
 

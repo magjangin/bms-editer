@@ -14,7 +14,7 @@ internal static class HoldRoleClassifier
     public static (HoldRole Role, HoldRole Label) Classify(
         GameProfile profile,
         HoldRule rule,
-        BmsNote note,
+        string wavKey,
         IReadOnlyDictionary<string, string> wavTexts)
     {
         var role = rule.Role;
@@ -23,7 +23,7 @@ internal static class HoldRoleClassifier
         {
             case HoldRoleSource.KeyValue:
             {
-                var key = NormalizeKey(note.WavKey);
+                var key = NormalizeKey(wavKey);
                 if (role.HeadKeys.Any(k => NormalizeKey(k) == key))
                     return (HoldRole.Head, HoldRole.None);
                 if (role.TailKeys.Any(k => NormalizeKey(k) == key))
@@ -33,7 +33,7 @@ internal static class HoldRoleClassifier
 
             case HoldRoleSource.FileNameKeyword:
             {
-                if (!wavTexts.TryGetValue(note.WavKey, out var text) || string.IsNullOrEmpty(text))
+                if (!wavTexts.TryGetValue(wavKey, out var text) || string.IsNullOrEmpty(text))
                     return (HoldRole.None, HoldRole.None);
 
                 if (role.RequiredKeyword.Length > 0 && !ContainsIgnoreCase(text, role.RequiredKeyword))
@@ -59,7 +59,7 @@ internal static class HoldRoleClassifier
             case HoldRoleSource.FileNameUid:
             {
                 if (profile.UidTable is null
-                    || !wavTexts.TryGetValue(note.WavKey, out var text)
+                    || !wavTexts.TryGetValue(wavKey, out var text)
                     || string.IsNullOrEmpty(text))
                 {
                     return (HoldRole.None, HoldRole.None);
@@ -74,7 +74,7 @@ internal static class HoldRoleClassifier
 
             case HoldRoleSource.FileNameBase:
             {
-                if (!wavTexts.TryGetValue(note.WavKey, out var text) || string.IsNullOrEmpty(text))
+                if (!wavTexts.TryGetValue(wavKey, out var text) || string.IsNullOrEmpty(text))
                     return (HoldRole.None, HoldRole.None);
 
                 var name = FileNameWithoutExtension(text).Trim();
@@ -102,6 +102,35 @@ internal static class HoldRoleClassifier
             default:
                 return (HoldRole.None, HoldRole.None);
         }
+    }
+
+    // 키음만 보고 홀드 시작인지 끝인지. 키음 목록의 뱃지가 쓴다. 정해지지 않으면 None.
+    //
+    // 순서로 짝짓는 게임(Alternate)은 같은 키음이 시작도 끝도 되므로 뱃지를 붙이지 않는다.
+    // 채널마다 규칙이 갈려 한 키음이 시작이기도 끝이기도 하면, 틀린 뱃지를 붙이느니 안 붙인다.
+    public static (HoldRole Role, string Kind) DescribeKey(
+        GameProfile? profile, string wavKey, IReadOnlyDictionary<string, string> wavTexts)
+    {
+        var found = (Role: HoldRole.None, Kind: "");
+        if (profile is null || profile.IsNone)
+            return found;
+
+        foreach (var rule in profile.HoldRules)
+        {
+            if (rule.Role.Type is not (HoldRoleSource.KeyValue or HoldRoleSource.FileNameKeyword))
+                continue;
+
+            var (role, _) = Classify(profile, rule, wavKey, wavTexts);
+            if (role is not (HoldRole.Head or HoldRole.Tail))
+                continue;
+
+            if (found.Role != HoldRole.None && found != (role, rule.Kind))
+                return (HoldRole.None, "");
+
+            found = (role, rule.Kind);
+        }
+
+        return found;
     }
 
     // 키 값 비교용. "02" 와 3자리 모드의 "002" 를 같은 값으로 본다.

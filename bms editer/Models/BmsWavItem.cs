@@ -1,8 +1,9 @@
 using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace bms_editer.Models;
 
-public sealed class BmsWavItem
+public sealed partial class BmsWavItem : ObservableObject
 {
     public string Key { get; set; } = string.Empty;
 
@@ -49,6 +50,17 @@ public sealed class BmsWavItem
     public void RefreshFileStatus() =>
         _isMissing = !string.IsNullOrEmpty(_filePath) && !File.Exists(_filePath);
 
+    // 고른 게임 프로파일에서 이 키음이 맡는 홀드 역할("▶ 홀드 시작" / "■ 홀드 끝"). 없으면 빈 문자열.
+    //
+    // 어떤 게임은 시작이 뒤 번호, 끝이 앞 번호다(00B=시작 / 00A=끝). 번호만 보고 고르면 뒤집어 찍는다.
+    // 파일에 적힌 값이 아니라 화면용 파생 값이라, 프로파일이나 키음 목록이 바뀔 때 뷰모델이 다시 채운다.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRoleBadge))]
+    [NotifyPropertyChangedFor(nameof(DisplayText))]
+    private string _roleBadge = string.Empty;
+
+    public bool HasRoleBadge => RoleBadge.Length > 0;
+
     public string StatusBadge => _isMissing ? " ⚠️ (파일 없음)" : (IsPathGuessed ? " 🔍 (추측된 경로)" : "");
-    public string DisplayText => $"#{Key}: {FileName}{StatusBadge}";
+    public string DisplayText => HasRoleBadge ? $"#{Key} [{RoleBadge}]: {FileName}{StatusBadge}" : $"#{Key}: {FileName}{StatusBadge}";
 }

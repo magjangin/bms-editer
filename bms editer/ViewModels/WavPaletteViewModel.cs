@@ -110,6 +110,10 @@ public sealed partial class WavPaletteViewModel : OwnerObservingViewModel
             OnPropertyChanged(nameof(SelectedWavItem));
         else if (propertyName == nameof(MainWindowViewModel.WavPaletteViewModeIndex))
             RaiseViewModeFlags();
+
+        // 역할로 걸러 보던 중에 게임을 바꾸면 걸리는 키음이 달라진다.
+        else if (propertyName == nameof(MainWindowViewModel.SelectedProfile) && Filter.Trim().Length > 0)
+            Refresh();
     }
 
     protected override void OnWavListChanged() => Refresh();
@@ -134,7 +138,8 @@ public sealed partial class WavPaletteViewModel : OwnerObservingViewModel
             : Owner.WavList
                 .Where(item =>
                     item.Key.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
-                    item.FileName.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                    item.FileName.Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                    item.RoleBadge.Contains(filter, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
         OnPropertyChanged(nameof(TotalCount));
