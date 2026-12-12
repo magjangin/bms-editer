@@ -72,7 +72,7 @@ public partial class MainWindow
             vm.IsHorizontalView ? position.X : position.Y,
             timelineLength,
             vm.IsHorizontalView,
-            vm.OggDurationSeconds,
+            vm.TotalTimelineDurationSeconds,
             vm.AudioOffsetSeconds);
 
         if (isFinal)

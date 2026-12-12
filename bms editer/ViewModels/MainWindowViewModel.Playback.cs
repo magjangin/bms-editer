@@ -73,25 +73,31 @@ public sealed partial class MainWindowViewModel
     //
     // 예전에는 마우스가 움직일 때마다 PlayFrom 을 불렀다. 초당 100번 넘게 들어오는
     // 이벤트마다 오디오 장치를 닫았다 다시 열고(딸깍거림) 노트 전체를 다시 정렬했다.
+    //
+    // ratio 는 **화면 타임라인 전체**(TotalTimelineDurationSeconds)에서의 비율이다. PositionToAudioRatio 가 그 길이로
+    // 나눠서 준다. v0.2.0 에서 타임라인이 차트의 마디 끝까지 늘어난 뒤에도 여기서는 음원·마지막 노트 길이를 곱해서,
+    // 마디 수가 올림되는 거의 모든 차트에서 커서가 누른 자리보다 앞에 찍혔다(뒤로 갈수록 최대 한 마디 가까이).
     public void ScrubPreview(double ratio)
     {
-        var totalSec = EffectivePlaybackDuration;
-        if (totalSec <= 0)
+        if (EffectivePlaybackDuration <= 0)
             return;
 
         StopPlayback(resetCursor: false);
-        PlaybackPositionSeconds = Math.Clamp(ratio, 0, 1) * totalSec;
+        PlaybackPositionSeconds = TimelineRatioToSeconds(ratio);
         IsPlaybackCursorVisible = true;
     }
+
+    // 재생할 것이 없는 뒤쪽 빈 마디를 누르면 재생할 수 있는 끝에 붙인다.
+    private double TimelineRatioToSeconds(double ratio) =>
+        Math.Min(Math.Clamp(ratio, 0, 1) * TotalTimelineDurationSeconds, EffectivePlaybackDuration);
 
     // 버튼을 뗄 때 한 번만 실제로 재생을 옮긴다.
     public void ScrubCommit(double ratio)
     {
-        var totalSec = EffectivePlaybackDuration;
-        if (_audioPlayer is null || totalSec <= 0)
+        if (_audioPlayer is null || EffectivePlaybackDuration <= 0)
             return;
 
-        PlayFrom(Math.Clamp(ratio, 0, 1) * totalSec);
+        PlayFrom(TimelineRatioToSeconds(ratio));
     }
 
     public void StopPlaybackAtCurrentPosition() => StopPlayback(resetCursor: false);
