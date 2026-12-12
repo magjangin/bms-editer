@@ -73,7 +73,27 @@ public sealed partial class MainWindowViewModel
         }
 
         RebuildDisplayLanes();
+        RefreshWavRoleBadges();
         RecomputeHolds();
+    }
+
+    // 키음 목록·팔레트에 붙는 홀드 역할 뱃지를 다시 채운다. 프로파일이나 키음 목록이 바뀔 때만 부른다.
+    private void RefreshWavRoleBadges()
+    {
+        if (WavList.Count == 0)
+            return;
+
+        var texts = BuildWavTexts();
+        foreach (var item in WavList)
+        {
+            var (role, kind) = HoldRoleClassifier.DescribeKey(SelectedProfile, item.Key, texts);
+            item.RoleBadge = role switch
+            {
+                HoldRole.Head => $"▶ {HoldPolicies.KindName(kind)} 시작",
+                HoldRole.Tail => $"■ {HoldPolicies.KindName(kind)} 끝",
+                _ => string.Empty,
+            };
+        }
     }
 
     // 프로파일의 레인 구성과 HideUnusedLanes 설정에 맞춰 격자·검색·통계에 보여줄 레인 목록을 만든다.
