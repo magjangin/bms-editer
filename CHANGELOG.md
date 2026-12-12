@@ -4,6 +4,15 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.33] - 2026-12-12
+
+### 고침
+- exe 옆 `profiles` 덮어쓰기 폴더가 끊긴 정션·연결이 끊긴 네트워크 드라이브·권한이 바뀐 폴더면 `Directory.Exists` 는 참인데 열거가 예외를 던져, `GameProfileCatalog.Default`(Lazy)가 예외를 기억한 채 앱 시작이 실패하던 문제를 고쳤습니다. 폴더를 못 읽으면 `LoadErrors` 에 이유를 남기고 내장 프로파일만으로 계속합니다.
+
+### 추가·개선
+- 덮어쓰기 파일 목록을 `ListOverrideFiles`(GetFiles + `Array.Sort`)로 분리해 LINQ 정렬을 없앴습니다.
+- 대상이 사라진 정션으로 열거 실패를 재현하는 회귀 테스트 1건을 `ResilienceTests` 에 추가했습니다(수정 전 `DirectoryNotFoundException` 으로 실패, 전체 테스트 614개 통과).
+
 ## [0.2.32] - 2026-12-12
 
 ### 고침
