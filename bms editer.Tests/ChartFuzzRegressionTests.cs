@@ -85,4 +85,38 @@ public sealed class ChartFuzzRegressionTests : IDisposable
         Assert.Equal("k9.wav", Path.GetFileName(item.FilePath));
         Assert.False(item.IsPathGuessed);
     }
+
+    // v0.2.55: 확장 생성기(씨앗 5039)가 찾은 것. 블록 밖 오프셋이 0 이면 저장할 때 생략돼서,
+    // 다시 열면 갈래 안의 오프셋이 대표값이 되었다.
+    [Fact]
+    public void 블록_밖_오프셋_0은_갈래_안에_오프셋이_있으면_저장해도_0으로_남는다()
+    {
+        var first = Open("#BMSEDITER_OFFSET 0", "#RANDOM 2", "#IF 1", "#BMSEDITER_OFFSET 46.7", "#ENDIF", "#ENDRANDOM");
+        Assert.Equal(0, first.Chart.Header.AudioOffsetMs);
+
+        var saved = SaveLines(first);
+        Assert.Contains("#BMSEDITER_OFFSET 0", saved);
+        Assert.Contains("#BMSEDITER_OFFSET 46.7", saved);
+
+        Assert.Equal(0, Open(saved).Chart.Header.AudioOffsetMs);
+    }
+
+    [Fact]
+    public void 갈래_안_오프셋을_대표값으로_쓰다가_0으로_고치면_저장해도_0이다()
+    {
+        var first = Open("#RANDOM 2", "#IF 1", "#BMSEDITER_OFFSET 46.7", "#ENDIF", "#ENDRANDOM");
+        Assert.Equal(46.7, first.Chart.Header.AudioOffsetMs);
+
+        first.Chart.Header.AudioOffsetMs = 0;
+
+        Assert.Equal(0, Open(SaveLines(first)).Chart.Header.AudioOffsetMs);
+    }
+
+    [Fact]
+    public void 갈래_안에_오프셋이_없으면_0은_예전처럼_쓰지_않는다()
+    {
+        var saved = SaveLines(Open("#TITLE t", "#BMSEDITER_OFFSET 0"));
+
+        Assert.DoesNotContain(saved, line => line.StartsWith("#BMSEDITER_OFFSET", StringComparison.Ordinal));
+    }
 }

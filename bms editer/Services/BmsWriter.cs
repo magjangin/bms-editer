@@ -40,8 +40,13 @@ public static class BmsWriter
 
         AppendIfPresent(sb, "#PLAYLEVEL", level);
 
-        if (double.IsFinite(chart.Header.AudioOffsetMs) && Math.Abs(chart.Header.AudioOffsetMs) > 1e-4)
-            sb.Append("#BMSEDITER_OFFSET ").AppendLine(chart.Header.AudioOffsetMs.ToString("0.####", CultureInfo.InvariantCulture));
+        // 0 은 보통 쓰지 않는다. 다만 갈래 안에 오프셋 줄이 있으면 0 이라도 블록 밖에 적는다.
+        // 블록 밖 값이 없으면 열 때 첫 갈래의 값이 대표값이 되어서, 0 을 생략하면 저장하고 다시 열 때
+        // 갈래 안의 값(예: 46.7)으로 바뀌었다. 화면에서 0 으로 고친 값도 같은 이유로 되돌아갔다.
+        var offset = chart.Header.AudioOffsetMs;
+        var hasOffset = double.IsFinite(offset) && Math.Abs(offset) > 1e-4;
+        if (hasOffset || HasConditionalHeader(chart, BmsParser.IsAudioOffsetHeader))
+            sb.Append("#BMSEDITER_OFFSET ").AppendLine((hasOffset ? offset : 0).ToString("0.####", CultureInfo.InvariantCulture));
 
         // 사용자가 고른 게임 프로파일만 적는다. 경로로 추정한 프로파일은 Header 에 들어오지 않는다.
         if (!string.IsNullOrWhiteSpace(chart.Header.ProfileId))
@@ -288,6 +293,17 @@ public static class BmsWriter
 
     // 조건 블록의 제어 줄이거나 갈래 안에 있던 줄인지.
     private static bool IsConditional(BmsRawLine raw) => raw.IsControlFlow || raw.BranchId > 0;
+
+    private static bool HasConditionalHeader(BmsChart chart, Func<string, bool> isHeader)
+    {
+        foreach (var raw in chart.PreservedLines)
+        {
+            if (!raw.IsData && IsConditional(raw) && isHeader(raw.Text))
+                return true;
+        }
+
+        return false;
+    }
 
     private static void AppendIfPresent(StringBuilder sb, string tag, string value)
     {
