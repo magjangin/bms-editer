@@ -48,28 +48,43 @@ public sealed partial class MainWindowViewModel
 
     // 노트를 시각(마디 + 위치) 순으로 정렬한다. 같은 시각이면 원래 순서를 지킨다(OrderBy 와 같은 안정 정렬).
     //
-    // 재생을 시작할 때와 재생 중 노트가 바뀔 때마다 부른다. OrderBy 는 키 배열·인덱스 맵·버퍼를 따로 만들고
-    // 비교마다 델리게이트를 거쳐서, 큰 차트에서 재생 시작이 눈에 띄게 늦었다.
-    // 키(시각)와 원래 자리를 한 구조체에 넣어 Array.Sort 한 번으로 끝낸다. 원래 자리를 둘째 키로 쓰므로 결과는 안정적이다.
+    // 재생을 시작할 때와 재생 중 노트가 바뀔 때마다 부른다.
+    // v0.2.25 에서 (시각, 원래 자리) 튜플을 Comparison 델리게이트로 정렬했더니 실측에서 OrderBy 보다 느렸다
+    // (2만 개 기준 2.08ms vs 1.80ms). 지금은 시각(double[])을 키로, 원래 자리(int[])를 값으로 두고
+    // Array.Sort(keys, items) 의 기본형 키 경로로 정렬한 뒤, 같은 시각끼리 묶인 짧은 구간만 원래 자리 순으로
+    // 다시 맞춰 안정성을 되찾는다. 같은 시각 구간은 화음 몇 개라 이 보정은 거의 공짜다.
     internal static BmsNote[] SortByTimeStable(IReadOnlyList<BmsNote> notes)
     {
         var count = notes.Count;
         if (count == 0)
             return Array.Empty<BmsNote>();
 
-        var keys = new (double Time, int Index)[count];
+        var keys = new double[count];
+        var order = new int[count];
         for (var i = 0; i < count; i++)
-            keys[i] = (notes[i].Measure + notes[i].Position, i);
-
-        Array.Sort(keys, static (a, b) =>
         {
-            var byTime = a.Time.CompareTo(b.Time);
-            return byTime != 0 ? byTime : a.Index.CompareTo(b.Index);
-        });
+            keys[i] = notes[i].Measure + notes[i].Position;
+            order[i] = i;
+        }
+
+        Array.Sort(keys, order);
+
+        // 같은 시각 구간 안에서 원래 자리 순으로. NaN 끼리도 같은 구간으로 본다(OrderBy 와 같다).
+        for (var start = 0; start < count;)
+        {
+            var end = start + 1;
+            while (end < count && keys[end].CompareTo(keys[start]) == 0)
+                end++;
+
+            if (end - start > 1)
+                Array.Sort(order, start, end - start);
+
+            start = end;
+        }
 
         var sorted = new BmsNote[count];
         for (var i = 0; i < count; i++)
-            sorted[i] = notes[keys[i].Index];
+            sorted[i] = notes[order[i]];
         return sorted;
     }
 
