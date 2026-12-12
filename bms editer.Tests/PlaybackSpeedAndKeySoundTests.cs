@@ -116,6 +116,29 @@ public sealed class PlaybackSpeedAndKeySoundTests
     }
 
     [Fact]
+    public void 재생할_수_있는_끝은_음원_오프셋만큼_옮긴_마지막_노트다()
+    {
+        using var vm = CreatePlayerVm();
+        vm.Bpm = 240;
+        vm.Chart.Notes.Add(new bms_editer.Models.BmsNote { LaneId = "11", Measure = 12, WavKey = "01" });
+
+        // 노트(12초)가 음원(10초)보다 뒤. 음원을 1초 뒤로 밀면 음원 시각으로는 11초다.
+        vm.SetNoteSelection(vm.Chart.Notes);
+        vm.ReplaceWavKey(vm.SelectedNotes, "02");
+        Assert.InRange(vm.EffectivePlaybackDuration, 12.0, 12.1);
+
+        vm.AudioOffsetMs = 1000;
+        Assert.InRange(vm.EffectivePlaybackDuration, 11.0, 11.1);
+
+        vm.AudioOffsetMs = -1000;
+        Assert.InRange(vm.EffectivePlaybackDuration, 13.0, 13.1);
+
+        // 음원 안에서 끝나는 차트는 음원 길이 그대로다.
+        vm.AudioOffsetMs = 5000;
+        Assert.Equal(10.0, vm.EffectivePlaybackDuration);
+    }
+
+    [Fact]
     public void 새_차트_로드_시_재생이_정지된다()
     {
         using var vm = CreatePlayerVm();
