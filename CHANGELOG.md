@@ -4,6 +4,14 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.40] - 2026-12-12
+
+### 추가·개선
+- 파형 피크(`OggPeakLoader.Load`) 결과를 예전 채널별 float 계산과 비트까지 같게 고정하는 회귀 테스트 3건(모노·스테레오·6채널, `short.MinValue`·`MaxValue` 포함)을 추가했습니다(전체 테스트 623개 통과).
+
+### 문서
+- 피크 루프를 정수 최댓값·역수 곱셈으로 바꾸는 최적화를 실측했으나 5분 스테레오 기준 원본(약 50ms)보다 느리거나(128~159ms) 차이가 없어 폐기했고, 그 경위와 계층 컴파일 때문에 흔들리는 측정 방법 주의점을 `docs/handover/dead-ends.md` 에 기록했습니다(`AGENTS.md` 라우팅 표 14가지).
+
 ## [0.2.39] - 2026-12-12
 
 ### 추가·개선
