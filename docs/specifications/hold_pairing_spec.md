@@ -12,7 +12,7 @@
 
 > [!IMPORTANT]
 > **구현 현황 (v0.1.4):** 짝 맞추기 엔진 · 검사기 · 몸통 표시(§11 의 P1~P3)는 구현돼 있습니다.
-> **팔레트 역할 뱃지(P0)와 드래그로 홀드 배치(P4)는 아직 없습니다.**
+> **팔레트 역할 뱃지(P0)는 v0.2.50 에서 들어갔고, 드래그로 홀드 배치(P4)는 아직 없습니다.**
 > 코드 위치: [`HoldPairingEngine`](../../bms%20editer/Services/Holds/HoldPairingEngine.cs) ·
 > [`HoldRoleClassifier`](../../bms%20editer/Services/Holds/HoldRoleClassifier.cs) ·
 > [`HoldPolicies`](../../bms%20editer/Services/Holds/HoldPolicies.cs) ·
@@ -353,7 +353,7 @@ HoldPairingResult Pair(IReadOnlyList<BmsNote> notes,
 
 | 단계 | 내용 | 상태 |
 |:---:|:---|:---:|
-| **P0** | 팔레트 **역할 뱃지**(§8) | ⬜ 미구현 |
+| **P0** | 팔레트 **역할 뱃지**(§8) | ✅ v0.2.50 |
 | **P1** | `KeyValue` + 페어링 엔진 + 검사기 + 몸통 렌더 | ✅ v0.1.4 |
 | **P2** | `FileNameKeyword` | ✅ v0.1.4 |
 | **P3** | 출현 순서 방식(`FileNameBase`·`FileNameUid` + `Alternate`) + `ParityBreak` | ✅ v0.1.4 |

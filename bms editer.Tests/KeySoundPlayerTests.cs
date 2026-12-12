@@ -226,4 +226,15 @@ public sealed class KeySoundPlayerTests
         Assert.Null(WavDecoder.FromOggPcm(new OggAudioData(Array.Empty<byte>(), 44100, 2, 0)));
         Assert.Null(WavDecoder.FromOggPcm(new OggAudioData(Pcm16Bytes(1, 2), 0, 2, 0)));
     }
+
+    // 재생 중 장치가 끊겼다 다시 열리면 장치 시계가 0 부터 다시 센다. (v0.2.51)
+    [Theory]
+    [InlineData(4_000_000, 0, 1, 2, true)]   // 옛 시계로 예약하고 아직 안 울린 소리는 버린다
+    [InlineData(4_000_000, 0, 2, 2, false)]  // 지금 시계로 예약한 소리
+    [InlineData(4_000_000, 500, 1, 2, false)] // 이미 울리던 소리는 이어서 낸다
+    [InlineData(-1, 0, 1, 2, false)]         // 자리를 정하지 않은 소리(미리듣기)는 시계와 무관하다
+    public void 닫힌_장치의_시계로_예약한_소리만_버린다(long startFrame, int position, int voiceClock, int currentClock, bool expected)
+    {
+        Assert.Equal(expected, KeySoundPlayer.IsScheduledOnOldClock(startFrame, position, voiceClock, currentClock));
+    }
 }
