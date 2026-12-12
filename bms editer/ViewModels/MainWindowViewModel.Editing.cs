@@ -542,6 +542,10 @@ public sealed partial class MainWindowViewModel
         Chart.WavTable.Remove(key);
         WavList.Remove(target);
 
+        // 갈래 안에서만 정의된 키음은 정의 줄이 보존 줄로 남아 있다. 같이 지우지 않으면 저장 후 다시 열 때 되살아난다.
+        if (target.IsConditional)
+            Chart.PreservedLines.RemoveAll(raw => raw.Wav is { } wav && string.Equals(wav.Key, key, StringComparison.OrdinalIgnoreCase));
+
         if (ReferenceEquals(SelectedWavItem, target))
             SelectedWavItem = null;
     }

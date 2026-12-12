@@ -296,6 +296,23 @@ public sealed class NoteEditingTests : IDisposable
         Assert.Empty(vm.WavList);
     }
 
+    [Fact]
+    public void 갈래_안에서만_정의된_키음을_지우면_저장_후_다시_열어도_없다()
+    {
+        var path = Path.Combine(_directory, "cond.bms");
+        File.WriteAllText(path, "#BPM 120\n#RANDOM 2\n#IF 1\n#WAV01 a.wav\n#ENDIF\n#IF 2\n#WAV01 b.wav\n#ENDIF\n#ENDRANDOM\n");
+
+        var vm = new MainWindowViewModel();
+        Assert.True(vm.LoadBms(path), vm.LastErrorMessage);
+        vm.SelectedWavItem = Assert.Single(vm.WavList);
+        vm.RemoveWavCommand.Execute(null);
+        Assert.True(vm.SaveBms(path), vm.LastErrorMessage);
+
+        Assert.DoesNotContain("#WAV", File.ReadAllText(path));
+        Assert.True(vm.LoadBms(path), vm.LastErrorMessage);
+        Assert.Empty(vm.WavList);
+    }
+
     // ── 29. 노트 배치·삭제 시 Notes 컬렉션 참조가 갱신되어 UI가 다시 그려진다 ───
 
     [Fact]
