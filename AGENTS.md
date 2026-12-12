@@ -34,7 +34,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 |---|---|---|
 | 아키텍처 & 22 Rationale | [architecture-and-rationale.md](docs/handover/architecture-and-rationale.md) | 기술 스택, `EmbeddedResource`, 오디오 믹싱·음량 분리, 조건 블록·Undo/Redo·열기/저장 관문 |
 | 업데이트 내성 · 릴리즈 안전장치 | [update-resilience.md](docs/handover/update-resilience.md) | `global.json`·버전 단일 출처·Dependabot(Avalonia 그룹)·CI 캐시·릴리즈 멱등·`bump-version.ps1`·`ReleaseConsistencyTests`·`DocumentationLinkTests`·연속 릴리즈 절차·런타임 내성 표 |
-| 실패한 시도 (Dead Ends) | [dead-ends.md](docs/handover/dead-ends.md) | 롤백·폐기된 13가지 접근 (`8b44887`, `d7775f9`, `waveOutSetVolume`, 헤드리스 `RunJobs`/`Close`, main CI 동시성 그룹 등) |
+| 실패한 시도 (Dead Ends) | [dead-ends.md](docs/handover/dead-ends.md) | 롤백·폐기된 14가지 접근 (`8b44887`, `d7775f9`, `waveOutSetVolume`, 헤드리스 `RunJobs`/`Close`, main CI 동시성 그룹 등) |
 | 지원 게임 · BMS · 릴리즈 | [games-bms-and-release.md](docs/handover/games-bms-and-release.md) | 지원 게임 8종·분석 원칙(`ilspycmd`/`SignatureDumper`)·BMS 수식·CI/릴리즈 절차 |
 | 전체 문서 허브 | [docs/README.md](docs/README.md) | 기존 아키텍처·게임 가이드·사양서·이슈 트래커 전체 인덱스 |
 | 코드 구조 · 동기화 · AV | [docs/architecture/](docs/architecture/) | [code_explanation.md](docs/architecture/code_explanation.md), [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md), [video_ogg_principles.md](docs/architecture/video_ogg_principles.md) |

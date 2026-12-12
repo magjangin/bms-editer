@@ -389,6 +389,62 @@ public sealed class RenderingPerformanceRegressionTests
         }
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(6)]
+    public void 파형_피크는_예전_채널별_float_계산과_비트까지_같다(int channels)
+    {
+        // 피크 결과를 예전 루프(채널마다 Math.Abs(s / 32768f) 의 최댓값)와 비트까지 같게 고정한다.
+        // 정수 최댓값·역수 곱셈으로 "빠르게" 바꾸는 시도는 실측에서 더 느렸다(docs/handover/dead-ends.md).
+        // 다시 손댈 때 결과가 1비트라도 달라지면 여기서 걸린다.
+        var random = new Random(1234 + channels);
+        var frames = 44100 + 37;
+        var samples = new short[frames * channels];
+        for (var i = 0; i < samples.Length; i++)
+            samples[i] = (short)random.Next(short.MinValue, short.MaxValue + 1);
+        samples[5] = short.MinValue;
+        samples[^1] = short.MaxValue;
+
+        foreach (var sample in samples)
+        {
+            var oldValue = Math.Abs(sample / 32768f);
+            var magnitude = sample < 0 ? -(int)sample : sample;
+            Assert.Equal(oldValue, magnitude / 32768f);
+        }
+
+        var pcm = new byte[samples.Length * sizeof(short)];
+        Buffer.BlockCopy(samples, 0, pcm, 0, pcm.Length);
+        var waveform = OggPeakLoader.Load(new OggAudioData(pcm, 44100, channels, frames / 44100.0));
+
+        // 참조: 예전 루프를 그대로 옮긴 것.
+        var peakCount = waveform.Peaks.Length;
+        var expected = new float[peakCount];
+        var sums = new double[peakCount];
+        var maxima = new float[peakCount];
+        var counts = new int[peakCount];
+        for (long frame = 0; frame < frames; frame++)
+        {
+            var bucket = (int)Math.Min(peakCount - 1, frame * peakCount / frames);
+            var value = 0f;
+            for (var c = 0; c < channels; c++)
+                value = Math.Max(value, Math.Abs(samples[(frame * channels) + c] / 32768f));
+            sums[bucket] += (double)value * value;
+            maxima[bucket] = Math.Max(maxima[bucket], value);
+            counts[bucket]++;
+        }
+
+        for (var i = 0; i < peakCount; i++)
+        {
+            if (counts[i] == 0)
+                continue;
+            var rms = (float)Math.Sqrt(sums[i] / counts[i]);
+            expected[i] = MathF.Min(1f, (rms * 0.75f) + (maxima[i] * 0.30f));
+        }
+
+        Assert.Equal(expected, waveform.Peaks);
+    }
+
     [Fact]
     public void 일괄_삭제는_지정한_노트만_지우고_선택에서도_뺀다()
     {
