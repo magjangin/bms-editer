@@ -9,7 +9,7 @@ BMS/BMSC 리듬게임 차트 에디터(`rhythm bms editer`, 구 `bms editer`). `
 1. **UI 스레드 비차단 & 렌더링**: 키음 디코딩·파형·자동 저장은 백그라운드 실행. 타임라인 길이는 `ComputeTimelineLength()` 단일 공식, 재생 커서는 `PlaybackCursorLayer`의 `TranslateTransform`으로만 이동(`AffectsRender`·`InvalidateArrange` 금지). 정적 브러시·펜은 `.ToImmutable()`, 툴바 버튼은 `Focusable="False"` 유지(Space 독립성).
 2. **노트 배열 불변 & Undo/Redo**: `NoteRenderIndex`는 참조만 비교하므로 제자리 수정 금지(`NotifyNotesChanged`로 새 배열 전달). 편집 경로 추가 시 `MainWindowViewModel.UndoRedo.cs`(`NoteSnapshot[]`, 100단계) 기록 연결, `IsPlaying` 중 편집·`CanUndo`/`CanRedo` 차단.
 3. **오디오 분리 & 실측**: `waveOutSetVolume` 사용 금지(세션 전체 음량; `ResetLegacySessionVolumeOnce` 예외). 배경음은 `OggAudioPlayer.ScalePcm16`, 키음은 `KeySoundPlayer` 믹서 게인 사용. 재생 중 키음은 `ScheduleIfDecoded`(0.25s 룩어헤드, 0.2s lead-in), 오디오 변경 시 `VAD\Process_Loopback` 실측 필수.
-4. **열기·저장·조건 블록**: 모든 열기는 `LoadFolderMediaAsync`/`LoadCompanionMediaAsync` 관문 통과 + `DeferHoldRecompute()`. `BmsWriter.Write`는 블록 밖=마디 순, 블록 안(`IsControlFlow || BranchId > 0`)=원문 `Order` 순, `#SWITCH`/`#ENDSW`는 `switchStack` 복원, 충돌은 `FillSlots`(1920→인접 빈 칸) 회피.
+4. **열기·저장·조건 블록**: 모든 열기는 `LoadFolderMediaAsync`/`LoadCompanionMediaAsync` 관문 통과 + `DeferHoldRecompute()`. `BmsWriter.Write`는 블록 밖=마디 순, 블록 안(`IsControlFlow || BranchId > 0`)=원문 `Order` 순, 갈래 안 헤더(`#WAV`·`#BMP`·`#TITLE` 등)도 원문 자리에 보존(`BmsWavItem.IsConditional`은 블록 밖 목록에 쓰지 않음), 갈래 추적은 `BmsParser.BranchTracker` 한 곳, 충돌은 `FillSlots`(1920→인접 빈 칸) 회피.
 5. **줄바꿈·테스트·Avalonia 12**: `.gitattributes`(`* text=auto`) 준수(`\r\r\n` 금지, `git ls-files --eol` `i/lf`). 헤드리스 창 테스트 종료 전 `vm.MarkClean()` 호출. 드롭은 `e.DataTransfer`·`DataFormat.File`·`TryGetFiles()` 사용.
 
 ---

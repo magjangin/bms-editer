@@ -70,8 +70,9 @@ public static class BmsWriter
         var uniqueWavMap = new Dictionary<string, BmsWavItem>(wavItems.Count, StringComparer.OrdinalIgnoreCase);
         foreach (var wav in wavItems)
         {
-            var key = wav.Key.Length >= keyWidth ? wav.Key : wav.Key.PadLeft(keyWidth, '0');
-            uniqueWavMap[key] = wav;
+            // 갈래 안에서만 정의된 키음은 아래 조건 구역에서 원래 자리에 쓴다.
+            if (!wav.IsConditional)
+                uniqueWavMap[PadKey(wav.Key, keyWidth)] = wav;
         }
 
         var sortedWavItems = new List<KeyValuePair<string, BmsWavItem>>(uniqueWavMap);
@@ -102,7 +103,9 @@ public static class BmsWriter
             if (IsConditional(raw))
             {
                 var order = Math.Max(0, raw.Order);
-                conditionalLines.Add((order, 0, raw.Text));
+                conditionalLines.Add((order, 0, raw.Wav is { } wav
+                    ? $"#WAV{PadKey(wav.Key, keyWidth)} {ResolveOutputPath(wav, outputDirectory)}"
+                    : raw.Text));
 
                 if (raw.BranchId > 0)
                 {
@@ -254,6 +257,9 @@ public static class BmsWriter
 
     private static string FormatKey(string code, int keyWidth) =>
         code.Length >= keyWidth ? code.Substring(0, keyWidth) : code.PadLeft(keyWidth, '0');
+
+    private static string PadKey(string key, int keyWidth) =>
+        key.Length >= keyWidth ? key : key.PadLeft(keyWidth, '0');
 
     // 조건 블록의 제어 줄이거나 갈래 안에 있던 줄인지.
     private static bool IsConditional(BmsRawLine raw) => raw.IsControlFlow || raw.BranchId > 0;

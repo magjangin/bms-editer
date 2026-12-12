@@ -178,4 +178,89 @@ public sealed class ConditionalAndMediaFallbackTests : IDisposable
 
         Assert.False(item.IsMissing);
     }
+
+    // ── 갈래 안의 헤더(v0.2.44) ────────────────────────────────────────────────
+
+    private string[] SaveLines(BmsParseResult parsed, string path) =>
+        Lines(BmsWriter.Write(parsed.Chart, parsed.Chart.Header.Title, "", "", parsed.Bpm, 0, 2, "", parsed.WavItems, path));
+
+    private static string[] Between(string[] lines, string start, string end)
+    {
+        var from = Array.IndexOf(lines, start);
+        var to = Array.IndexOf(lines, end, from + 1);
+        Assert.True(from >= 0 && to > from, string.Join("\n", lines));
+        return lines[(from + 1)..to];
+    }
+
+    [Fact]
+    public void 갈래마다_다른_키음과_BGA_정의가_저장해도_제자리에_남는다()
+    {
+        File.WriteAllText(Path.Combine(_directory, "b.wav"), "b");
+        var path = WriteChart(
+            "#TITLE t\n#BPM 120\n#WAV02 b.wav\n" +
+            "#RANDOM 2\n" +
+            "#IF 1\n#WAV01 a1.wav\n#BMP01 one.bmp\n#BPM01 150\n#00111:01\n#ENDIF\n" +
+            "#IF 2\n#WAV01 a2.wav\n#BMP01 two.bmp\n#BPM01 180\n#00111:0001\n#ENDIF\n" +
+            "#ENDRANDOM\n");
+
+        var parsed = BmsParser.Parse(path);
+
+        // 화면·재생에는 첫 갈래의 정의를 쓴다.
+        Assert.Equal(Path.Combine(_directory, "a1.wav"), parsed.Chart.WavTable["01"]);
+        Assert.Equal(150, parsed.Chart.BpmTable["01"]);
+        Assert.Equal(["02", "01"], parsed.WavItems.Select(w => w.Key));
+
+        var lines = SaveLines(parsed, path);
+        Assert.Equal(["#WAV01 a1.wav", "#BMP01 one.bmp", "#BPM01 150", "#00111:01"], Between(lines, "#IF 1", "#ENDIF"));
+
+        var second = lines[Array.IndexOf(lines, "#IF 2")..];
+        Assert.Equal(["#WAV01 a2.wav", "#BMP01 two.bmp", "#BPM01 180", "#00111:0001"], Between(second, "#IF 2", "#ENDIF"));
+
+        // 블록 밖으로 새어 나간 정의가 없다.
+        var outside = lines[..Array.IndexOf(lines, "#RANDOM 2")];
+        Assert.Contains("#WAV02 b.wav", outside);
+        Assert.DoesNotContain(outside, l => l.StartsWith("#WAV01", StringComparison.Ordinal) || l.StartsWith("#BMP01", StringComparison.Ordinal) || l.StartsWith("#BPM01", StringComparison.Ordinal));
+
+        // 한 번 더 열었다 저장해도 같다.
+        var again = WriteChart(string.Join("\n", lines));
+        Assert.Equal(lines, SaveLines(BmsParser.Parse(again), again));
+    }
+
+    [Fact]
+    public void 블록_밖_헤더가_갈래_안의_같은_헤더보다_우선한다()
+    {
+        var path = WriteChart(
+            "#TITLE outer\n#BPM 120\n#WAV01 outer.wav\n" +
+            "#RANDOM 2\n#IF 2\n#TITLE inner\n#BPM 200\n#WAV01 inner.wav\n#ENDIF\n#ENDRANDOM\n");
+
+        var parsed = BmsParser.Parse(path);
+        Assert.Equal("outer", parsed.Chart.Header.Title);
+        Assert.Equal(120, parsed.Bpm);
+        Assert.Equal("outer.wav", Assert.Single(parsed.WavItems).SourceText);
+
+        var lines = SaveLines(parsed, path);
+        Assert.Equal(["#TITLE inner", "#BPM 200", "#WAV01 inner.wav"], Between(lines, "#IF 2", "#ENDIF"));
+        Assert.Contains("#TITLE outer", lines);
+        Assert.Contains("#WAV01 outer.wav", lines);
+    }
+
+    [Fact]
+    public void 블록_밖에_없는_헤더는_첫_갈래의_값을_보여_준다()
+    {
+        var path = WriteChart("#RANDOM 2\n#IF 1\n#TITLE one\n#BPM 150\n#ENDIF\n#IF 2\n#TITLE two\n#BPM 180\n#ENDIF\n#ENDRANDOM\n");
+
+        var parsed = BmsParser.Parse(path);
+
+        Assert.Equal("one", parsed.Chart.Header.Title);
+        Assert.Equal(150, parsed.Bpm);
+        Assert.Contains("#TITLE two", SaveLines(parsed, path));
+    }
+
+    [Fact]
+    public void 세_자리로_늘어난_차트는_갈래_안_키음_번호도_같은_자릿수로_쓴다()
+    {
+        var path = WriteChart("#BPM 120\n#WAV100 x.wav\n#RANDOM 1\n#IF 1\n#WAV01 a.wav\n#ENDIF\n#ENDRANDOM\n");
+
+        Assert.Equal(["#WAV001 a.wav"], Between(SaveLines(BmsParser.Parse(path), path), "#IF 1", "#ENDIF"));
+    }
 }
