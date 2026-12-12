@@ -18,10 +18,18 @@ public sealed partial class MainWindowViewModel
             if (OggDurationSeconds <= 0)
                 return 0.0;
 
-            var lastNoteSec = GetLastNoteSeconds();
-            return Math.Max(OggDurationSeconds, lastNoteSec);
+            // 노트는 차트 시각이고 재생 위치는 음원 시각이다. 음원을 민 만큼(AudioOffsetSeconds) 빼야 같은 자리다.
+            var lastNoteSec = GetLastNoteSeconds() - AudioOffsetSeconds;
+            return lastNoteSec >= OggDurationSeconds ? lastNoteSec + LastNoteTailSeconds : OggDurationSeconds;
         }
     }
+
+    // 음원이 끝난 뒤의 마지막 노트까지 예약하고 멈추기 위한 여유(초).
+    // 예약 구간은 끝을 포함하지 않아서, 끝을 마지막 노트 시각에 딱 맞추면 그 노트만 안 울린다.
+    private const double LastNoteTailSeconds = 0.05;
+
+    // 음원을 끝까지 낸 것을 처음 본 때(Stopwatch 눈금). 아직이면 null.
+    private long? _audioEndedTimestamp;
 
     private double GetLastNoteSeconds()
     {
@@ -46,10 +54,10 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void Play()
     {
-        // 커서가 곡 끝이나 음원 끝에 남아 있으면 첫 틱에 바로 멈추므로 처음부터 다시 튼다. (P-8)
+        // 커서가 재생할 수 있는 끝에 남아 있으면 첫 틱에 바로 멈추므로 처음부터 다시 튼다. (P-8)
+        // 음원이 끝난 뒤에도 노트가 남은 차트는 그 뒷부분에서 멈췄다 이어 틀 수 있어야 하므로 음원 끝은 보지 않는다.
         var totalSec = EffectivePlaybackDuration;
-        var atEnd = (totalSec > 0 && PlaybackPositionSeconds >= totalSec - 0.05)
-            || (OggDurationSeconds > 0 && PlaybackPositionSeconds >= OggDurationSeconds - 0.05);
+        var atEnd = totalSec > 0 && PlaybackPositionSeconds >= totalSec - 0.05;
         PlayFrom(IsPlaybackCursorVisible && !atEnd ? PlaybackPositionSeconds : 0);
     }
 
@@ -148,6 +156,7 @@ public sealed partial class MainWindowViewModel
             return false;
         }
 
+        _audioEndedTimestamp = null;
         _playbackStartSeconds = startSeconds;
         _playbackStartedAt = DateTimeOffset.UtcNow;
         PlaybackPositionSeconds = startSeconds;
@@ -186,6 +195,17 @@ public sealed partial class MainWindowViewModel
 
         var totalSec = EffectivePlaybackDuration;
         var reachedEnd = _audioPlayer.HasReachedEnd;
+
+        // 장치 시계는 넘겨준 PCM 을 다 내면 그 자리에서 멈춘다. 음원이 끝난 뒤에도 노트가 남은 차트는
+        // 거기서부터 벽시계로 이어 간다. 예전에는 멈춘 장치 시계를 그대로 믿어서 뒷부분 키음이 하나도 안 울리고
+        // 커서가 음원 끝에 선 채 재생 중 상태가 끝나지 않았다.
+        if (reachedEnd)
+        {
+            _audioEndedTimestamp ??= _lastPlaybackUpdateTimestamp;
+            var sinceEnd = System.Diagnostics.Stopwatch.GetElapsedTime(_audioEndedTimestamp.Value, _lastPlaybackUpdateTimestamp);
+            clockSeconds = Math.Max(clockSeconds, OggDurationSeconds) + (sinceEnd.TotalSeconds * PlaybackSpeed);
+        }
+
         var currentSec = Math.Max(clockSeconds, _playbackStartSeconds);
         if (reachedEnd && totalSec <= OggDurationSeconds)
             currentSec = Math.Max(currentSec, totalSec);
@@ -322,6 +342,7 @@ public sealed partial class MainWindowViewModel
             _keySoundPlayer.StopAll();
 
         _keySoundPlayer.HoldDeviceOpen = false;
+        var playableEnd = EffectivePlaybackDuration;
         _playbackNotes = Array.Empty<BmsNote>();
         _playbackNoteSeconds = Array.Empty<double>();
         IsPlaying = false;
@@ -333,7 +354,7 @@ public sealed partial class MainWindowViewModel
         }
         else
         {
-            PlaybackPositionSeconds = Math.Clamp(PlaybackPositionSeconds, 0, OggDurationSeconds);
+            PlaybackPositionSeconds = Math.Clamp(PlaybackPositionSeconds, 0, playableEnd);
         }
     }
 
