@@ -45,6 +45,7 @@
 | **[WinMmNative.cs](../../bms%20editer/Services/WinMmNative.cs)** | `KeySoundPlayer` 와 `OggAudioPlayer` 가 공유하는 Win32 `winmm.dll` 상수(`WHDR_*`, `TIME_*`, `SND_*`), 구조체(`MmTime`, `WaveFormat`, `WaveHeader`), `[LibraryImport("winmm.dll")]` 선언을 한 곳에 모은 네이티브 브리지입니다. |
 | **[WavDecoder.cs](../../bms%20editer/Services/WavDecoder.cs)** | WAV(8/16/24/32bit PCM, IEEE Float, `WAVE_FORMAT_EXTENSIBLE`)와 OGG 를 44100Hz 16-bit Stereo PCM 으로 통일합니다(선형 보간 리샘플링). 이미 44.1kHz 16비트인 WAV 와 44.1kHz 모노·스테레오 OGG(`FromOggPcm`)는 `CopyPcm16` 고속 경로로 표본을 그대로(무손실) 옮기고, 스트리밍 방식의 자리표시 data 크기(`0xFFFFFFFF`)는 파일 끝까지로 읽습니다. 빈 결과는 null 로 알려 `PlaySound` 대체로 넘깁니다. |
 | **[WavKey.cs](../../bms%20editer/Services/WavKey.cs)** | Base-36 키음 번호(`01`~`ZZ`, `001`~`ZZZ`)의 파싱·서식·자릿수 판별 규칙 한 곳입니다. 뷰모델들이 여기 하나만 봅니다. |
+| **[AudioOutput.cs](../../bms%20editer/Services/AudioOutput.cs)** | 장치로 나가는 소리를 통째로 끄는 스위치입니다. 테스트와 자동 실행용이며 앱 화면에는 없습니다. |
 | **[StallDetector.cs](../../bms%20editer/Services/StallDetector.cs)** | 오디오 장치가 오류 없이 멈춘 것을 시간으로 알아챕니다(v0.2.54). 키음 믹서(1초)와 배경음 재생(3초)이 같이 씁니다. |
 | **[StableSort.cs](../../bms%20editer/Services/StableSort.cs)** | 같은 값끼리 원래 순서를 지키는 정렬입니다(v0.2.49). "같은 자리면 뒤에 적힌 것이 이긴다"는 규칙이 걸린 겹친 노트 저장과 BPM 변화에 씁니다. `List.Sort` 는 16개를 넘으면 순서를 지키지 않습니다. |
 | **[OggDecoder.cs](../../bms%20editer/Services/OggDecoder.cs)** | 배경 음악(OGG)을 `NVorbis` 로 한 번만 PCM16 으로 풉니다. 재생과 파형이 그 결과를 나눠 씁니다. 실제로 받아낸 표본 수로 길이를 다시 잡습니다. |
