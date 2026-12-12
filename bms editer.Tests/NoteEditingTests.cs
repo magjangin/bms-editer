@@ -340,4 +340,24 @@ public sealed class NoteEditingTests : IDisposable
         Assert.Empty(vm.Notes);
         Assert.NotSame(initialNotes, vm.Notes);
     }
+
+    [Fact]
+    public void 재생용_시각_정렬은_같은_시각이면_원래_순서를_지킨다()
+    {
+        var notes = new[]
+        {
+            new BmsNote { Measure = 2, Position = 0.5, LaneId = "11", WavKey = "01" },
+            new BmsNote { Measure = 1, Position = 0.25, LaneId = "12", WavKey = "02" },
+            new BmsNote { Measure = 2, Position = 0.5, LaneId = "13", WavKey = "03" },
+            new BmsNote { Measure = 0, Position = 0.0, LaneId = "14", WavKey = "04" },
+            new BmsNote { Measure = 1, Position = 0.25, LaneId = "15", WavKey = "05" },
+        };
+
+        var sorted = MainWindowViewModel.SortByTimeStable(notes);
+        var expected = notes.OrderBy(n => n.Measure + n.Position).ToArray();
+
+        Assert.Equal(expected, sorted);
+        Assert.Equal(new[] { "04", "02", "05", "01", "03" }, sorted.Select(n => n.WavKey));
+        Assert.Empty(MainWindowViewModel.SortByTimeStable(Array.Empty<BmsNote>()));
+    }
 }
