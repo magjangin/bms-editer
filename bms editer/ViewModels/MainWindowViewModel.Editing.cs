@@ -433,17 +433,30 @@ public sealed partial class MainWindowViewModel
     // 예전에는 항상 2자리만 만들었다. 기존 키가 전부 3자리인 차트에서는 2자리 "01" 이
     // "비어 있는" 키로 보이는데, 저장할 때 BmsWriter 가 폭을 3으로 맞추면서 "001" 이 되어
     // 기존 001번 키음을 조용히 덮어썼다. 001을 쓰던 노트가 전부 다른 소리로 바뀌었다.
+    //
+    // 번호는 문자열이 아니라 **값**으로 비교한다. 테이블 키는 대소문자·자릿수를 가리는 문자열이라
+    // "01" 이 있는데 3자리 차트에서 "001" 을 빈 번호로 보거나, "0a" 가 있는데 "0A" 를 빈 번호로 봤다.
+    // 저장하면 BmsWriter 가 폭·대문자를 맞추면서 두 정의가 한 번호로 겹친다.
+    // 노트만 가리키고 #WAV 정의가 없는 번호는 일부러 빈 번호로 둔다. 정의가 빠진 채 열린 차트에 그 키음을
+    // 다시 담으면 소리 없던 노트들이 되살아나는 흐름을 사용자가 쓴다.
+    // 예전에는 후보 번호마다 Format 으로 문자열을 만들어 찾았다. 쓰인 값을 한 번 표시해 두고 첫 빈칸을 고른다.
     private string GetNextWavKey()
     {
         var width = WavKeyWidth;
         var limit = WavKey.MaxValue(width);
+        var used = new bool[limit + 1];
+
+        foreach (var key in Chart.WavTable.Keys)
+        {
+            if (WavKey.TryParse(key, out var value) && value <= limit)
+                used[value] = true;
+        }
 
         // 00 / 000 은 "빈 자리"를 뜻하므로 1부터 시작한다.
         for (var value = 1; value <= limit; value++)
         {
-            var key = WavKey.Format(value, width);
-            if (!Chart.WavTable.ContainsKey(key))
-                return key;
+            if (!used[value])
+                return WavKey.Format(value, width);
         }
 
         throw new InvalidOperationException("WAV 키 한도를 초과했습니다.");
