@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using bms_editer.Models;
 
 namespace bms_editer.Services.Holds;
@@ -46,76 +46,72 @@ internal static class HoldPolicies
     private static void NearestUnconsumedTail(
         HoldRule rule, IReadOnlyList<HoldMember> ordered, List<HoldLink> links, List<HoldDiagnostic> diagnostics)
     {
-        var tails = ordered.Where(m => m.Role == HoldRole.Tail).ToList();
-        var consumed = new HashSet<BmsNote>();
+        SplitHeadsAndTails(ordered, out var heads, out var tails);
+
+        // 끝은 자리(tails 의 칸 번호)로 쓰였는지 적는다. 같은 BmsNote 를 해시로 찾을 필요가 없다.
+        var consumed = new bool[tails.Count];
 
         // 시작은 시각 순으로 온다. 앞 시작이 건너뛴 끝(이미 쓰였거나 시작보다 앞선 것)은
         // 뒤 시작에게도 건너뛸 대상이라, 매번 처음부터 훑지 않고 이어서 본다.
         // 예전에는 시작마다 끝 전체를 처음부터 다시 훑어서 홀드가 많은 곡에서 O(N²)였다.
+        // 쓰인 끝은 늘 next 앞에 있으므로 next 부터는 "시작보다 뒤인가"만 보면 된다.
         var next = 0;
 
-        foreach (var head in ordered.Where(m => m.Role == HoldRole.Head))
+        foreach (var head in heads)
         {
-            HoldMember? found = null;
-            for (; next < tails.Count; next++)
-            {
-                var candidate = tails[next];
-
-                // 같은 자리의 끝은 짝이 아니다. 게임 코드가 "시작보다 뒤"만 본다.
-                if (consumed.Contains(candidate.Note) || candidate.Time <= head.Time + TimeEpsilon)
-                    continue;
-
-                found = candidate;
+            while (next < tails.Count && tails[next].Time <= head.Time + TimeEpsilon)
                 next++;
-                break;
-            }
 
-            if (found is not { } tail)
+            // 같은 자리의 끝은 짝이 아니다. 게임 코드가 "시작보다 뒤"만 본다.
+            if (next >= tails.Count)
             {
                 diagnostics.Add(OrphanHead(rule, head.Note));
                 continue;
             }
 
-            consumed.Add(tail.Note);
-            links.Add(new HoldLink(head.Note, tail.Note, rule.Kind));
+            consumed[next] = true;
+            links.Add(new HoldLink(head.Note, tails[next].Note, rule.Kind));
+            next++;
         }
 
-        foreach (var tail in tails)
+        for (var i = 0; i < tails.Count; i++)
         {
-            if (!consumed.Contains(tail.Note))
-                diagnostics.Add(OrphanTail(rule, tail.Note));
+            if (!consumed[i])
+                diagnostics.Add(OrphanTail(rule, tails[i].Note));
         }
     }
 
     private static void NearestTailShared(
         HoldRule rule, IReadOnlyList<HoldMember> ordered, List<HoldLink> links, List<HoldDiagnostic> diagnostics)
     {
-        var tails = ordered.Where(m => m.Role == HoldRole.Tail).ToList();
-        var usage = new Dictionary<BmsNote, int>();
+        SplitHeadsAndTails(ordered, out var heads, out var tails);
+
+        // 끝마다 몇 개의 시작이 붙었는지. 칸 번호로 센다. (NearestUnconsumedTail 참고)
+        var usage = new int[tails.Count];
 
         // 시작이 시각 순으로 오므로 "시작보다 뒤인 첫 끝"도 앞으로만 움직인다. (NearestUnconsumedTail 참고)
         var next = 0;
 
-        foreach (var head in ordered.Where(m => m.Role == HoldRole.Head))
+        foreach (var head in heads)
         {
             while (next < tails.Count && tails[next].Time <= head.Time + TimeEpsilon)
                 next++;
 
-            HoldMember? found = next < tails.Count ? tails[next] : null;
-
-            if (found is not { } tail)
+            if (next >= tails.Count)
             {
                 diagnostics.Add(OrphanHead(rule, head.Note));
                 continue;
             }
 
-            usage[tail.Note] = usage.TryGetValue(tail.Note, out var count) ? count + 1 : 1;
-            links.Add(new HoldLink(head.Note, tail.Note, rule.Kind));
+            usage[next]++;
+            links.Add(new HoldLink(head.Note, tails[next].Note, rule.Kind));
         }
 
-        foreach (var tail in tails)
+        for (var i = 0; i < tails.Count; i++)
         {
-            if (!usage.TryGetValue(tail.Note, out var count))
+            var tail = tails[i];
+            var count = usage[i];
+            if (count == 0)
             {
                 diagnostics.Add(OrphanTail(rule, tail.Note));
             }
@@ -129,6 +125,23 @@ internal static class HoldPolicies
                     $"끝 노트 하나를 {KindName(rule.Kind)} 시작 {count}개가 같이 씁니다. " +
                     "게임은 모두 이 끝에 붙이지만, 의도한 배치인지 확인하십시오."));
             }
+        }
+    }
+
+    // 시각 순 목록을 시작과 끝으로 한 번에 나눈다. 순서는 그대로 지킨다.
+    // 예전에는 Where(...).ToList() 와 Where(...) 열거를 따로 돌려 목록을 두 번 훑었다.
+    private static void SplitHeadsAndTails(
+        IReadOnlyList<HoldMember> ordered, out List<HoldMember> heads, out List<HoldMember> tails)
+    {
+        heads = new List<HoldMember>();
+        tails = new List<HoldMember>();
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            var member = ordered[i];
+            if (member.Role == HoldRole.Head)
+                heads.Add(member);
+            else if (member.Role == HoldRole.Tail)
+                tails.Add(member);
         }
     }
 
@@ -271,14 +284,13 @@ internal static class HoldPolicies
             $"파일명은 '{(labelSaysTail ? "끝" : "시작")}'인데 순서상 {(labelSaysTail ? "시작" : "끝")}으로 짝지어집니다. " +
             "게임은 파일명이 아니라 순서로 짝을 맞추므로, 이 앞에서 하나가 어긋나 여기부터 뒤의 짝이 전부 뒤집혔을 가능성이 큽니다.");
 
-    internal static string KindName(string kind) => kind.ToUpperInvariant() switch
-    {
-        "HOLD" => "홀드",
-        "SANDBAG" => "샌드백",
-        "GATE" => "게이트",
-        "FAIRY" => "페어리",
-        "DOUBLE" => "더블",
-        "SPAM" => "연타",
-        _ => kind,
-    };
+    // 진단 문구마다 불린다. ToUpperInvariant 로 새 문자열을 만들지 않고 대소문자 무시로 비교한다.
+    internal static string KindName(string kind) =>
+        kind.Equals("HOLD", StringComparison.OrdinalIgnoreCase) ? "홀드"
+        : kind.Equals("SANDBAG", StringComparison.OrdinalIgnoreCase) ? "샌드백"
+        : kind.Equals("GATE", StringComparison.OrdinalIgnoreCase) ? "게이트"
+        : kind.Equals("FAIRY", StringComparison.OrdinalIgnoreCase) ? "페어리"
+        : kind.Equals("DOUBLE", StringComparison.OrdinalIgnoreCase) ? "더블"
+        : kind.Equals("SPAM", StringComparison.OrdinalIgnoreCase) ? "연타"
+        : kind;
 }

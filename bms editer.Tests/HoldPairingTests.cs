@@ -56,6 +56,27 @@ public sealed class HoldPairingTests
         Assert.Empty(Diagnostics(result, HoldDiagnosticKind.OrphanTail));
     }
 
+    [Fact]
+    public void DEFLATE_시작보다_앞선_끝과_남은_끝은_고아로_남고_종류_이름은_대소문자를_가리지_않는다()
+    {
+        var early = Note("11", 0.5, "00A");
+        var head = Note("11", 1.0, "00B");
+        var sameSpot = Note("11", 1.0, "00A");
+        var tail = Note("11", 1.5, "00A");
+        var extra = Note("11", 2.0, "00A");
+
+        var result = Pair("deflate", DeflateWavs, early, head, sameSpot, tail, extra);
+
+        Assert.Equal(new[] { (head, tail) }, Pairs(result));
+        Assert.Equal(
+            new[] { early, sameSpot, extra },
+            Diagnostics(result, HoldDiagnosticKind.OrphanTail).Select(d => d.Note));
+
+        Assert.Equal("홀드", HoldPolicies.KindName("hold"));
+        Assert.Equal("샌드백", HoldPolicies.KindName("SandBag"));
+        Assert.Equal("custom", HoldPolicies.KindName("custom"));
+    }
+
     // ── DEFLATE ────────────────────────────────────────────────────────────
 
     private static readonly Dictionary<string, string> DeflateWavs = Wavs(
