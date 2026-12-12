@@ -23,7 +23,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 ./scripts/bump-version.ps1 0.2.13                                    # 릴리즈 버전 올림(csproj + CHANGELOG 틀)
 ```
 - **테스트·에이전트 실행은 무음, 사람은 소리 출력**: `SilentTestRun` 이 테스트 중 `AudioOutput.Muted` 를 켜고, 앱 직접 실행 시에는 에이전트/CI 환경 변수(`ANTIGRAVITY_AGENT`, `CLAUDECODE`, `CODEX_THREAD_ID`, `CI` 등)가 있으면 자동 무음, 사람이 직접 실행하면 소리가 정상 출력됩니다. 강제 제어는 `BMSEDITER_MUTE=1`/`0`, 테스트 소리 확인은 `BMSEDITER_TEST_SOUND=1`. 소리를 내는 출력 경로를 새로 만들면 이 스위치를 꼭 보게 하십시오.
-- **SDK 고정**: 루트 `global.json` 이 .NET 10 SDK 대역(`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지)을 고정합니다. 11.x 프리뷰나 다른 메이저가 설치돼도 빌드가 그쪽으로 넘어가지 않습니다.
+- **SDK 고정**: 루트 `global.json` 이 .NET 10 SDK 대역(`10.0.100`, `rollForward: latestFeature`, 프리뷰 금지)을 고정합니다. 11.x 프리뷰나 다른 메이저가 설치돼도 빌드가 그쪽으로 넘어가지 않습니다. 업데이트가 10.x SDK 를 지우면 `dotnet` 이 "compatible SDK not found" 로 멈춥니다 → `winget install --id Microsoft.DotNet.SDK.10 --exact` ([update-resilience.md §1-1](docs/handover/update-resilience.md)).
 - **의존성 업데이트**: `.github/dependabot.yml` 이 매주 월요일 NuGet·Actions 업데이트 PR 을 엽니다. Avalonia* 는 한 그룹으로만 올라가고 메이저는 제외되며, `AvaloniaPackageVersionTests` 가 버전이 갈린 PR 을 막습니다.
 - **최적화는 실측 후 반영**: 옛 코드와 결과가 같음을 확인하고 `DOTNET_TieredCompilation=0`·best-of-N 으로 전후를 잰 뒤 [performance_measurements.md](docs/architecture/performance_measurements.md) 표에 더합니다. 측정 없이 넣은 "최적화"가 실제로 느렸던 사례가 있습니다(v0.2.25·v0.2.40).
 - **CI/릴리즈**: `.github/workflows/ci.yml`(`-warnaserror`) · `.github/workflows/release.yml` (`csproj` `<Version>` 한 줄 — Assembly/File/InformationalVersion 은 자동 파생 + `CHANGELOG.md` `## [<버전>]` 동기화 후 `v<버전>` 태그 푸시). 릴리즈는 exe 파일 버전을 태그와 대조하고, 재실행해도 기존 릴리즈에 자산을 덮어써 멱등입니다.
