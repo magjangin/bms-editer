@@ -4,6 +4,18 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.43] - 2026-12-12
+
+### 추가·개선
+- 차트 열기 시간의 나머지 절반을 차지하던 중복 확인을 없앴습니다. 키음 항목(`BmsWavItem.FilePath`)을 채울 때마다 `File.Exists` 를 다시 불렀는데, 파서는 폴더 목록으로 이미 존재 여부를 알고 있으므로 그 결과를 `SetFilePath` 로 넘깁니다. 키음 1,728개·946개 실제 차트에서 열기 시간이 21~25ms → 13.5~16.5ms 로 줄었습니다(최적화 코드끼리 best-of-15 실측, `docs/architecture/performance_measurements.md` 표에 추가).
+- 파서가 존재 여부를 확인하지 않은 경로(절대 경로·잘못된 경로)는 예전처럼 직접 확인합니다.
+
+### 고침
+- v0.2.39 에서 차트 폴더가 빈 문자열(상대 경로로 연 차트)일 때 키음 존재 확인을 건너뛰던 동작 차이를 바로잡아, 예전처럼 현재 폴더 기준으로 확인합니다.
+
+### 테스트
+- `IsMissing` 이 예전 `File.Exists` 결과와 같은지, 나중에 파일이 생기면 `RefreshFileStatus` 로 갱신되는지 확인하는 검사를 추가했습니다(전체 테스트 625개 통과).
+
 ## [0.2.42] - 2026-12-12
 
 ### 문서

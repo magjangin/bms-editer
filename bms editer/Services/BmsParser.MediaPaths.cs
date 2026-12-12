@@ -93,7 +93,8 @@ public static partial class BmsParser
                     return false;
             }
 
-            return Directory.Length > 0 && File.Exists(Path.Combine(Directory, relativePath));
+            // 폴더가 빈 문자열이면 Path.Combine 이 이름만 돌려줘 예전처럼 현재 폴더 기준으로 확인한다.
+            return File.Exists(Path.Combine(Directory, relativePath));
         }
 
         private static bool IsPlainName(string path) =>
@@ -130,10 +131,13 @@ public static partial class BmsParser
 
     // guessed: 적힌 자리에 파일이 없어서 같은 이름을 하위 폴더에서 찾아 붙였는지.
     // 부르는 쪽이 이 결과를 저장 파일에 박지 않도록 구분해서 알려준다.
+    // exists: 고른 경로에 파일이 있는지 이미 확인했으면 그 결과, 확인하지 않았으면 null.
+    // 키음 목록 항목(BmsWavItem)이 같은 확인을 키음마다 File.Exists 로 또 하지 않게 넘겨준다.
     private static string ResolveMediaPath(
-        string baseDirectory, string mediaPath, MediaLookup media, out bool guessed)
+        string baseDirectory, string mediaPath, MediaLookup media, out bool guessed, out bool? exists)
     {
         guessed = false;
+        exists = null;
         var fileNameIndex = media.Index;
 
         try
@@ -144,7 +148,10 @@ public static partial class BmsParser
             // 절대 경로(GetFullPath)는 고른 자리에만 만든다. 키음 대부분이 다른 확장자·하위 폴더에서 찾아지는
             // 차트에서 후보마다 만들던 경로 문자열이 열기 시간의 상당 부분이었다.
             if (media.Exists(mediaPath))
+            {
+                exists = true;
                 return Path.GetFullPath(Path.Combine(baseDirectory, mediaPath));
+            }
 
             // BMS 플레이어(LR2·beatoraja 등)는 #WAV 에 .wav 라고 적혀 있어도 같은 이름의 .ogg 를 쓴다.
             // 배포용으로 키음을 OGG 로 바꾸면서 차트는 그대로 두는 일이 흔해서, 이걸 안 하면 키음이 전부 빠진다.
@@ -153,6 +160,7 @@ public static partial class BmsParser
                 if (media.Exists(alternate))
                 {
                     guessed = true;
+                    exists = true;
                     return Path.GetFullPath(Path.Combine(baseDirectory, alternate));
                 }
             }
@@ -160,9 +168,11 @@ public static partial class BmsParser
             var fileName = Path.GetFileName(mediaPath);
             if (!string.IsNullOrEmpty(fileName))
             {
+                // 색인은 실제로 나열한 파일만 담는다.
                 if (fileNameIndex.Value.TryGetValue(fileName, out var indexedPath))
                 {
                     guessed = true;
+                    exists = true;
                     return indexedPath;
                 }
 
@@ -171,11 +181,14 @@ public static partial class BmsParser
                     if (fileNameIndex.Value.TryGetValue(alternate, out var alternateIndexed))
                     {
                         guessed = true;
+                        exists = true;
                         return alternateIndexed;
                     }
                 }
             }
 
+            // 적힌 자리·다른 확장자·하위 폴더 어디에도 없었다. 적힌 자리는 위 media.Exists 가 이미 확인했다.
+            exists = false;
             return Path.GetFullPath(Path.Combine(baseDirectory, mediaPath));
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
