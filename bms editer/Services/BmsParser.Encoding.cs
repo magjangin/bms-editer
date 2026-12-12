@@ -37,12 +37,45 @@ public static partial class BmsParser
         if (TryReadByBom(bytes, out var bomText, out var bomEncoding))
             return (SplitLines(bomText), bomEncoding);
 
-        // UTF-8 로 한 글자도 어긋나지 않고 읽히면 UTF-8 이다.
-        // CP932/CP949 로 쓴 한글·일본어가 우연히 올바른 UTF-8 이 되는 일은 사실상 없다.
+        // UTF-8 로 한 글자도 어긋나지 않고 읽히면 대개 UTF-8 이다.
+        //
+        // 다만 글자가 몇 개 안 되면 CP932/CP949 바이트가 우연히 올바른 UTF-8 이 된다. 한국어 "카"(C4 AB)는
+        // UTF-8 로 "ī" 다. 제목만 한두 글자 한국어이고 나머지가 영문인 차트는 제목과 키음 파일명이 깨진 채 열렸다.
+        // 바이트만으로는 못 가른다("Café" 같은 진짜 UTF-8 도 같은 모양이다). 그래서 UTF-8 로 읽은 글이
+        // 한중일 글자 없이 라틴 확장 글자만 가진 경우에만, 옛 인코딩이 키음 파일을 **더 많이 찾을 때** 그쪽을 고른다.
+        // 한글·가나·한자가 들어 있는 진짜 UTF-8 차트는 이 확인을 건너뛴다.
         if (TryDecodeStrict(bytes, StrictUtf8, out var utf8Text))
-            return (SplitLines(utf8Text), DefaultEncoding);
+        {
+            if (MayBeMisreadLegacy(utf8Text))
+            {
+                var legacy = DecodeLegacy(bytes, media, out var legacyResolved);
+                if (legacyResolved > CountResolvableMedia(utf8Text, media))
+                    return legacy;
+            }
 
-        return DecodeLegacy(bytes, media);
+            return (SplitLines(utf8Text), DefaultEncoding);
+        }
+
+        return DecodeLegacy(bytes, media, out _);
+    }
+
+    // ASCII 밖 글자가 있는데 한중일 글자는 하나도 없다. CP932/CP949 바이트가 UTF-8 로 읽힌 모양이다.
+    internal static bool MayBeMisreadLegacy(string text)
+    {
+        var hasNonAscii = false;
+        foreach (var c in text)
+        {
+            if (c < 0x80)
+                continue;
+
+            if (c is (>= '\u3000' and <= '\u30FF') or (>= '\u3400' and <= '\u9FFF') or (>= '\uAC00' and <= '\uD7AF')
+                or (>= '\u1100' and <= '\u11FF') or (>= '\u3130' and <= '\u318F') or (>= '\uFF00' and <= '\uFFEF'))
+                return false;
+
+            hasNonAscii = true;
+        }
+
+        return hasNonAscii;
     }
 
     private static bool TryReadByBom(byte[] bytes, out string text, out Encoding encoding)
@@ -97,8 +130,9 @@ public static partial class BmsParser
     //
     // 둘 다 못 가르면 CP932 로 둔다. 야생의 BMS 차트는 Shift_JIS 가 가장 많다.
     private static (string[] Lines, Encoding Encoding) DecodeLegacy(
-        byte[] bytes, MediaLookup media)
+        byte[] bytes, MediaLookup media, out int resolvedMedia)
     {
+        resolvedMedia = 0;
         Encoding? bestEncoding = null;
         string? bestText = null;
         var bestResolved = -1;
@@ -135,6 +169,7 @@ public static partial class BmsParser
             return (SplitLines(Encoding.UTF8.GetString(bytes)), DefaultEncoding);
         }
 
+        resolvedMedia = bestResolved;
         return (SplitLines(bestText), bestEncoding);
     }
 

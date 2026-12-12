@@ -201,4 +201,38 @@ public sealed class EncodingDetectionTests : IDisposable
         Assert.Equal(65001, BmsParser.Parse(savedPath).Encoding.CodePage);
         Assert.Equal("새 차트", BmsParser.Parse(savedPath).Chart.Header.Title);
     }
+
+    // v0.2.55 인코딩 무작위 시험(씨앗 178)이 찾은 것. "카"의 CP949 바이트 C4 AB 는 올바른 UTF-8("ī")이다.
+    [Fact]
+    public void 짧은_한국어가_우연히_UTF8_모양이어도_키음_파일이_있으면_CP949로_읽는다()
+    {
+        Assert.Equal("ī", Encoding.UTF8.GetString(Encoding.GetEncoding(949).GetBytes("카")));
+        TouchFile("카.wav");
+
+        var parsed = BmsParser.Parse(WriteChart("#TITLE 카\r\n#WAV01 카.wav\r\n#00111:01\r\n", 949));
+
+        Assert.Equal(949, parsed.Encoding.CodePage);
+        Assert.Equal("카", parsed.Chart.Header.Title);
+        Assert.False(Assert.Single(parsed.WavItems).IsMissing);
+    }
+
+    [Fact]
+    public void 라틴_확장_글자가_든_진짜_UTF8_차트는_키음_파일이_없어도_UTF8로_읽는다()
+    {
+        var parsed = BmsParser.Parse(WriteChart("#TITLE Café\r\n#WAV01 ī.wav\r\n", 65001));
+
+        Assert.Equal(Encoding.UTF8.CodePage, parsed.Encoding.CodePage);
+        Assert.Equal("Café", parsed.Chart.Header.Title);
+    }
+
+    [Fact]
+    public void 라틴_확장_글자가_든_UTF8_차트는_UTF8_파일명이_있으면_그대로_UTF8이다()
+    {
+        TouchFile("ī.wav");
+
+        var parsed = BmsParser.Parse(WriteChart("#TITLE Café\r\n#WAV01 ī.wav\r\n", 65001));
+
+        Assert.Equal(Encoding.UTF8.CodePage, parsed.Encoding.CodePage);
+        Assert.Equal("ī.wav", Assert.Single(parsed.WavItems).SourceText);
+    }
 }
