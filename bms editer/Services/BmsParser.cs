@@ -197,7 +197,7 @@ public static partial class BmsParser
             maxMeasure = Math.Max(maxMeasure, measureNum);
 
             // 데이터 자르기 단위 크기 결정 (2자리 또는 3자리)
-            var chunkSize = DetermineChunkSize(dataStr, has3DigitWav, chart.WavTable);
+            var chunkSize = DetermineChunkSize(dataStr, has3DigitWav, headers.Has2DigitWav, chart.WavTable);
 
             var totalChunks = dataStr.Length / chunkSize;
             var dataSpan = dataStr.AsSpan();

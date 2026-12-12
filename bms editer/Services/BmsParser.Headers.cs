@@ -118,6 +118,7 @@ public static partial class BmsParser
 
         public double? Bpm { get; private set; }
         public bool Has3DigitWav { get; private set; }
+        public bool Has2DigitWav { get; private set; }
 
         public BmsWavItem? GetConditionalWav(int lineIndex) =>
             _conditionalWavs.TryGetValue(lineIndex, out var item) ? item : null;
@@ -179,6 +180,8 @@ public static partial class BmsParser
 
             if (key.Length == 3)
                 Has3DigitWav = true;
+            else
+                Has2DigitWav = true;
 
             var absoluteWavPath = ResolveMediaPath(directory, wavFile, media, out var pathGuessed, out var exists);
             var item = new BmsWavItem
