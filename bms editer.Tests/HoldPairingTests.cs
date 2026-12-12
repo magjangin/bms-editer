@@ -38,6 +38,24 @@ public sealed class HoldPairingTests
 
     private static readonly Dictionary<string, string> NoWavs = new(StringComparer.OrdinalIgnoreCase);
 
+    [Fact]
+    public void 짝은_갈래와_채널마다_따로_짓고_처음_나온_묶음_순서로_낸다()
+    {
+        // 묶음(갈래, 채널)이 섞여 들어와도 서로 넘나들지 않고, 결과 순서는 묶음이 처음 나온 순서다.
+        var head11 = Note("11", 1.0, "00B");
+        var head12 = Note("12", 1.0, "00B");
+        var branchHead = Note("11", 1.0, "00B", branch: 1);
+        var tail12 = Note("12", 1.5, "00A");
+        var branchTail = Note("11", 1.25, "00A", branch: 1);
+        var tail11 = Note("11", 1.5, "00A");
+
+        var result = Pair("deflate", DeflateWavs, head11, head12, branchHead, tail12, branchTail, tail11);
+
+        Assert.Equal(new[] { (head11, tail11), (head12, tail12), (branchHead, branchTail) }, Pairs(result));
+        Assert.Empty(Diagnostics(result, HoldDiagnosticKind.OrphanHead));
+        Assert.Empty(Diagnostics(result, HoldDiagnosticKind.OrphanTail));
+    }
+
     // ── DEFLATE ────────────────────────────────────────────────────────────
 
     private static readonly Dictionary<string, string> DeflateWavs = Wavs(
