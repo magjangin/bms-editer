@@ -30,6 +30,17 @@ public sealed partial class MainWindowViewModel
     public IReadOnlyList<GameProfile> Profiles { get; } =
         new[] { GameProfile.None }.Concat(GameProfileCatalog.Default.Profiles).ToArray();
 
+    // exe 옆 profiles 폴더에서 읽지 못한 프로파일. 카탈로그가 이유를 모아 두기만 하고 아무 데도 보여 주지 않아,
+    // 직접 고친 JSON 에 쉼표 하나가 빠져도 "왜 이 게임이 목록에 없지"를 알 길이 없었다.
+    public string ProfileLoadErrorText { get; } = DescribeProfileLoadErrors(GameProfileCatalog.Default.LoadErrors);
+
+    public bool HasProfileLoadErrors => ProfileLoadErrorText.Length > 0;
+
+    internal static string DescribeProfileLoadErrors(IReadOnlyList<string> errors) =>
+        errors.Count == 0
+            ? ""
+            : $"⚠️ 읽지 못한 게임 프로파일 {errors.Count}개\n" + string.Join("\n", errors);
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ProfileVerificationText))]
     [NotifyPropertyChangedFor(nameof(IsProfileAssumed))]

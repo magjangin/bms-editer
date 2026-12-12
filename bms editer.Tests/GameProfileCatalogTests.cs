@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using bms_editer.Models;
 using bms_editer.Services.Holds;
+using bms_editer.ViewModels;
 using Xunit;
 
 namespace bms_editer.Tests;
@@ -174,5 +175,16 @@ public sealed class GameProfileCatalogTests : IDisposable
 
         Assert.Contains(catalog.LoadErrors, e => e.Contains("nulls.json", StringComparison.Ordinal));
         Assert.Equal(7, catalog.Profiles.Count);
+    }
+
+    [Fact]
+    public void 읽지_못한_프로파일은_개수와_이유를_화면에_알린다()
+    {
+        Assert.Equal("", MainWindowViewModel.DescribeProfileLoadErrors(Array.Empty<string>()));
+
+        var text = MainWindowViewModel.DescribeProfileLoadErrors(new[] { "a.json: 쉼표", "b.json: id 가 없습니다." });
+        Assert.Contains("2개", text);
+        Assert.Contains("a.json: 쉼표", text);
+        Assert.Contains("b.json: id 가 없습니다.", text);
     }
 }
