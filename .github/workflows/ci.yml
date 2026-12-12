@@ -9,8 +9,12 @@ on:
   workflow_dispatch:
 
 # 같은 브랜치에 연달아 밀면 앞 실행은 의미가 없다. 단 main 은 커밋마다 결과를 남긴다.
+#
+# main 도 그룹을 브랜치 이름으로 묶으면 cancel-in-progress 가 false 여도 GitHub 은 그룹당
+# 대기 실행을 하나만 남기고 앞서 기다리던 실행을 취소한다. 머지를 연달아 밀면(감사 반복 릴리즈 등)
+# 중간 커밋의 CI 결과가 "cancelled" 로 사라졌다. main 은 커밋(sha)마다 그룹을 따로 둔다.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:

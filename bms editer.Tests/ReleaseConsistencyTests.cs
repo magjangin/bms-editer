@@ -99,4 +99,15 @@ public sealed class ReleaseConsistencyTests
             .Descendants("TargetFramework").Single().Value;
         Assert.Equal($"net{major}.0", targetFramework);
     }
+
+    [Fact]
+    public void main_의_CI_는_커밋마다_따로_묶여_연속_머지에도_취소되지_않는다()
+    {
+        // 그룹이 브랜치 이름뿐이면 main 에 연달아 민 커밋의 대기 실행이 취소된다. (ci.yml 주석)
+        var text = File.ReadAllText(Path.Combine(RepoRoot(), ".github", "workflows", "ci.yml"));
+        var group = Regex.Match(text, @"(?m)^\s*group:\s*(.+)$");
+
+        Assert.True(group.Success, "ci.yml 에 concurrency group 이 없습니다.");
+        Assert.Contains("github.sha", group.Groups[1].Value);
+    }
 }
