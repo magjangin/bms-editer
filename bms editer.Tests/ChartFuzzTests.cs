@@ -18,6 +18,10 @@ public sealed class ChartFuzzTests : IDisposable
 {
     private static int Rounds => int.TryParse(Environment.GetEnvironmentVariable("BMS_FUZZ_ROUNDS"), out var n) ? n : 300;
 
+    // 첫 씨앗. 이미 돌려 본 씨앗(1~20000)을 건너뛰고 새 차트를 보고 싶을 때 준다(예: BMS_FUZZ_START=20001).
+    // 실패 메시지의 씨앗 번호를 그대로 주고 BMS_FUZZ_ROUNDS=1 로 돌리면 그 차트 하나만 다시 본다.
+    private static int FirstSeed => int.TryParse(Environment.GetEnvironmentVariable("BMS_FUZZ_START"), out var s) && s > 0 ? s : 1;
+
     private readonly string _dir = Directory.CreateTempSubdirectory("bms-fuzz-").FullName;
 
     public void Dispose()
@@ -27,12 +31,19 @@ public sealed class ChartFuzzTests : IDisposable
     }
 
     [Fact]
-    public void 무작위_차트를_저장하고_다시_열어도_내용이_같다()
+    public void 무작위_차트를_저장하고_다시_열어도_내용이_같다() => RoundTrip(extended: false);
+
+    // 위 시험의 씨앗별 차트는 문서에 적힌 재현 번호라 그대로 둔다. 여기서는 그 생성기가 안 만드는 것
+    // (#ARTIST 등 나머지 헤더, 소문자 헤더·데이터, 탭·끝 공백, #ELSEIF, 2P·롱노트 채널, 세 자리 마디)을 섞는다.
+    [Fact]
+    public void 헤더와_표기가_다양한_무작위_차트도_저장하고_다시_열면_같다() => RoundTrip(extended: true);
+
+    private void RoundTrip(bool extended)
     {
         var compared = 0;
-        for (var seed = 1; seed <= Rounds; seed++)
+        for (var seed = FirstSeed; seed < FirstSeed + Rounds; seed++)
         {
-            var source = BuildChart(new Random(seed));
+            var source = BuildChart(new Random(seed), extended);
             try
             {
                 var first = Open(source);
@@ -77,7 +88,12 @@ public sealed class ChartFuzzTests : IDisposable
     private static string Describe(BmsParseResult r)
     {
         var c = CultureInfo.InvariantCulture;
-        var lines = new List<string> { $"BPM {r.Bpm.ToString("R", c)} 제목 {r.Chart.Header.Title}" };
+        var h = r.Chart.Header;
+        var lines = new List<string>
+        {
+            $"BPM {r.Bpm.ToString("R", c)} 제목 {h.Title}",
+            string.Format(c, "작곡 {0} 장르 {1} 플레이어 {2} 랭크 {3} 레벨 {4} 오프셋 {5:R}", h.Artist, h.Genre, h.Player, h.Rank, h.Level, h.AudioOffsetMs),
+        };
         var width = WavKey.WidthOf(r.Chart);
 
         var notes = r.Chart.Notes.Select(n => (n.BranchId, Text: string.Format(
@@ -99,7 +115,7 @@ public sealed class ChartFuzzTests : IDisposable
         return string.Join("\n", lines);
     }
 
-    private static string BuildChart(Random random)
+    private static string BuildChart(Random random, bool extended = false)
     {
         var threeDigits = random.Next(4) == 0;
         var text = new List<string> { "#TITLE fuzz", $"#BPM {random.Next(60, 300)}" };
@@ -114,6 +130,9 @@ public sealed class ChartFuzzTests : IDisposable
         string Line()
         {
             var measure = random.Next(0, 12).ToString("000", CultureInfo.InvariantCulture);
+            if (extended && random.Next(3) == 0)
+                return ExtendedLine();
+
             return random.Next(22) switch
             {
                 0 => $"#WAV{Key()} 폴더/키음{random.Next(9)}.wav",
@@ -131,6 +150,29 @@ public sealed class ChartFuzzTests : IDisposable
                 12 => "#TOTAL 300",
                 13 => "#UNKNOWN 값 " + random.Next(9),
                 _ => $"#{measure}{new[] { "13", "14", "15", "16", "18", "11" }[random.Next(6)]}:{Data(new[] { 1, 2, 3, 4, 6, 8, 12, 16, 7 }[random.Next(9)])}",
+            };
+        }
+
+        string ExtendedLine()
+        {
+            var measure = (random.Next(4) == 0 ? random.Next(100, 999) : random.Next(0, 12)).ToString("000", CultureInfo.InvariantCulture);
+            var ws = random.Next(3) switch { 0 => "\t", 1 => "  ", _ => " " };
+            return random.Next(14) switch
+            {
+                0 => $"#ARTIST{ws}작곡 {random.Next(9)}",
+                1 => $"#GENRE{ws}장르{random.Next(9)}",
+                2 => $"#PLAYER{ws}{random.Next(1, 4)}",
+                3 => $"#RANK{ws}{random.Next(0, 4)}",
+                4 => $"#PLAYLEVEL{ws}{random.Next(1, 13)}",
+                5 => $"#BMSEDITER_OFFSET{ws}{(random.Next(-500, 500) / 10.0).ToString(CultureInfo.InvariantCulture)}",
+                6 => $"#title{ws}소문자 제목",
+                7 => $"#wav{Key().ToLowerInvariant()}{ws}low.wav",
+                8 => $"#{measure}{new[] { "21", "22", "25", "51", "52", "61" }[random.Next(6)]}:{Data(random.Next(1, 9)).ToLowerInvariant()}",
+                9 => $"#{measure}11:{Data(random.Next(1, 9))}{(random.Next(2) == 0 ? "  " : "\t")}",
+                10 => $"#LNOBJ {Key()}",
+                11 => $"#{measure}11:{Data(random.Next(1, 9)).ToLowerInvariant()}",
+                12 => $"#{measure}03:{random.Next(1, 255):x2}",
+                _ => "#" + measure + "14:" + Data(random.Next(1, 17)),
             };
         }
 
@@ -160,6 +202,11 @@ public sealed class ChartFuzzTests : IDisposable
             {
                 text.Add("#IF " + i);
                 Body(depth + 1);
+                if (extended && random.Next(4) == 0)
+                {
+                    text.Add("#ELSEIF " + (i + 1));
+                    Body(depth + 1);
+                }
                 if (random.Next(5) == 0)
                 {
                     text.Add("#ELSE");
