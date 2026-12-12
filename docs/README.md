@@ -12,7 +12,8 @@ docs/
 ├── architecture/                      # 아키텍처 및 핵심 엔진 구현 원리
 │   ├── code_explanation.md            # 소스 코드 전체 구조 및 클래스/모듈별 상세 설명서
 │   ├── bpm_sync_principles.md         # BPM 변경(#xxx03/#xxx08) 및 변박(#xxx02) 동기화 원리
-│   └── video_ogg_principles.md        # 로우레벨 오디오/비디오 연동 및 온셋(Onset) 탐지 원리
+│   ├── video_ogg_principles.md        # 로우레벨 오디오/비디오 연동 및 온셋(Onset) 탐지 원리
+│   └── performance_measurements.md    # ⏱️ 최적화 전후 실측 기록과 측정 방법(계층 컴파일 주의)
 ├── guides/                            # 🎮 작업 가이드 및 게임별 모딩·차트 주입 연동 가이드
 │   ├── beat_sync_workflow.md          # 파형·BPM·재생 배속으로 박자 맞추는 작업 순서 가이드
 │   ├── sixtar_gate_startrail.md       # 식스타 게이트: 스타트레일 (Mono) 커스텀 차트/키음 주입 가이드
@@ -44,6 +45,7 @@ docs/
 * **[code_explanation.md](architecture/code_explanation.md)**: Models, Services, ViewModels, Views/Controls 내 모든 소스 파일의 책임과 아키텍처적 데이터 흐름을 상세히 설명하는 코드 설명서입니다.
 * **[bpm_sync_principles.md](architecture/bpm_sync_principles.md)**: `ChartTimeline`을 통해 마디 위치 ↔ 절대 시각 변환을 단일화하고, 변박 및 가변 BPM 환경에서 그리드와 파형, 재생 헤드를 정밀 동기화하는 수학적 원리를 다룹니다.
 * **[video_ogg_principles.md](architecture/video_ogg_principles.md)**: Win32 `waveOut` 저지연 오디오 스트리밍, `NVorbis` 기반 백그라운드 디코딩, 에너지 변화율 기반 오디오 온셋(Onset) 탐지, `WebView2` 영상 타임라인 실시간 락(Lock) 알고리즘을 설명합니다.
+* **[performance_measurements.md](architecture/performance_measurements.md)**: 최적화 전후 실측 표(믹서·재생 정렬·홀드 짝짓기·차트 열기·파형 피크)와, 계층 컴파일을 끄고 best-of-N 으로 옛 코드와 결과·시간을 비교하는 측정 방법입니다. 느려서 되돌린 변경도 함께 적습니다.
 
 ### 2. 작업 가이드 및 게임별 모딩 연동 (`guides/`)
 * **[beat_sync_workflow.md](guides/beat_sync_workflow.md)**: 고정된 파형 위에 격자를 맞추는 작업 가이드입니다. **파형만 봐서는 어긋남을 가릴 수 없을 때 재생 배속(0.1x~1.0x)을 낮춰 귀로 확인하는 방법**, 음원 오프셋과 ⚡ 자동 맞춤(에디터 화면 전용), 증상별 원인 구분(음원 오프셋 / BPM 소수점 / BPM 변화·변박·`#STOP` / 온셋 신뢰도)을 다룹니다.
