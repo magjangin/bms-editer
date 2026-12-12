@@ -485,4 +485,66 @@ public sealed class NoteEditingTests : IDisposable
 
         Assert.Equal(expected, sorted);
     }
+
+    // ── v0.2.52: 조용히 틀리는 자리 ────────────────────────────────────────────
+
+    private MainWindowViewModel LoadText(string content)
+    {
+        var path = Path.Combine(_directory, "text.bms");
+        File.WriteAllText(path, content);
+        var vm = new MainWindowViewModel();
+        Assert.True(vm.LoadBms(path), vm.LastErrorMessage);
+        return vm;
+    }
+
+    [Theory]
+    [InlineData("ㅁ1", "ZZ")]
+    [InlineData("01", "0!")]
+    [InlineData("0001", "ZZ")]
+    public void 번호_범위를_잘못_적으면_검색_창이_아무것도_지우거나_바꾸지_않는다(string from, string to)
+    {
+        using var vm = LoadText("#BPM 120\r\n#WAV01 a.wav\r\n#WAV02 b.wav\r\n#00111:01020102\r\n");
+        using var search = new NoteSearchViewModel(vm) { WavKeyFrom = from, WavKeyTo = to, ReplacementWavKey = "02" };
+
+        search.DeleteMatchesCommand.Execute(null);
+        Assert.Contains("읽을 수 없습니다", search.StatusMessage);
+        search.ReplaceWavKeyCommand.Execute(null);
+        search.CopyMatchesCommand.Execute(null);
+        search.SelectMatchesCommand.Execute(null);
+
+        Assert.Equal(new[] { "01", "02", "01", "02" }, vm.Chart.Notes.Select(n => n.WavKey));
+        Assert.Empty(vm.SelectedNotes);
+        Assert.False(vm.IsDirty);
+    }
+
+    [Fact]
+    public void 번호_범위를_비워_두면_제한_없이_찾는다()
+    {
+        using var vm = LoadText("#BPM 120\r\n#WAV01 a.wav\r\n#00111:01020102\r\n");
+        using var search = new NoteSearchViewModel(vm) { WavKeyFrom = " ", WavKeyTo = "01" };
+
+        Assert.Equal(2, search.FindMatches().Count);
+
+        search.WavKeyTo = "";
+        Assert.Equal(4, search.FindMatches().Count);
+    }
+
+    [Fact]
+    public void 같은_번호가_두_번_정의된_키음을_하나_지워도_남은_정의가_소리를_낸다()
+    {
+        using var vm = LoadText("#BPM 120\r\n#WAV01 old.wav\r\n#WAV01 new.wav\r\n#00111:01\r\n");
+        Assert.Equal(2, vm.WavList.Count);
+
+        // 물어볼 길이 없어도(ConfirmAsync 없음) 지워진다. 유령 노트가 생기지 않기 때문이다.
+        vm.SelectedWavItem = vm.WavList[1];
+        vm.RemoveWavCommand.Execute(null);
+
+        Assert.Equal("old.wav", Path.GetFileName(vm.Chart.WavTable["01"]));
+        Assert.Equal("old.wav", Assert.Single(vm.WavList).FileName);
+
+        // 마지막 하나는 예전처럼 확인 없이는 지우지 않는다.
+        vm.SelectedWavItem = vm.WavList[0];
+        vm.RemoveWavCommand.Execute(null);
+        Assert.Single(vm.WavList);
+    }
 }
