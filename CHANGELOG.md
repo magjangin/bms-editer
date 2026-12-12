@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.37] - 2026-12-12
+
+### 문서
+- `docs/handover/update-resilience.md` 에 릴리즈 일관성·문서 링크 테스트, main CI 커밋별 동시성 그룹, 빈 CHANGELOG 틀 차단, 런타임 내성 4건(앱 데이터 경로 대체·오류 기록 상한·프로파일 폴더 열거 실패·키음 번호 겹침)과 연속 릴리즈(감사 반복) 절차 메모를 추가했습니다. 오디오 경로 변경 회차의 `VAD\Process_Loopback` 실측은 실제 장치에서 따로 해야 함을 명시했습니다.
+- `docs/handover/dead-ends.md` 에 폐기한 접근 3건(노트 번호까지 피하는 새 키음 번호, 브랜치 이름뿐인 main CI 동시성 그룹, scratchpad 에만 둔 보조 스크립트)을 기록하고 `AGENTS.md` 라우팅 표(13가지)를 맞췄습니다.
+- 전체 테스트 619개 통과.
+
 ## [0.2.36] - 2026-12-12
 
 ### 문서
