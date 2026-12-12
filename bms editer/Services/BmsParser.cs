@@ -60,11 +60,11 @@ public static partial class BmsParser
         var directory = Path.GetDirectoryName(documentPath) ?? "";
 
         // 하위 폴더 전체를 훑는 일이라 필요할 때만 만든다. 대부분의 차트는 #WAV 가 적힌 자리에 그대로 있다.
-        var mediaPathIndex = new Lazy<Dictionary<string, string>>(() => BuildFileNameIndex(directory));
+        var media = new MediaLookup(directory);
 
         // 파일을 바이트로 한 번만 읽고 인코딩을 가려낸다. 어느 인코딩으로 읽었는지는
         // 결과에 실어 보내, 저장할 때 그대로 되돌려 쓴다.
-        var (rawLines, encoding) = ReadAllLines(filePath, directory, mediaPathIndex);
+        var (rawLines, encoding) = ReadAllLines(filePath, media);
 
         var maxMeasure = 0;
         var has3DigitWav = false;
@@ -92,7 +92,7 @@ public static partial class BmsParser
                         has3DigitWav = true;
                     }
 
-                    var absoluteWavPath = ResolveMediaPath(directory, wavFile, mediaPathIndex, out var pathGuessed);
+                    var absoluteWavPath = ResolveMediaPath(directory, wavFile, media, out var pathGuessed);
                     chart.WavTable[key] = absoluteWavPath;
 
                     wavItems.Add(new BmsWavItem
