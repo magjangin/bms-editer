@@ -39,6 +39,9 @@ public static partial class BmsParser
     [GeneratedRegex(@"^#(?:BMSEDITER|RHYTHMBMS)_OFFSET\s+([-+0-9\.]+)", RegexOptions.IgnoreCase)]
     private static partial Regex AudioOffsetRegex();
 
+    // 저장하는 쪽(BmsWriter)이 갈래 안에 오프셋 줄이 있는지 볼 때 쓴다.
+    internal static bool IsAudioOffsetHeader(string line) => AudioOffsetRegex().IsMatch(line.Trim());
+
     // 이 차트의 홀드를 어느 게임 규칙으로 짝짓는지. 게임 쪽 파서는 모르는 헤더라 무시한다.
     [GeneratedRegex(@"^#(?:BMSEDITER|RHYTHMBMS)_PROFILE\s+(\S+)", RegexOptions.IgnoreCase)]
     private static partial Regex ProfileRegex();
