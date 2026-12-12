@@ -150,9 +150,9 @@ public static class BmsWriter
 
         foreach (var group in orderedGroups)
         {
-            var notes = group.Notes;
-            if (notes.Count > 1)
-                notes.Sort((a, b) => a.Position.CompareTo(b.Position));
+            // 같은 자리에 겹친 노트는 뒤에 적힌 것이 남아야 한다(FillSlots). List.Sort 는 16개가 넘으면 같은 값끼리의
+            // 순서를 지키지 않아, 같은 건반 줄이 두 번 적힌 빽빽한 마디에서 어느 쪽이 남을지 뒤섞였다.
+            var notes = StableSort.By(group.Notes, static note => note.Position);
 
             var slots = FillSlots(notes, ComputeResolution(notes), keyWidth, emptySlot);
 

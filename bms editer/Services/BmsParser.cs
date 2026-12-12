@@ -66,6 +66,8 @@ public static partial class BmsParser
         // 결과에 실어 보내, 저장할 때 그대로 되돌려 쓴다.
         var (rawLines, encoding) = ReadAllLines(filePath, media);
 
+        ThrowIfCaseSensitiveKeys(rawLines);
+
         var maxMeasure = 0;
 
         // 1단계: WAV 정의 및 기본 메타데이터 수집
@@ -226,5 +228,26 @@ public static partial class BmsParser
         chart.Header.Bpm = parsedBpm;
         chart.MeasureCount = measureCount;
         return new BmsParseResult(chart, wavItems, encoding);
+    }
+
+    // #BASE 62 는 번호의 대소문자를 구분한다(aa 와 AA 가 다른 키음). 에디터는 36진 번호만 알아서 전부 대문자로 읽는다.
+    //
+    // 그대로 열면 aa 와 AA 가 한 키음으로 합쳐지고, 저장하면 #WAV·노트는 대문자가 되는데 BGM 같은 보존 줄은
+    // 소문자로 남아 없는 번호를 가리킨다. 편집한 뒤에 저장을 막으면 작업이 날아가므로 여는 자리에서 알린다.
+    // #BASE 62 라고 적혀 있어도 소문자 번호를 안 쓰면 36진 차트와 같으니 그대로 연다.
+    private static void ThrowIfCaseSensitiveKeys(string[] rawLines)
+    {
+        if (!Array.Exists(rawLines, static line => Base62Regex().IsMatch(line)))
+            return;
+
+        foreach (var rawLine in rawLines)
+        {
+            if (!LowercaseKeyRegex().IsMatch(rawLine))
+                continue;
+
+            throw new NotSupportedException(
+                "이 차트는 번호의 대소문자를 구분하는 #BASE 62 형식입니다. 이 에디터는 36진 번호(01~ZZ)만 다룰 수 있어, " +
+                "열어서 저장하면 서로 다른 키음이 하나로 합쳐집니다. 원본을 지키려고 열지 않았습니다.");
+        }
     }
 }
