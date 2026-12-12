@@ -95,6 +95,14 @@ public static class BmsWriter
         var plainLines = new List<(int Measure, int Order, string Text)>();
         var conditionalLines = new List<(double Order, int Tie, string Text)>();
 
+        // 갈래 안에 마디 길이(02)가 있는 마디와 그 첫 줄 순서.
+        var conditionalLengths = new Dictionary<int, int>();
+        foreach (var raw in chart.PreservedLines)
+        {
+            if (raw.BranchId > 0 && IsMeasureLengthLine(raw))
+                conditionalLengths[raw.Measure] = Math.Min(raw.Order, conditionalLengths.GetValueOrDefault(raw.Measure, int.MaxValue));
+        }
+
         // 갈래마다 원문에서 마지막으로 나온 줄 순서. 원문 줄이 없는 새 노트 줄을 그 갈래 끝에 붙인다.
         var lastOrderByBranch = new Dictionary<int, int>();
 
@@ -112,7 +120,12 @@ public static class BmsWriter
             }
             else if (raw.IsData)
             {
-                plainLines.Add((raw.Measure, 0, raw.Text));
+                // 마디 길이(02)만은 위치에 의미가 있다. 같은 마디에 두 줄이면 나중 줄이 이긴다.
+                // 갈래 안의 것보다 뒤에 있던 줄을 앞에 몰아 쓰면 저장하면서 다른 값이 이기게 된다.
+                if (conditionalLengths.TryGetValue(raw.Measure, out var first) && raw.Order > first && IsMeasureLengthLine(raw))
+                    conditionalLines.Add((raw.Order, 0, raw.Text));
+                else
+                    plainLines.Add((raw.Measure, 0, raw.Text));
             }
         }
 
@@ -190,6 +203,12 @@ public static class BmsWriter
             sb.AppendLine(line.Text);
 
         return sb.ToString();
+    }
+
+    private static bool IsMeasureLengthLine(BmsRawLine raw)
+    {
+        var colon = raw.Text.IndexOf(':');
+        return colon >= 5 && char.IsAsciiDigit(raw.Text[1]) && raw.Text.AsSpan(colon - 2, 2).SequenceEqual("02");
     }
 
     // 노트를 한 줄의 칸에 나눠 넣는다.

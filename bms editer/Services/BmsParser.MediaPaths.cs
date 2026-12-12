@@ -113,7 +113,9 @@ public static partial class BmsParser
             try
             {
                 var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = false };
+
+                // AttributesToSkip 의 기본값은 숨김·시스템 파일을 건너뛴다. File.Exists 는 그것도 있다고 하므로 맞춘다.
+                var options = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = false, AttributesToSkip = 0 };
                 foreach (var path in System.IO.Directory.EnumerateFiles(directory, "*", options))
                     names.Add(Path.GetFileName(path));
 

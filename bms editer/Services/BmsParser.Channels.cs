@@ -82,12 +82,18 @@ public static partial class BmsParser
         return true;
     }
 
-    private static int DetermineChunkSize(string dataStr, bool has3DigitWav, Dictionary<string, string> wavTable)
+    private static int DetermineChunkSize(string dataStr, bool has3DigitWav, bool has2DigitWav, Dictionary<string, string> wavTable)
     {
         if (!has3DigitWav)
             return 2;
 
         if (dataStr.Length % 3 == 0 && dataStr.Length % 2 != 0)
+            return 3;
+
+        // 키음이 전부 3자리로 적힌 파일(에디터가 저장한 3자리 차트는 늘 그렇다)은 줄도 3자리다.
+        // 예전에는 아래처럼 표에 있는 번호를 세어서, 정의되지 않은 번호만 있는 줄은 0 대 0 이 되어 2자리로 잘렸다.
+        // 저장하고 다시 열면 그 노트들의 자리와 번호가 바뀌어 있었다.
+        if (dataStr.Length % 3 == 0 && !has2DigitWav)
             return 3;
 
         if (dataStr.Length % 6 == 0)
