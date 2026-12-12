@@ -4,6 +4,14 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.36] - 2026-12-12
+
+### 문서
+- `docs/architecture/code_explanation.md` 에 v0.2.24~v0.2.35 변경(`MixVoice`, `FromOggPcm`, 홀드 묶음·정렬과 `SplitHeadsAndTails`, `AppDataPaths.ResolveRoot` 대체 경로, `ErrorLog` 길이 상한, `ListOverrideFiles`, `SortByTimeStable`, 값 기준 `GetNextWavKey`, 새 테스트 묶음)을 반영했습니다.
+
+### 추가·개선
+- 문서 링크 테스트 `DocumentationLinkTests` 2건을 추가했습니다. 저장소 안 모든 `.md` 의 상대 링크(현재 253개)가 실제 파일·폴더를 가리키는지, `AGENTS.md` 라우팅 표의 인수인계 문서가 모두 있고 `CLAUDE.md` 가 `@AGENTS.md` 한 줄인지 CI 에서 확인합니다(전체 테스트 619개 통과).
+
 ## [0.2.35] - 2026-12-12
 
 ### 고침
