@@ -33,6 +33,12 @@ if ([version]$Version -le [version]$current) { throw "새 버전($Version)이 �
 
 $log = [IO.File]::ReadAllText($changelog)
 $newline = if ($log.Contains("`r`n")) { "`r`n" } else { "`n" }
+
+# 앞 버전 항목을 빈 틀 그대로 두고 다음 버전으로 넘어가면 그 릴리즈 노트가 빈 채로 남는다. 먼저 채우게 한다.
+$top = [regex]::Match(($log -replace "`r`n", "`n"), '(?ms)^## \[([^\]]+)\][^\n]*\n(.*?)(?=^## \[|\z)')
+if ($top.Success -and $top.Groups[1].Value -ne $Version -and $top.Groups[2].Value -match '(?m)^-\s*$') {
+    throw "CHANGELOG.md 맨 위 [$($top.Groups[1].Value)] 항목에 채우지 않은 빈 줄머리표('- ')가 있습니다. 먼저 채우세요."
+}
 if ($log -notmatch "(?m)^## \[$([regex]::Escape($Version))\]") {
     $first = [regex]::Match($log, '(?m)^## \[')
     if (-not $first.Success) { throw "CHANGELOG.md 에서 첫 '## [' 항목을 찾지 못했습니다." }
@@ -43,6 +49,7 @@ if ($log -notmatch "(?m)^## \[$([regex]::Escape($Version))\]") {
 }
 
 Write-Host "버전: $current -> $Version"
+Write-Host "태그 전 확인: dotnet build -c Release -warnaserror / dotnet test -c Release (ReleaseConsistencyTests 포함)"
 Write-Host "main 에 머지한 뒤:"
 Write-Host "  git tag -a v$Version -m 'rhythm bms editer v$Version'"
 Write-Host "  git push origin main v$Version"
