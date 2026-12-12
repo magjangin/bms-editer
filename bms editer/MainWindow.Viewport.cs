@@ -123,8 +123,9 @@ public partial class MainWindow
         }
     }
 
-    // 컨트롤이 그리는 타임라인과 같은 길이. 식은 컨트롤 쪽 한 곳에만 있다.
+    // 컨트롤이 그리는 타임라인과 같은 길이. 식은 컨트롤 쪽 한 곳에만 있고, 길이도 컨트롤에 묶인 값
+    // (DurationSeconds="{Binding TotalTimelineDurationSeconds}")을 그대로 넣어야 한다.
     private static double GetTimelineLength(MainWindowViewModel vm) =>
         TimelineControlBase.ComputeTimelineLength(
-            vm.OggDurationSeconds, vm.MeasureCount, vm.RowHeight, vm.VerticalZoom, vm.BeatSplit, vm.GridMeasure);
+            vm.TotalTimelineDurationSeconds, vm.MeasureCount, vm.RowHeight, vm.VerticalZoom, vm.BeatSplit, vm.GridMeasure);
 }
