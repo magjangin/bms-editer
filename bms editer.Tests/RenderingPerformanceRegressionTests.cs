@@ -222,6 +222,28 @@ public sealed class RenderingPerformanceRegressionTests
     }
 
     [Fact]
+    public void 키음_합산은_음량마다_예전_float_식과_같은_값을_낸다()
+    {
+        var source = new short[] { 0, 1, -1, 300, -300, short.MaxValue, short.MinValue, 12345, -12345 };
+        foreach (var volume in new[] { 1f, 0.5f, 0.3333f, 0f })
+        {
+            var mix = new int[source.Length + 2];
+            mix[0] = 7;
+            KeySoundPlayer.MixVoice(mix.AsSpan(1, source.Length), source, volume);
+
+            Assert.Equal(7, mix[0]);
+            Assert.Equal(0, mix[^1]);
+            for (var i = 0; i < source.Length; i++)
+                Assert.Equal((int)(source[i] * volume), mix[i + 1]);
+        }
+
+        // 합산 버퍼보다 긴 원본은 버퍼 끝에서 멈춘다.
+        var shortMix = new int[2];
+        KeySoundPlayer.MixVoice(shortMix, source, 1f);
+        Assert.Equal(new[] { 0, 1 }, shortMix);
+    }
+
+    [Fact]
     public void 재생_키음은_디코딩이_안_끝났으면_건너뛰고_끝났으면_바로_낸다()
     {
         var path = WriteLongWav();
