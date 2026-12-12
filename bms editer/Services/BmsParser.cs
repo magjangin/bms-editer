@@ -92,16 +92,24 @@ public static partial class BmsParser
                         has3DigitWav = true;
                     }
 
-                    var absoluteWavPath = ResolveMediaPath(directory, wavFile, media, out var pathGuessed);
+                    var absoluteWavPath = ResolveMediaPath(directory, wavFile, media, out var pathGuessed, out var exists);
                     chart.WavTable[key] = absoluteWavPath;
 
-                    wavItems.Add(new BmsWavItem
+                    var item = new BmsWavItem
                     {
                         Key = key,
-                        FilePath = absoluteWavPath,
                         SourceText = wavFile,
                         IsPathGuessed = pathGuessed,
-                    });
+                    };
+
+                    // 존재 여부를 이미 알면 그대로 쓴다. FilePath 세터는 키음마다 File.Exists 를 다시 불러서
+                    // 키음 1,728개 차트 열기 시간(약 25ms)의 절반 가까이가 이 중복 확인이었다.
+                    if (exists is { } known)
+                        item.SetFilePath(absoluteWavPath, known);
+                    else
+                        item.FilePath = absoluteWavPath;
+
+                    wavItems.Add(item);
                 }
                 continue;
             }
