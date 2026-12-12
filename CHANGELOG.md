@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.30] - 2026-12-12
+
+### 추가·개선
+- `release.yml` 의 버전 확인 단계가 태그 항목에 채우지 않은 빈 줄머리표(`- `만 있는 줄)가 있거나 항목이 비어 있으면 게시 전에 멈추도록 했습니다.
+- `scripts/bump-version.ps1` 이 맨 위 앞 버전 항목을 빈 틀 그대로 둔 채 다음 버전으로 넘어가려 하면 멈추고, 태그 전에 돌릴 빌드·테스트 명령(`ReleaseConsistencyTests` 포함)을 함께 안내합니다.
+- 전체 테스트 611개 통과.
+
 ## [0.2.29] - 2026-12-12
 
 ### 추가·개선
