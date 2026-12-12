@@ -77,19 +77,39 @@ public static class HoldPairingEngine
             }
 
             // 조건 블록(#RANDOM)의 갈래끼리는 절대 섞지 않는다. 한 번에 한 갈래만 연주되기 때문이다.
-            var groups = members.GroupBy(m => (
-                m.Note.BranchId,
-                Lane: rule.Scope == HoldScope.Channel ? m.Note.LaneId.ToUpperInvariant() : ""));
-
-            foreach (var group in groups)
+            //
+            // 편집할 때마다 도는 길이라 GroupBy/OrderBy/ThenBy 대신 묶음 사전과 List.Sort 를 쓴다.
+            // 묶음은 처음 나온 순서대로 처리하고(GroupBy 와 같다), Index 가 노트마다 달라서
+            // (시각, 동시 순위, Index) 비교는 안정 정렬인 OrderBy 와 같은 순서를 낸다.
+            // 레인 비교는 대소문자를 가리지 않는 비교자로 해서 노트마다 ToUpperInvariant 문자열을 만들지 않는다.
+            var groupOrder = new List<List<HoldMember>>();
+            var groups = new Dictionary<(int BranchId, string Lane), List<HoldMember>>(GroupKeyComparer.Instance);
+            foreach (var member in members)
             {
-                var ordered = group
-                    .OrderBy(m => m.Time)
-                    .ThenBy(m => TieRank(rule, m))
-                    .ThenBy(m => m.Index)
-                    .ToList();
+                var key = (member.Note.BranchId, rule.Scope == HoldScope.Channel ? member.Note.LaneId : "");
+                if (!groups.TryGetValue(key, out var group))
+                {
+                    group = new List<HoldMember>();
+                    groups[key] = group;
+                    groupOrder.Add(group);
+                }
 
-                HoldPolicies.Apply(rule, ordered, links, diagnostics);
+                group.Add(member);
+            }
+
+            foreach (var group in groupOrder)
+            {
+                group.Sort((a, b) =>
+                {
+                    var byTime = a.Time.CompareTo(b.Time);
+                    if (byTime != 0)
+                        return byTime;
+
+                    var byRank = TieRank(rule, a).CompareTo(TieRank(rule, b));
+                    return byRank != 0 ? byRank : a.Index.CompareTo(b.Index);
+                });
+
+                HoldPolicies.Apply(rule, group, links, diagnostics);
             }
         }
 
@@ -100,6 +120,18 @@ public static class HoldPairingEngine
     // (게임 코드가 그렇게 정렬한다). 나머지는 파일에 적힌 순서를 따른다.
     private static int TieRank(HoldRule rule, HoldMember member) =>
         rule.Policy == HoldPairingPolicy.FifoQueue && member.Role == HoldRole.Head ? 0 : 1;
+
+    // (갈래, 레인) 묶음 키. 레인 이름은 대소문자를 가리지 않는다.
+    private sealed class GroupKeyComparer : IEqualityComparer<(int BranchId, string Lane)>
+    {
+        public static readonly GroupKeyComparer Instance = new();
+
+        public bool Equals((int BranchId, string Lane) x, (int BranchId, string Lane) y) =>
+            x.BranchId == y.BranchId && StringComparer.OrdinalIgnoreCase.Equals(x.Lane, y.Lane);
+
+        public int GetHashCode((int BranchId, string Lane) obj) =>
+            HashCode.Combine(obj.BranchId, StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Lane));
+    }
 }
 
 internal enum HoldRole
