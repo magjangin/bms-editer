@@ -20,6 +20,9 @@ public sealed record OggAudioData(byte[] Pcm16, int SampleRate, int Channels, do
 // 이제 한 번만 풀고 그 결과를 나눠 쓴다.
 public static class OggDecoder
 {
+    // 미리 잡는 PCM 버퍼의 상한(압축 파일 크기의 배수). 위 Decode 의 설명 참고.
+    internal const long MaxExpansionRatio = 128;
+
     public static OggAudioData Decode(string filePath)
     {
         // 백그라운드에서 읽는 동안 다른 프로그램이 같은 파일을 다시 쓸 수 있게 잠그지 않는다.
@@ -50,9 +53,14 @@ public static class OggDecoder
 
         // TotalSamples 는 granule 값에서 오는 "예상치"다. 맞으면 재할당이 없고,
         // 어긋나면 아래에서 늘리거나 줄인다.
+        //
+        // 예상치는 마지막 페이지 하나에 적힌 값이라 깨진 파일에서는 터무니없이 클 수 있다. 4KB 짜리 키음의
+        // granule 이 5억이면 예전에는 디코딩 전에 954MB 를 잡았다(키음은 여러 개가 동시에 풀린다).
+        // Vorbis 는 PCM16 의 1/10~1/40 쯤으로 줄이므로, 미리 잡는 크기는 압축 파일의 128배를 넘기지 않는다.
+        // 실제 표본이 더 나오면 아래에서 두 배씩 늘린다.
         var expectedSamples = reader.TotalSamples * channels;
         var capacity = expectedSamples > 0 && expectedSamples < int.MaxValue / sizeof(short)
-            ? (int)expectedSamples * sizeof(short)
+            ? (int)Math.Min(expectedSamples * sizeof(short), Math.Max(4096, stream.Length * MaxExpansionRatio))
             : 0;
 
         var bytes = new byte[Math.Max(capacity, 4096)];
