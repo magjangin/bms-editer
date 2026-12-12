@@ -379,4 +379,30 @@ public sealed class NoteEditingTests : IDisposable
 
         Assert.Equal("00B", vm.WavList[^1].Key);
     }
+
+    [Fact]
+    public void 재생용_시각_정렬은_동률이_많은_큰_차트에서도_OrderBy_와_순서가_같다()
+    {
+        // 화음(같은 시각)이 잔뜩 있는 2만 개. 키 정렬 뒤 동률 구간만 원래 순서로 맞추는 방식이
+        // 안정 정렬인 OrderBy 와 한 칸도 다르지 않아야 한다. NaN·-0.0 도 섞는다.
+        var random = new Random(42);
+        var notes = Enumerable.Range(0, 20000)
+            .Select(i => new BmsNote
+            {
+                Measure = random.Next(0, 200),
+                Position = random.Next(0, 8) / 8.0,
+                LaneId = "11",
+                WavKey = i.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            })
+            .ToList();
+        notes[10].Measure = 0; notes[10].Position = -0.0;
+        notes[11].Measure = 0; notes[11].Position = 0.0;
+        notes[12].Position = double.NaN;
+        notes[13].Position = double.NaN;
+
+        var expected = notes.OrderBy(n => n.Measure + n.Position).ToArray();
+        var sorted = MainWindowViewModel.SortByTimeStable(notes);
+
+        Assert.Equal(expected, sorted);
+    }
 }
