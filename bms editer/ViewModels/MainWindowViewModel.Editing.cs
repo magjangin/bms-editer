@@ -35,7 +35,7 @@ public sealed partial class MainWindowViewModel
         if (_sortedNotesCache is not null && _sortedNoteSecondsCache is not null)
             return _sortedNotesCache;
 
-        var sorted = Chart.Notes.OrderBy(n => n.Measure + n.Position).ToArray();
+        var sorted = SortByTimeStable(Chart.Notes);
         var timeline = Timeline;
         var seconds = new double[sorted.Length];
         for (var i = 0; i < sorted.Length; i++)
@@ -43,6 +43,33 @@ public sealed partial class MainWindowViewModel
 
         _sortedNotesCache = sorted;
         _sortedNoteSecondsCache = seconds;
+        return sorted;
+    }
+
+    // 노트를 시각(마디 + 위치) 순으로 정렬한다. 같은 시각이면 원래 순서를 지킨다(OrderBy 와 같은 안정 정렬).
+    //
+    // 재생을 시작할 때와 재생 중 노트가 바뀔 때마다 부른다. OrderBy 는 키 배열·인덱스 맵·버퍼를 따로 만들고
+    // 비교마다 델리게이트를 거쳐서, 큰 차트에서 재생 시작이 눈에 띄게 늦었다.
+    // 키(시각)와 원래 자리를 한 구조체에 넣어 Array.Sort 한 번으로 끝낸다. 원래 자리를 둘째 키로 쓰므로 결과는 안정적이다.
+    internal static BmsNote[] SortByTimeStable(IReadOnlyList<BmsNote> notes)
+    {
+        var count = notes.Count;
+        if (count == 0)
+            return Array.Empty<BmsNote>();
+
+        var keys = new (double Time, int Index)[count];
+        for (var i = 0; i < count; i++)
+            keys[i] = (notes[i].Measure + notes[i].Position, i);
+
+        Array.Sort(keys, static (a, b) =>
+        {
+            var byTime = a.Time.CompareTo(b.Time);
+            return byTime != 0 ? byTime : a.Index.CompareTo(b.Index);
+        });
+
+        var sorted = new BmsNote[count];
+        for (var i = 0; i < count; i++)
+            sorted[i] = notes[keys[i].Index];
         return sorted;
     }
 
