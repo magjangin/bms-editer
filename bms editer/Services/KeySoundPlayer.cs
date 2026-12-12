@@ -347,6 +347,9 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
     // 파일 확인과 PlaySound 의 파일 읽기는 디스크를 건드리므로 UI 스레드에서 하지 않는다.
     private static void PlaySoundFallback(string filePath)
     {
+        if (AudioOutput.Muted)
+            return;
+
         ThreadPool.QueueUserWorkItem(static path =>
         {
             try
@@ -504,7 +507,7 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
 
             // 네이티브 버퍼에 바로 쓴다. 합산을 다 끝낸 뒤에 한 번만 제한해야 겹치는 순서와 무관한 결과가 나온다.
             var output = new Span<short>((void*)_buffers[currentBufferIndex], mixBuffer.Length);
-            if (mixedAny)
+            if (mixedAny && !AudioOutput.Muted)
             {
                 for (var i = 0; i < mixBuffer.Length; i++)
                     output[i] = SoftLimit(mixBuffer[i]);
