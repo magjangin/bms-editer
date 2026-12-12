@@ -279,10 +279,17 @@ public static class WavDecoder
         return result;
     }
 
+    internal const int MinSourceSampleRate = 1000;
+
     private static short[] ResampleToStereo44100(float[] source, int sourceChannels, int sourceSampleRate)
     {
         var sourceFrames = source.Length / sourceChannels;
         if (sourceFrames == 0) return Array.Empty<short>();
+
+        // 샘플레이트가 터무니없이 작은 깨진 헤더(7Hz 등)는 44.1kHz 로 늘리며 원본의 수천 배를 할당했다
+        // (8KB 파일 하나에 98MB, 60분 상한까지 가면 600MB 남짓). 실제 키음은 8kHz 아래로 내려가지 않으므로
+        // 1kHz 미만은 깨진 파일로 보고 풀지 않는다. 그래도 늘어나는 비율은 최대 44.1배다.
+        if (sourceSampleRate < MinSourceSampleRate) return Array.Empty<short>();
 
         long targetFramesLong;
         if (sourceSampleRate == TargetSampleRate)
