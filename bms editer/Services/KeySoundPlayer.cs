@@ -401,6 +401,9 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
         var silentBuffersCount = IdleBuffersBeforeClose;
         long? openFailingSince = null;
 
+        // 앞서 나간 버퍼는 다 합쳐 120ms 다. 1초 동안 하나도 안 끝나면 장치가 멈춘 것이다.
+        var bufferStall = new StallDetector(thresholdMilliseconds: 1000);
+
         while (!_isDisposed)
         {
             bool hasVoices;
@@ -439,6 +442,18 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
             var flags = Volatile.Read(ref hdr->Flags);
             if ((flags & WHDR_DONE) == 0 && (flags & WHDR_PREPARED) != 0)
             {
+                // 장치가 오류 없이 멈추면(절전 복귀·헤드셋 분리·드라이버 재시작) 완료 신호가 영영 오지 않는다.
+                // 예전에는 끝없이 기다려서 앱을 다시 켤 때까지 키음이 나지 않았다. 이미 늦은 소리는 버리고 장치를 다시 연다.
+                if (bufferStall.Update(_framesWritten, Environment.TickCount64))
+                {
+                    bufferStall.Reset();
+                    lock (_lock)
+                        _activeVoices.Clear();
+
+                    CloseWaveOut();
+                    continue;
+                }
+
                 Thread.Sleep(3);
                 continue;
             }
