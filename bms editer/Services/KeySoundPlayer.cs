@@ -25,11 +25,15 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
         // 장치에 써 넣은 프레임 기준으로 소리가 시작될 자리. 음수면 다음 버퍼에 바로 넣는다.
         public long StartFrame { get; }
 
-        public Voice(short[] samples, long startFrame = -1)
+        // StartFrame 을 잰 장치 시계. 장치를 다시 열면 시계가 0 부터 시작하므로 다른 시계의 자리는 뜻이 없다.
+        public int ClockId { get; }
+
+        public Voice(short[] samples, long startFrame = -1, int clockId = 0)
         {
             Samples = samples;
             Position = 0;
             StartFrame = startFrame;
+            ClockId = clockId;
         }
     }
 
@@ -64,6 +68,12 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
 
     // 장치를 연 뒤 믹서가 써 넣은 프레임 수. 믹서 스레드만 고친다.
     private long _framesWritten;
+
+    // 장치를 닫을 때마다 늘어난다. 예약한 소리가 지금 장치의 시계로 잰 것인지 가린다. _deviceLock 안에서만 고친다.
+    private int _clockId;
+
+    // 장치를 이 시간 넘게 열지 못하면 기다리던 소리를 버린다.
+    private static readonly TimeSpan DeviceOpenGrace = TimeSpan.FromMilliseconds(500);
 
     private IntPtr _waveOut = IntPtr.Zero;
     private readonly IntPtr[] _buffers = new IntPtr[BufferCount];
@@ -234,13 +244,13 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
         if (pcm is null || pcm.Samples.Length == 0)
             return;
 
-        var startFrame = GetPlayedFrames() is { } played
+        var startFrame = GetPlayedFrames(out var clockId) is { } played
             ? played + (long)Math.Round(Math.Max(0, delaySeconds) * SampleRate)
             : -1;
 
         lock (_lock)
         {
-            AddVoiceLocked(new Voice(pcm.Samples, startFrame));
+            AddVoiceLocked(new Voice(pcm.Samples, startFrame, clockId));
         }
 
         WakeMixer();
@@ -256,13 +266,14 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
     }
 
     // 장치가 열려 있고 재생 위치가 나아가기 시작했는지. 이때부터 앞서 예약할 수 있다.
-    public bool IsClockRunning => GetPlayedFrames() is > 0;
+    public bool IsClockRunning => GetPlayedFrames(out _) is > 0;
 
     // 장치가 지금까지 실제로 재생한 프레임. 장치가 닫혀 있거나 조회가 안 되면 null.
-    private long? GetPlayedFrames()
+    private long? GetPlayedFrames(out int clockId)
     {
         lock (_deviceLock)
         {
+            clockId = _clockId;
             if (_waveOut == IntPtr.Zero)
                 return null;
 
@@ -388,6 +399,7 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
 
         // 시작할 때는 낼 소리가 없으니 장치를 열지 않고 기다린다.
         var silentBuffersCount = IdleBuffersBeforeClose;
+        long? openFailingSince = null;
 
         while (!_isDisposed)
         {
@@ -406,9 +418,20 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
 
             if (!EnsureWaveOutOpen())
             {
+                // 장치가 없는 동안 낸 소리를 쌓아 두면, 헤드셋을 다시 꽂는 순간 한꺼번에 터진다.
+                // 장치를 바꾸는 짧은 틈은 기다려 주고, 그보다 길면 이미 늦은 소리라 버린다.
+                openFailingSince ??= System.Diagnostics.Stopwatch.GetTimestamp();
+                if (System.Diagnostics.Stopwatch.GetElapsedTime(openFailingSince.Value) > DeviceOpenGrace)
+                {
+                    lock (_lock)
+                        _activeVoices.Clear();
+                }
+
                 Thread.Sleep(30);
                 continue;
             }
+
+            openFailingSince = null;
 
             var hdr = (WaveHeader*)_headerPtrs[currentBufferIndex];
 
@@ -430,6 +453,12 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
                 for (var v = _activeVoices.Count - 1; v >= 0; v--)
                 {
                     var voice = _activeVoices[v];
+
+                    if (IsScheduledOnOldClock(voice.StartFrame, voice.Position, voice.ClockId, _clockId))
+                    {
+                        _activeVoices.RemoveAt(v);
+                        continue;
+                    }
 
                     // 예약된 자리가 이 버퍼보다 뒤면 다음 버퍼에서 다시 본다. 이미 지났으면 맨 앞에 넣는다.
                     var startOffset = Math.Max(0, voice.StartFrame - bufferStartFrame);
@@ -497,6 +526,14 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
 
         CloseWaveOut();
     }
+
+    // 닫힌 장치의 시계로 예약했는데 아직 울리지 않은 소리인지.
+    //
+    // 재생 중 장치가 끊겼다 다시 열리면 장치 시계가 0 부터 다시 센다. 재생 90초 지점에서 예약한 소리는
+    // 새 시계로 90초 뒤가 되어, 예전에는 재생을 멈춘 뒤에 엉뚱하게 울리거나 그때까지 목소리 자리를 차지했다.
+    // 이미 울리던 소리는 자리와 무관하게 이어서 내므로 남긴다.
+    internal static bool IsScheduledOnOldClock(long startFrame, int position, int voiceClockId, int currentClockId) =>
+        startFrame >= 0 && position == 0 && voiceClockId != currentClockId;
 
     // 목소리 하나를 합산 버퍼에 더한다. 믹서 잠금(_lock) 안에서 버퍼마다 최대 MaxVoices 번 돈다.
     //
@@ -610,6 +647,7 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
             finally
             {
                 _waveOut = IntPtr.Zero;
+                _clockId++;
             }
         }
     }
