@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using bms_editer.Services;
 using Microsoft.Web.WebView2.Core;
@@ -120,7 +121,10 @@ public sealed class VideoPreviewControl : Control, IDisposable
         base.OnDetachedFromVisualTree(e);
     }
 
-    public async void LoadVideo(string filePath)
+    public async void LoadVideo(string filePath) => await LoadVideoAsync(filePath);
+
+    // 예외를 밖으로 내보내지 않는다. async void 인 LoadVideo 와 엔진 재시작이 같이 쓴다.
+    private async Task LoadVideoAsync(string filePath)
     {
         var version = ++_videoRequestVersion;
         _pendingVideoPath = filePath;
@@ -144,7 +148,12 @@ public sealed class VideoPreviewControl : Control, IDisposable
             MapVideoFolder(filePath);
             _webView.NavigateToString(BuildVideoHtml(filePath, _lastRequestedSeconds));
             UpdateBounds();
-            PauseAt(_lastRequestedSeconds);
+
+            // 재생 중에 불렸으면(엔진 재시작, 재생 중 영상 교체) 멈추지 않고 지금 커서 자리에서 이어 튼다.
+            if (_isPlaying)
+                PlayFrom(_lastRequestedSeconds);
+            else
+                PauseAt(_lastRequestedSeconds);
         }
         catch (Exception ex) when (ex is COMException or ObjectDisposedException or InvalidOperationException)
         {
@@ -153,7 +162,7 @@ public sealed class VideoPreviewControl : Control, IDisposable
         }
         catch (Exception ex)
         {
-            // async void 라 여기서 새면 앱 전체 오류 창으로 번진다. 영상은 덤이므로 기록만 남기고
+            // async void 로 불리므로 여기서 새면 앱 전체 오류 창으로 번진다. 영상은 덤이므로 기록만 남기고
             // 편집은 계속하게 한다. (경로 문자·권한·WebView2 런타임 갱신 직후의 낯선 예외 등)
             ErrorLog.Write(ex, "영상 불러오기");
             _statusText = "비디오 로드 오류";
@@ -315,6 +324,10 @@ public sealed class VideoPreviewControl : Control, IDisposable
             }
 
             _controller = controller;
+
+            // 새 컨트롤러는 크기가 0 이다. 앞 컨트롤러에 마지막으로 준 크기가 남아 있으면 UpdateBounds 가
+            // "바뀐 게 없다"고 건너뛰어, 엔진이 다시 떠도 영상이 보이지 않았다.
+            _lastAppliedBounds = null;
             _controller.DefaultBackgroundColor = DrawingColorTranslator.FromHtml("#0A0A0C");
             _controller.BoundsMode = CoreWebView2BoundsMode.UseRawPixels;
             _controller.IsVisible = IsEffectivelyVisible;
@@ -362,7 +375,61 @@ public sealed class VideoPreviewControl : Control, IDisposable
         }
     }
 
+    internal enum EngineRecovery
+    {
+        // WebView2 가 스스로 되살리고 화면에도 영향이 없다.
+        None,
+
+        // 엔진은 살아 있지만 화면이 날아갔다. 영상만 다시 연다.
+        ReloadVideo,
+
+        // 엔진이 죽었다. 컨트롤러부터 새로 만든다.
+        RestartEngine,
+    }
+
+    // 프로세스가 죽었을 때 무엇을 해야 하는지. 실제 앱에서 프로세스를 하나씩 끊어 보고 정했다.
+    //
+    // GPU 프로세스(그래픽 드라이버가 되살아날 때 같이 죽는다)는 WebView2 가 다시 띄우지만, 멈춰 있던 영상은
+    // 다음 탐색 때까지 검게 남았다. 예전에는 종류를 안 가리고 컨트롤러를 닫기만 해서 영상이 꺼진 채였다.
+    internal static EngineRecovery GetRecovery(CoreWebView2ProcessFailedKind kind) => kind switch
+    {
+        CoreWebView2ProcessFailedKind.BrowserProcessExited => EngineRecovery.RestartEngine,
+        CoreWebView2ProcessFailedKind.RenderProcessExited => EngineRecovery.RestartEngine,
+        CoreWebView2ProcessFailedKind.GpuProcessExited => EngineRecovery.ReloadVideo,
+        _ => EngineRecovery.None,
+    };
+
+    // 엔진이 죽으면 보던 영상으로 다시 띄운다. 띄우자마자 또 죽는 영상이면 되풀이하지 않는다.
+    private static readonly TimeSpan EngineRecoveryInterval = TimeSpan.FromSeconds(10);
+    private long? _lastEngineRecovery;
+
     private void OnWebViewProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)
+    {
+        var recovery = GetRecovery(e.ProcessFailedKind);
+        if (recovery == EngineRecovery.None)
+            return;
+
+        if (recovery == EngineRecovery.RestartEngine)
+            CloseFailedEngine();
+
+        if (_disposed || !_hasVideo || _pendingVideoPath is not { } path)
+            return;
+
+        if (_lastEngineRecovery is { } last && System.Diagnostics.Stopwatch.GetElapsedTime(last) < EngineRecoveryInterval)
+            return;
+
+        _lastEngineRecovery = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        // 이벤트 처리 중에는 새 컨트롤러를 만들지 않는다. 이 호출이 끝난 뒤에 띄운다.
+        var version = _videoRequestVersion;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!_disposed && version == _videoRequestVersion)
+                _ = LoadVideoAsync(path);
+        });
+    }
+
+    private void CloseFailedEngine()
     {
         if (_webView is not null)
         {

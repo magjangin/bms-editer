@@ -51,6 +51,10 @@ v0.2.1 ~ v0.2.15(2026-12-10) 감사에서 정리했습니다. 새 장치를 더�
 | 수 MB 메시지·깊은 중첩의 예외 | 기록 한 건 본문을 256K자로 자르고 생략 글자 수 기록 (v0.2.32) | `ErrorLog.MaxExceptionChars` |
 | `profiles\` 덮어쓰기 폴더가 끊긴 정션·네트워크 드라이브·권한 변경 | 열거 실패를 `LoadErrors` 에 남기고 내장 프로파일로 계속. 예전에는 `Default`(Lazy)가 예외를 기억해 앱이 켜지지 않았다 (v0.2.33) | `GameProfileCatalog.ListOverrideFiles` |
 | 자릿수·대소문자만 다른 키음 번호(`01`/`001`, `0a`/`00A`)가 섞인 차트 | 새 키음 번호를 base-36 값으로 비교해 저장 때 두 정의가 겹치지 않게 (v0.2.35) | `MainWindowViewModel.GetNextWavKey` |
+| 번호의 대소문자를 구분하는 `#BASE 62` 차트 | 여는 자리에서 이유를 알리고 거부. 저장하면 `aa`/`AA` 가 합쳐지기 때문 (v0.2.49) | `BmsParser.ThrowIfCaseSensitiveKeys` |
+| 재생 중 오디오 장치가 끊겼다 다시 연결됨 | 옛 장치 시계로 예약한 키음을 버리고, 장치가 없는 동안 쌓인 소리도 버림 (v0.2.51) | `KeySoundPlayer.IsScheduledOnOldClock` |
+| 그래픽 드라이버 재시작·WebView2 런타임 갱신으로 영상 프로세스가 죽음 | GPU 면 영상만, 렌더러·브라우저면 엔진부터 다시 띄우고 재생을 이어 감 (v0.2.53) | `VideoPreviewControl.GetRecovery` |
+| 직접 고친 `profiles\` JSON 이 깨짐 | 오른쪽 패널에 개수와 이유 표시. 예전에는 `LoadErrors` 에 모으기만 하고 보여 주지 않았다 (v0.2.52) | `MainWindowViewModel.ProfileLoadErrorText` |
 
 ## 5. 연속 릴리즈(감사 반복) 절차 메모
 

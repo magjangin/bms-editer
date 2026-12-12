@@ -205,7 +205,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 | **모딩 가이드** | [deflate.md](docs/guides/deflate.md) | DEFLATE 플레이 4레인 + 드롭 레인 채보, `#WAV` 파일명 키워드 기반 홀드 작성 가이드. |
 | **모딩 가이드** | [pump_it_up_rise.md](docs/guides/pump_it_up_rise.md) | PUMP IT UP RISE (Il2Cpp) 5키(`16, 11~14`) 채보 및 파일명 키워드 기반 홀드 작성 가이드. |
 | **코드 설명서** | [code_explanation.md](docs/architecture/code_explanation.md) | 소스 파일별 역할, 구조 및 컴포넌트 상세 설명서. |
-| **품질/이슈** | [known_issues.md](docs/issues/known_issues.md) | **남은 일.** 아직 남아 있는 과제(조건 블록 저장 순서, 미등록 `#WAV` 격자 구분, 팔레트 역할 뱃지, 드래그 홀드 배치 등)와 실물 확인 체크리스트. |
+| **품질/이슈** | [known_issues.md](docs/issues/known_issues.md) | **남은 일.** 아직 남아 있는 과제(드래그로 홀드 배치 등)와 실물 확인 체크리스트. |
 | **품질/이슈** | [resolved_issues.md](docs/issues/resolved_issues.md) | **해결한 것.** 조건 블록·키음 믹싱 재생·🎛️ 컨트롤 패널·🛟 안전장치 등 해결한 과제의 방식과 커밋별 고친 기록. |
 | **품질/이슈** | [authoring_time.md](docs/issues/authoring_time.md) | ⚠️ **작성 시간 경고.** 만들 수는 있지만 오래 걸립니다(뮤즈 대시 340노트 = 약 4시간). 실측 기록과 원인 분석, **찾고 있는 개선 후보**. |
 | **사양** | [grid_specification.md](docs/specifications/grid_specification.md) | 마디 내부 그리드 분할 규칙과 기본 동작 사양. |
