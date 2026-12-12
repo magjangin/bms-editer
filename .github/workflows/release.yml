@@ -35,6 +35,11 @@ jobs:
           $ver = ($proj.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
           if ($ver -ne $tag) { throw "csproj Version($ver) 과 태그($tag) 가 다릅니다." }
           if (-not (Select-String -Path CHANGELOG.md -Pattern "^## \[$([regex]::Escape($tag))\]" -Quiet)) { throw "CHANGELOG.md 에 ## [$tag] 항목이 없습니다." }
+          # bump-version.ps1 이 넣은 빈 틀("- " 만 있는 줄)이 남았으면 릴리즈 노트에 빈 줄머리표가 나간다.
+          $log = (Get-Content CHANGELOG.md -Raw) -replace "`r`n", "`n"
+          $entry = [regex]::Match($log, "(?ms)^## \[$([regex]::Escape($tag))\][^\n]*\n(.*?)(?=^## \[|\z)").Groups[1].Value
+          if ($entry -match '(?m)^-\s*$') { throw "CHANGELOG.md [$tag] 항목에 채우지 않은 빈 줄머리표가 있습니다." }
+          if ($entry -notmatch '(?m)^- \S') { throw "CHANGELOG.md [$tag] 항목이 비어 있습니다." }
 
       - name: Install virtual audio device
         uses: LABSN/sound-ci-helpers@v1
