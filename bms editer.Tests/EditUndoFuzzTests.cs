@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using bms_editer.Models;
+using bms_editer.Services;
 using bms_editer.ViewModels;
 using Xunit;
 
@@ -84,6 +85,59 @@ public sealed class EditUndoFuzzTests : IDisposable
         }
     }
 
+    // 편집은 파서 전용 무작위 시험이 만들지 않는 상태(잇단음 자리, 갈래 안에서 옮기거나 복사한 노트)를 만든다.
+    // 무작위 편집 뒤 저장하고 다시 열어도 노트가 같아야 하고, 편집은 같은 자리에 노트 두 개를 만들지 않아야 한다.
+    [Fact]
+    public void 무작위_편집_뒤_저장하고_다시_열어도_노트가_같다()
+    {
+        for (var seed = FirstSeed; seed < FirstSeed + Rounds; seed++)
+        {
+            var random = new Random(seed);
+            using var vm = new MainWindowViewModel();
+            var path = WriteChart(random);
+            Assert.True(vm.LoadBms(path), vm.LastErrorMessage);
+
+            var log = new List<string>();
+            for (var step = 0; step < 60; step++)
+            {
+                vm.BeatSplit = Splits[random.Next(Splits.Length)];
+                log.Add(Apply(vm, random));
+            }
+
+            var context = $"씨앗 {seed}\n{string.Join("\n", log.TakeLast(8))}";
+            var duplicates = vm.Chart.Notes
+                .GroupBy(n => (n.Measure, n.LaneId, n.BranchId, Math.Round(n.Position * 1920)))
+                .Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+            Assert.True(duplicates.Count == 0, $"{context}: 같은 자리에 노트가 둘 {string.Join(", ", duplicates)}");
+
+            var text = BmsWriter.Write(vm.Chart, vm.Title, vm.Artist, vm.Genre, vm.Bpm, vm.Player, vm.Rank, vm.Level, vm.WavList, path);
+            File.WriteAllText(path, text, new UTF8Encoding(false));
+            var reopened = BmsParser.Parse(path);
+
+            // 한 줄(마디·레인)의 분할들의 최소공배수가 1920 을 넘으면(예: 192·7·5 분할이 한 마디에) BmsWriter 가
+            // 1920 칸으로 반올림한다. 줄 길이를 지키려는 정해진 한계라 자리는 1/1920 마디 안의 차이를 허용하고,
+            // 노트 수·키음·갈래는 정확히 같아야 한다.
+            var before = Shape(vm.Chart.Notes);
+            var after = Shape(reopened.Chart.Notes);
+            Assert.True(before.Count == after.Count, $"{context}: 저장하고 다시 열었더니 노트 수가 {before.Count} → {after.Count}");
+            for (var i = 0; i < before.Count; i++)
+            {
+                Assert.True(before[i].Key == after[i].Key && Math.Abs(before[i].Time - after[i].Time) <= 1.0 / 1920 + 1e-9,
+                    $"{context}: 저장하고 다시 열었더니 {before[i]} → {after[i]}");
+            }
+            vm.MarkClean();
+        }
+    }
+
+    private static readonly int[] Splits = [4, 8, 16, 3, 6, 12, 24, 48, 5, 7, 192];
+
+    // 갈래 번호는 열 때마다 새로 매기므로 "블록 밖인가"만 본다.
+    private static List<(string Key, double Time)> Shape(IEnumerable<BmsNote> notes) =>
+        notes
+            .Select(n => (Key: $"{n.LaneId}:{n.WavKey.TrimStart('0')}:{(n.BranchId > 0 ? "갈래" : "밖")}", Time: n.Measure + n.Position))
+            .OrderBy(x => x.Key, StringComparer.Ordinal).ThenBy(x => x.Time)
+            .ToList();
+
     private string WriteChart(Random random)
     {
         var lines = new List<string> { "#TITLE edit fuzz", "#BPM 150" };
@@ -106,7 +160,7 @@ public sealed class EditUndoFuzzTests : IDisposable
     {
         var notes = vm.Chart.Notes;
         IReadOnlyList<BmsNote> Subset() => notes.Where(_ => random.Next(3) == 0).ToList();
-        NotePlacementArgs Spot() => new(Lanes[random.Next(Lanes.Length)], random.Next(0, 6), random.Next(0, 16) / 16.0);
+        NotePlacementArgs Spot() => new(Lanes[random.Next(Lanes.Length)], random.Next(0, 6), random.Next(0, vm.BeatSplit) / (double)vm.BeatSplit);
 
         switch (random.Next(9))
         {
