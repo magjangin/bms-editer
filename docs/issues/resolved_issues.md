@@ -618,3 +618,27 @@ Avalonia 12.2.1 환경에서 `async void` 예외 방어, LINQ 할당 제거, 렌
 * **V-3 (v0.2.21) `NoteGridControl`·`OggWaveformControl` 렌더링 최적화** — `GetLaneBrushes` 사전 캐시로 프레임당 문자열 할당·락 조회 제거, `DrawSingleNote` 통합, 마디 라벨 `FormattedText` 캐시 상한(512개) 적용(+4 테스트).
 * **V-4 (v0.2.22) `ChartTimeline`·`DocumentSnapshotStore` 할당·I/O 최적화** — `ChartTimeline` 생성자 LINQ 제거 및 일반 차트 공유 빈 딕셔너리 적용, `ListSnapshotsInDirectory` 통합 및 `Prune` 조기 종료(+1 테스트).
 * **V-5 (v0.2.23) Avalonia 12.2.1 점검 및 문서·버전 동기화** — `CompiledBindings`·경고 0 상태 재검증, `AGENTS.md`·`known_issues.md`·`resolved_issues.md`·`CHANGELOG.md` 테스트 수·이력 동기화.
+
+---
+
+## 🔁 W. 15회 반복 감사·병목 해결·업데이트 내성 강화·릴리즈 v0.2.24 ~ v0.2.38 (2026-12-12)
+
+오디오 믹서·재생 정렬·홀드 짝짓기의 할당 병목, 실행 환경 내성(경로·로그·프로파일 폴더), 릴리즈 안전장치(CI 동시성·CHANGELOG 빈 틀·버전 일관성), 문서 무결성을 15회 라운드에 걸쳐 점검·개선·릴리즈했습니다(597개 → **619개** 통과, 경고 0). 회차마다 `chore/audit-vX.Y.Z` 브랜치 → `-warnaserror` 빌드·전체 테스트 → main `--no-ff` 머지 → 태그 → `origin`·`local` 푸시 → `release.yml` 게시 순으로 진행했습니다.
+
+* **W-1 (v0.2.24) 키음 믹서 정수 합산** — `KeySoundPlayer.MixVoice` 분리, 음량 100%면 float 변환 없이 정수 합산·음량 0 이면 건너뜀. 결과 표본은 예전 식과 같음(+1 테스트).
+* **W-2 (v0.2.25) 재생 노트 정렬** — `GetSortedNotes` 의 `OrderBy` 를 `SortByTimeStable`(튜플 키 `Array.Sort`, 같은 시각은 원래 순서)로 교체(+1).
+* **W-3 (v0.2.26) 홀드 묶음·정렬** — `HoldPairingEngine` 의 `GroupBy`/`OrderBy`/`ThenBy` 를 묶음 사전(레인 대소문자 무시 비교자)·`List.Sort` 로 교체, 처음 나온 묶음 순서 유지(+1).
+* **W-4 (v0.2.27) 홀드 정책** — `SplitHeadsAndTails` 한 번 순회, 쓰인 끝·공유 횟수를 칸 번호 배열로, `KindName` 의 `ToUpperInvariant` 제거(+1).
+* **W-5 (v0.2.28) 앱 데이터 경로 내성** — `%LocalAppData%` 가 비었거나 상대 경로면 임시 폴더 → 실행 폴더로 대체(`AppDataPaths.ResolveRoot`). `ResilienceTests` 신설(+6).
+* **W-6 (v0.2.29) 릴리즈 일관성 테스트** — csproj↔CHANGELOG, CHANGELOG 순서·중복, 빈 틀, SDK·워크플로·`TargetFramework` 메이저 일치를 태그 전에 확인(`ReleaseConsistencyTests`, +4).
+* **W-7 (v0.2.30) 빈 CHANGELOG 틀 차단** — `release.yml` 버전 확인 단계와 `bump-version.ps1` 이 채우지 않은 `- ` 줄을 거부.
+* **W-8 (v0.2.31) main CI 동시성** — 그룹이 브랜치 이름뿐이라 연속 머지 때 대기 CI 가 취소되던 문제를 `github.sha` 그룹으로 해결(+1).
+* **W-9 (v0.2.32) 오류 기록 상한** — `ErrorLog.MaxExceptionChars`(256K자) 절단, `Prune` 조기 종료·`Array.Sort`(+1).
+* **W-10 (v0.2.33) 프로파일 폴더 열거 실패** — 끊긴 정션 등에서 `Default`(Lazy)가 예외를 기억해 앱이 켜지지 않던 문제를 `ListOverrideFiles` 로 차단. 수정 전 `DirectoryNotFoundException` 재현 확인(+1).
+* **W-11 (v0.2.34) OGG 키음 무손실 빠른 경로** — 44.1kHz 모노·스테레오 OGG 는 `FromOggPcm` 에서 `CopyPcm16` 로 직접 복사(float 왕복·1 LSB 손실 제거)(+2).
+* **W-12 (v0.2.35) 키음 번호 겹침** — `GetNextWavKey` 가 테이블 키를 base-36 값으로 비교해 `01`/`001`, `0a`/`00A` 겹침 방지. 노트만 가리키는 번호를 피하는 안은 기존 흐름과 충돌해 폐기([dead-ends.md](../handover/dead-ends.md))(+1).
+* **W-13 (v0.2.36) 코드 설명서·문서 링크** — `code_explanation.md` 동기화, 저장소 모든 `.md` 상대 링크(253개)·AGENTS 라우팅 표 검사(`DocumentationLinkTests`, +2).
+* **W-14 (v0.2.37) 인수인계 문서** — `update-resilience.md` 안전장치·런타임 내성·연속 릴리즈 절차, `dead-ends.md` 폐기 접근 3건 추가, AGENTS 라우팅 표 갱신.
+* **W-15 (v0.2.38) 이력·수치 동기화와 청소** — `AGENTS.md`·`known_issues.md` 테스트 수(619개), 이 W 절, 병합 브랜치·임시 도구 정리.
+
+남은 확인: W-1·W-11 은 오디오 경로 변경이므로 AGENTS 규칙 3의 `VAD\Process_Loopback` 실측을 실제 장치에서 따로 해야 합니다(단위 테스트로 표본 동일성·무손실만 확인함).

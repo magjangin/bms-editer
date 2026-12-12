@@ -4,6 +4,15 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.38] - 2026-12-12
+
+### 문서
+- `docs/issues/resolved_issues.md` 에 v0.2.24~v0.2.38 15회 반복 감사·병목 해결·업데이트 내성 강화 이력(W 절)을 추가하고, `AGENTS.md`·`docs/issues/known_issues.md` 의 테스트 수를 619개로 맞췄습니다.
+- 오디오 경로를 바꾼 회차(v0.2.24 `MixVoice`, v0.2.34 `FromOggPcm`)는 실제 장치 `VAD\Process_Loopback` 실측이 남아 있음을 이력에 적었습니다.
+
+### 추가·개선
+- 병합이 끝난 감사 브랜치를 로컬·원격에서 정리하고(원격은 `main` 만 남음) 전체 Release 빌드 경고 0 / 전체 테스트 619개 통과를 재검증했습니다.
+
 ## [0.2.37] - 2026-12-12
 
 ### 문서
