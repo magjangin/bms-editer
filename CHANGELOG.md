@@ -4,6 +4,12 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.63] - 2026-12-12
+
+### 문서
+- 다른 설치 프로그램(Visual Studio 업데이트 등)이 .NET 10 SDK 를 지우고 .NET 11 SDK 만 남긴 경우의 증상과 복구 절차를 `docs/handover/update-resilience.md` §1-1 과 `AGENTS.md` 에 적었습니다. 2026-12-12 감사 도중 실제로 겪었습니다. 설치 중에는 10.x 런타임이 약 18분간 사라져 테스트 호스트가 실패했고, 끝난 뒤에는 `global.json` 이 10.x 대역만 허용해 `dotnet` 자체가 멈췄습니다. `winget install --id Microsoft.DotNet.SDK.10 --exact`(10.0.405)로 복구했습니다. `global.json` 을 11.x 로 풀지 않는 이유(로컬·CI 컴파일러 차이, 메이저 일치 검사)도 함께 적었습니다.
+- 전체 테스트 715개 통과(SDK 10.0.405).
+
 ## [0.2.62] - 2026-12-12
 
 ### 추가·개선
