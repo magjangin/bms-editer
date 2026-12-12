@@ -157,5 +157,25 @@ public sealed class ConditionalAndMediaFallbackTests : IDisposable
         Assert.True(items["04"].IsPathGuessed);
         Assert.Equal(Path.Combine(_directory, "none.wav"), items["05"].FilePath);
         Assert.False(items["05"].IsPathGuessed);
+
+        // 파서가 넘긴 존재 여부(IsMissing)도 FilePath 세터가 File.Exists 로 구하던 값과 같아야 한다.
+        foreach (var item in parsed.WavItems)
+            Assert.Equal(!File.Exists(item.FilePath), item.IsMissing);
+        Assert.True(items["05"].IsMissing);
+        Assert.False(items["04"].IsMissing);
+    }
+
+    [Fact]
+    public void 키음_목록의_파일_없음_표시는_다시_확인하면_실제_상태를_따른다()
+    {
+        // 파서가 넣은 존재 여부는 열 때의 값이다. 나중에 파일이 생기면 RefreshFileStatus 로 갱신된다.
+        var parsed = BmsParser.Parse(WriteChart("#WAV01 later.wav\r\n"));
+        var item = Assert.Single(parsed.WavItems);
+        Assert.True(item.IsMissing);
+
+        File.WriteAllText(Path.Combine(_directory, "later.wav"), "x");
+        item.RefreshFileStatus();
+
+        Assert.False(item.IsMissing);
     }
 }

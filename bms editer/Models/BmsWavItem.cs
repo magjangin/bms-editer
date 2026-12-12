@@ -34,6 +34,14 @@ public sealed class BmsWavItem
     // 매 UI 바인딩마다 동기 File.Exists() 를 부르지 않도록 FilePath 설정 시 1회 계산해 캐싱한다.
     public bool IsMissing => _isMissing;
 
+    // 경로와, 부르는 쪽이 방금 확인한 존재 여부를 함께 넣는다. 차트를 열 때 파서가 폴더 목록으로
+    // 이미 확인한 결과를 키음마다 File.Exists 로 다시 묻지 않으려고 둔다.
+    internal void SetFilePath(string? path, bool exists)
+    {
+        _filePath = path ?? string.Empty;
+        _isMissing = _filePath.Length > 0 && !exists;
+    }
+
     public void RefreshFileStatus() =>
         _isMissing = !string.IsNullOrEmpty(_filePath) && !File.Exists(_filePath);
 
