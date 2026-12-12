@@ -39,6 +39,13 @@
             <Setter Property="Opacity" Value="0.85" />
         </Style>
 
+        <!-- 홀드 역할 뱃지(▶ 시작 / ■ 끝). 번호만 보고 시작과 끝을 뒤집어 찍는 실수를 막는다. -->
+        <Style Selector="TextBlock.role">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
         <!-- 보통 아이콘 -->
         <Style Selector="ListBox.vmedium ListBoxItem">
             <Setter Property="Width" Value="132" />
@@ -99,7 +106,7 @@
         <!-- 검색: 키음이 수백 개가 되면 판만 훑어서는 못 찾는다 -->
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,8">
             <TextBox Grid.Column="0" Text="{Binding Filter}"
-                     PlaceholderText="번호 또는 파일명으로 검색" />
+                     PlaceholderText="번호·파일명·홀드 역할로 검색" />
             <Button Grid.Column="1" Content="지우기" Command="{Binding ClearFilterCommand}" />
             <ComboBox Grid.Column="2" Width="136"
                       SelectedIndex="{Binding ViewModeIndex}"
@@ -155,7 +162,10 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="models:BmsWavItem">
                             <StackPanel Spacing="2">
-                                <TextBlock Classes="key" Text="{Binding Key, StringFormat='#{0}'}" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Classes="key" Text="{Binding Key, StringFormat='#{0}'}" />
+                                    <TextBlock Classes="role" Text="{Binding RoleBadge}" IsVisible="{Binding HasRoleBadge}" />
+                                </StackPanel>
                                 <TextBlock Classes="name" Text="{Binding FileName}"
                                            TextTrimming="CharacterEllipsis"
                                            ToolTip.Tip="{Binding FileName}" />
@@ -174,10 +184,12 @@
                          ScrollViewer.VerticalScrollBarVisibility="Auto">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="models:BmsWavItem">
-                            <Grid ColumnDefinitions="58,*">
+                            <Grid ColumnDefinitions="58,Auto,*">
                                 <TextBlock Grid.Column="0" Classes="key"
                                            Text="{Binding Key, StringFormat='#{0}'}" />
-                                <TextBlock Grid.Column="1" Classes="name"
+                                <TextBlock Grid.Column="1" Classes="role" Margin="0,0,8,0"
+                                           Text="{Binding RoleBadge}" IsVisible="{Binding HasRoleBadge}" />
+                                <TextBlock Grid.Column="2" Classes="name"
                                            Text="{Binding FileName}"
                                            TextTrimming="CharacterEllipsis"
                                            ToolTip.Tip="{Binding FileName}" />

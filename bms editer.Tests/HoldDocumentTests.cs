@@ -243,4 +243,75 @@ public sealed class HoldDocumentTests : IDisposable
         Assert.Equal(NoteSearchViewModel.MaxMeasure, search.MeasureTo);
         Assert.Contains(search.FindMatches(), note => note.Measure == 1500);
     });
+
+    // ── 키음 목록의 홀드 역할 뱃지 (v0.2.50) ────────────────────────────────────
+
+    private static string Badge(MainWindowViewModel vm, string key) =>
+        vm.WavList.Single(item => item.Key == key).RoleBadge;
+
+    [Fact]
+    public void 시작이_뒤_번호인_게임도_키음_목록에_역할이_바르게_붙는다()
+    {
+        using var vm = Loaded(GamePath());
+
+        Assert.Equal("▶ 홀드 시작", Badge(vm, "00B"));
+        Assert.Equal("■ 홀드 끝", Badge(vm, "00A"));
+        Assert.Equal("", Badge(vm, "001"));
+        Assert.Contains("[▶ 홀드 시작]", vm.WavList.Single(item => item.Key == "00B").DisplayText);
+    }
+
+    [Fact]
+    public void 프로파일을_바꾸면_역할_뱃지도_바뀐다()
+    {
+        using var vm = Loaded(PlainPath());
+        Assert.All(vm.WavList, item => Assert.False(item.HasRoleBadge));
+
+        var start = vm.WavList.Single(item => item.Key == "00B");
+        var changed = new System.Collections.Generic.List<string?>();
+        start.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        vm.SelectedProfile = vm.Profiles.Single(p => p.Id == "deflate");
+        Assert.Equal("▶ 홀드 시작", start.RoleBadge);
+        Assert.Contains(nameof(BmsWavItem.DisplayText), changed);
+
+        vm.SelectedProfile = GameProfile.None;
+        Assert.False(start.HasRoleBadge);
+    }
+
+    [Fact]
+    public void 번호로_역할을_정하는_게임은_두_자리와_세_자리_번호를_같게_본다()
+    {
+        using var vm = Loaded(PlainPath(
+            "#BPM 120\r\n#BMSEDITER_PROFILE startrail\r\n#WAV002 a.wav\r\n#WAV003 b.wav\r\n#WAV004 c.wav\r\n#WAV005 d.wav\r\n#WAV006 e.wav\r\n"));
+
+        Assert.Equal(
+            new[] { "▶ 홀드 시작", "■ 홀드 끝", "▶ 게이트 시작", "■ 게이트 끝", "" },
+            vm.WavList.Select(item => item.RoleBadge));
+    }
+
+    [Fact]
+    public void 순서로_짝짓는_게임에는_역할_뱃지를_붙이지_않는다()
+    {
+        using var vm = Loaded(PlainPath(
+            "#BPM 120\r\n#BMSEDITER_PROFILE unbeatable\r\n#WAV01 Hold.wav\r\n#WAV02 Hold end.wav\r\n"));
+
+        Assert.Equal("unbeatable", vm.SelectedProfile.Id);
+        Assert.All(vm.WavList, item => Assert.False(item.HasRoleBadge));
+    }
+
+    [Fact]
+    public void 팔레트에서_역할로_키음을_찾을_수_있다()
+    {
+        using var vm = Loaded(PlainPath());
+        using var palette = new WavPaletteViewModel(vm) { Filter = "홀드 시작" };
+
+        // 파일명에도 "홀드 시작" 이 있어 프로파일이 없어도 하나는 걸린다.
+        Assert.Single(palette.Items);
+
+        palette.Filter = "■";
+        Assert.Empty(palette.Items);
+
+        vm.SelectedProfile = vm.Profiles.Single(p => p.Id == "deflate");
+        Assert.Equal("00A", Assert.Single(palette.Items).Key);
+    }
 }

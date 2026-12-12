@@ -65,7 +65,7 @@ public static class HoldPairingEngine
 
                 if (!rolesByKey.TryGetValue(note.WavKey, out var classified))
                 {
-                    classified = HoldRoleClassifier.Classify(profile, rule, note, wavTexts);
+                    classified = HoldRoleClassifier.Classify(profile, rule, note.WavKey, wavTexts);
                     rolesByKey[note.WavKey] = classified;
                 }
 

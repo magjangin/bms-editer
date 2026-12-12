@@ -334,6 +334,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             InvalidateWavTextsCache();
             MarkDirty();
+            RefreshWavRoleBadges();
             RecomputeHolds();
         };
     }
