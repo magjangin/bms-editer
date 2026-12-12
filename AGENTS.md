@@ -18,7 +18,7 @@ BMS/BMSC 리듬게임 차트 에디터(`rhythm bms editer`, 구 `bms editer`). `
 
 ```powershell
 dotnet build                                                         # 경고 0 / 오류 0 필수
-dotnet test                                                          # 672개 테스트 통과 필수 (Windows / CRLF·waveOut)
+dotnet test                                                          # 682개 테스트 통과 필수 (Windows / CRLF·waveOut)
 dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 ./scripts/bump-version.ps1 0.2.13                                    # 릴리즈 버전 올림(csproj + CHANGELOG 틀)
 ```
