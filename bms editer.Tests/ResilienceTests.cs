@@ -64,4 +64,20 @@ public sealed class ResilienceTests : IDisposable
         Assert.True(Path.IsPathFullyQualified(root));
         Assert.Equal(Path.Combine(AppContext.BaseDirectory, AppDataPaths.FolderName), root);
     }
+
+    [Fact]
+    public void 아주_긴_예외도_오류_기록_한_건은_상한_안에서_쓰고_앞부분을_남긴다()
+    {
+        var logs = Path.Combine(_directory, "logs");
+        var huge = new string('가', ErrorLog.MaxExceptionChars * 3);
+        var exception = new InvalidOperationException("머리말 " + huge);
+
+        var path = ErrorLog.Write(logs, exception, "긴 예외");
+
+        Assert.NotNull(path);
+        var text = File.ReadAllText(path!);
+        Assert.Contains("머리말", text);
+        Assert.Contains("생략했습니다", text);
+        Assert.True(text.Length < ErrorLog.MaxExceptionChars + 4096, $"기록이 {text.Length}자입니다.");
+    }
 }

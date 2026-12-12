@@ -4,6 +4,15 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.32] - 2026-12-12
+
+### 고침
+- 깊게 중첩된 `AggregateException` 이나 수 MB 짜리 메시지를 담은 예외가 오면 오류 기록 한 건이 수십 MB 가 되어 쓰는 동안 멈추고 디스크를 차지하던 문제를 고쳤습니다. 기록 한 건의 예외 본문을 `ErrorLog.MaxExceptionChars`(256K자)로 자르고, 생략한 글자 수를 적습니다.
+
+### 추가·개선
+- `ErrorLog.Prune` 이 보존 개수(30건) 이하일 때는 정렬·삭제 없이 바로 끝내고, 넘칠 때도 LINQ 대신 `Array.Sort` 한 번으로 오래된 기록을 지웁니다.
+- 긴 예외 기록 상한 회귀 테스트 1건을 `ResilienceTests` 에 추가했습니다(전체 테스트 613개 통과).
+
 ## [0.2.31] - 2026-12-12
 
 ### 고침

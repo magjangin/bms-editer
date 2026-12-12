@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Text;
 
 namespace bms_editer.Services;
@@ -15,6 +13,11 @@ public static class ErrorLog
 {
     // 오래된 기록은 지운다. 매 프레임 터지는 예외가 있어도 폴더가 끝없이 커지지 않게.
     public const int KeepCount = 30;
+
+    // 기록 한 건에 담을 예외 글자 수 상한. 깊게 중첩된 AggregateException 이나 수 MB 짜리 메시지(파일 내용을
+    // 통째로 담은 파서 예외 등)가 오면 기록 한 건이 수십 MB 가 되어, 쓰는 동안 UI 가 멈추고 30건이면 디스크를 먹었다.
+    // 앞부분(예외 종류·메시지·가장 안쪽 호출)만으로 원인을 찾을 수 있으므로 넘치는 꼬리는 자른다.
+    public const int MaxExceptionChars = 256 * 1024;
 
     // 같은 예외가 연달아 터지면(타이머·렌더마다) 이 시간 안에서는 한 번만 쓴다.
     private static readonly TimeSpan RepeatWindow = TimeSpan.FromSeconds(5);
@@ -91,19 +94,34 @@ public static class ErrorLog
         sb.AppendLine($"OS: {Environment.OSVersion}");
         sb.AppendLine($".NET: {Environment.Version}");
         sb.AppendLine();
-        sb.AppendLine(exception.ToString());
+        var text = exception.ToString();
+        if (text.Length > MaxExceptionChars)
+        {
+            sb.Append(text, 0, MaxExceptionChars);
+            sb.AppendLine();
+            sb.AppendLine($"... (기록이 너무 길어 {text.Length - MaxExceptionChars:N0}자를 생략했습니다)");
+        }
+        else
+        {
+            sb.AppendLine(text);
+        }
+
         return sb.ToString();
     }
 
     private static void Prune(string directory)
     {
-        IEnumerable<FileInfo> stale = new DirectoryInfo(directory)
-            .GetFiles("error-*.log")
-            .OrderByDescending(file => file.Name, StringComparer.Ordinal)
-            .Skip(KeepCount);
+        // 기록할 때마다 불린다. 보존 개수 이하면 정렬·삭제할 것이 없으니 이름만 세고 끝낸다.
+        var files = new DirectoryInfo(directory).GetFiles("error-*.log");
+        if (files.Length <= KeepCount)
+            return;
 
-        foreach (var file in stale)
+        // 파일 이름이 시각 순이라 이름 내림차순 = 최신 순이다.
+        Array.Sort(files, static (a, b) => string.CompareOrdinal(b.Name, a.Name));
+
+        for (var i = KeepCount; i < files.Length; i++)
         {
+            var file = files[i];
             try
             {
                 file.Delete();
