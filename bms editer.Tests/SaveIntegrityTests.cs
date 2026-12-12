@@ -331,4 +331,61 @@ public sealed class SaveIntegrityTests : IDisposable
         Assert.Equal("04", notes[3].WavKey);
         Assert.Equal(0, notes[3].BranchId);
     }
+
+    // ── v0.2.49: 같은 자리 노트의 우선순위 · #BASE 62 ──────────────────────────
+
+    [Fact]
+    public void 빽빽한_마디에_같은_건반_줄이_두_번_있으면_뒤의_줄이_남는다()
+    {
+        // 겹친 노트가 16개를 넘어야 예전 정렬이 순서를 흐트러뜨렸다.
+        var first = string.Concat(Enumerable.Repeat("01", 48));
+        var second = string.Concat(Enumerable.Repeat("02", 48));
+        var path = WriteChart($"#BPM 120\r\n#WAV01 a.wav\r\n#WAV02 b.wav\r\n#00111:{first}\r\n#00111:{second}\r\n");
+
+        var vm = new MainWindowViewModel();
+        Assert.True(vm.LoadBms(path));
+        Assert.True(vm.SaveBms(path));
+
+        var line = File.ReadAllLines(path).Single(text => text.StartsWith("#00111:", StringComparison.Ordinal));
+        Assert.Equal($"#00111:{second}", line);
+    }
+
+    [Fact]
+    public void 같은_자리의_BPM_변화가_많아도_뒤에_적힌_것이_이긴다()
+    {
+        // 03 으로 60, 같은 자리에 08 로 240. 순서가 섞이면 마디 길이가 달라진다.
+        var changes = Enumerable.Range(0, 32).Select(i => new BpmChange { Measure = 0, Position = i / 32.0, Bpm = 60 })
+            .Concat(Enumerable.Range(0, 32).Select(i => new BpmChange { Measure = 0, Position = i / 32.0, Bpm = 240 }))
+            .ToList();
+
+        var timeline = new ChartTimeline(120, new System.Collections.Generic.Dictionary<int, double>(), changes);
+
+        Assert.Equal(1.0, timeline.SecondsAt(1), 9);
+    }
+
+    [Theory]
+    [InlineData("#WAVaa a.wav\r\n#WAVAA b.wav\r\n#00111:aaAA\r\n")]
+    [InlineData("#WAV01 a.wav\r\n#00101:0a00\r\n")]
+    [InlineData("#BPMaa 150\r\n#00108:01\r\n")]
+    public void 대소문자를_구분하는_번호를_쓰는_차트는_이유를_알리고_열지_않는다(string body)
+    {
+        var path = WriteChart("#BPM 120\r\n#BASE 62\r\n" + body);
+        var vm = new MainWindowViewModel { Title = "하던 작업" };
+
+        Assert.False(vm.LoadBms(path));
+        Assert.Contains("#BASE 62", vm.LastErrorMessage);
+        Assert.Equal("하던 작업", vm.Title);
+    }
+
+    [Theory]
+    [InlineData("#BASE 62\r\n#TITLE lower\r\n#WAV0A lower.wav\r\n#00103:8c\r\n#00111:0A\r\n")]
+    [InlineData("#WAVaa a.wav\r\n#00111:aa\r\n")]
+    public void 대소문자_구분이_필요_없는_차트는_그대로_연다(string body)
+    {
+        var path = WriteChart("#BPM 120\r\n" + body);
+        var vm = new MainWindowViewModel();
+
+        Assert.True(vm.LoadBms(path), vm.LastErrorMessage);
+        Assert.Single(vm.Chart.Notes);
+    }
 }
