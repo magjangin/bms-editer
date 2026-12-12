@@ -441,9 +441,8 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
                     var position = voice.Position;
                     var samplesToCopy = Math.Min(source.Length - position, mixBuffer.Length - writeOffset);
 
-                    var currentVol = _volume;
-                    for (var i = 0; i < samplesToCopy; i++)
-                        mixBuffer[writeOffset + i] += (int)(source[position + i] * currentVol);
+                    if (samplesToCopy > 0)
+                        MixVoice(mixBuffer.AsSpan(writeOffset, samplesToCopy), source.AsSpan(position, samplesToCopy), _volume);
 
                     mixedAny |= samplesToCopy > 0;
                     voice.Position = position + samplesToCopy;
@@ -497,6 +496,28 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
         }
 
         CloseWaveOut();
+    }
+
+    // 목소리 하나를 합산 버퍼에 더한다. 믹서 잠금(_lock) 안에서 버퍼마다 최대 MaxVoices 번 돈다.
+    //
+    // 음량 100%(기본값)일 때는 float 곱셈·변환 없이 정수로만 더한다. (int)(s * 1f) == s 라 결과는 같고,
+    // 잠금을 쥐는 시간이 줄어 UI 스레드의 Play/ScheduleIfDecoded 가 덜 기다린다.
+    // 음량 0 이면 더할 것이 없다(목소리 위치는 호출부가 그대로 진행시킨다).
+    public static void MixVoice(Span<int> mix, ReadOnlySpan<short> source, float volume)
+    {
+        var count = Math.Min(mix.Length, source.Length);
+        if (count <= 0 || volume <= 0f)
+            return;
+
+        if (volume == 1f)
+        {
+            for (var i = 0; i < count; i++)
+                mix[i] += source[i];
+            return;
+        }
+
+        for (var i = 0; i < count; i++)
+            mix[i] += (int)(source[i] * volume);
     }
 
     // 이 크기를 넘는 합산 값만 부드럽게 눌러 범위 안에 넣는다. (전체 범위의 약 85%)
