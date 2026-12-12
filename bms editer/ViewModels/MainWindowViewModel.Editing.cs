@@ -191,8 +191,8 @@ public sealed partial class MainWindowViewModel
 
         var measurePosition = first.Measure + first.Position;
 
-        var ratio = OggDurationSeconds > 0
-            ? Timeline.SecondsAt(measurePosition) / OggDurationSeconds
+        var ratio = TotalTimelineDurationSeconds > 0
+            ? Timeline.SecondsAt(measurePosition) / TotalTimelineDurationSeconds
             : measurePosition / Math.Max(1, MeasureCount);
 
         ScrollToRatioRequested?.Invoke(Math.Clamp(ratio, 0, 1));
