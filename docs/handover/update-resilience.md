@@ -14,6 +14,16 @@ v0.2.1 ~ v0.2.15(2026-12-10) 감사에서 정리했습니다. 새 장치를 더�
 | 릴리즈 일관성 테스트 (v0.2.29~) | `ReleaseConsistencyTests` | csproj `<Version>` ↔ CHANGELOG 맨 위 항목, CHANGELOG 내림차순·중복 없음, 빈 틀(`- `만 있는 줄) 금지, `global.json` 프리뷰 차단과 워크플로 `dotnet-version`·`TargetFramework` 메이저 일치, main CI 동시성 그룹이 커밋별인지. **태그를 밀기 전** main CI 에서 막는다 |
 | 문서 링크 테스트 (v0.2.36~) | `DocumentationLinkTests` | 저장소 모든 `.md` 의 상대 링크가 실제 파일을 가리키는지, AGENTS 라우팅 표 문서가 모두 있는지 |
 
+### 1-1. 업데이트가 .NET 10 SDK 를 지웠을 때 (2026-12-12 실제로 겪음)
+
+Visual Studio 등 다른 설치 프로그램이 .NET 을 올리면서 **10.x SDK 를 지우고 11.x SDK 만 남기는** 일이 있다. 설치 도중에는
+`shared/Microsoft.NETCore.App/10.*` 런타임도 잠시(약 18분) 사라져 테스트 호스트가 `framework 10.0.x not found` 로 실패한다.
+끝나고 나면 `global.json` 이 10.x 대역만 허용하므로 `dotnet` 명령 자체가 "A compatible .NET SDK was not found" 로 멈춘다.
+
+* **먼저 설치가 끝났는지 본다.** `setup.exe`·`msiexec` 가 돌고 있으면 기다린다. 도중에 고치려 들면 반쯤 지워진 상태와 엉킨다.
+* **고치는 법:** `winget install --id Microsoft.DotNet.SDK.10 --exact` 로 10.x SDK 를 다시 깐다(관리자 권한). `dotnet --version` 이 10.0.x 를 내면 된다.
+* **하지 말 것:** `global.json` 을 `latestMajor` 로 풀어 11.x SDK 로 빌드하기. 로컬과 CI(10.x)의 컴파일러·분석기가 갈려 "로컬에선 되는데 CI 에서 경고"가 생기고, `ReleaseConsistencyTests` 의 메이저 일치 검사와도 어긋난다. 11 로 옮길 때는 `global.json`·워크플로·`TargetFramework` 를 한 번에 올린다.
+
 ## 2. 의존성 업데이트
 
 * `.github/dependabot.yml` — 매주 월요일 NuGet(앱·테스트 프로젝트)과 GitHub Actions 업데이트 PR.
