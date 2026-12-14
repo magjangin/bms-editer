@@ -8,11 +8,21 @@ namespace bms_editer.Views.Controls;
 
 public sealed partial class NoteGridControl
 {
+    private enum EditDragKind
+    {
+        None,
+        Place,
+        Remove,
+    }
+
     private Point? _dragStartPoint;
     private Point? _dragCurrentPoint;
 
     // 이번 드래그가 기존 선택에 더하는 것인지(Ctrl/Shift), 갈아끼우는 것인지.
     private bool _isAdditiveDrag;
+
+    private EditDragKind _editDragKind;
+    private NotePlacementArgs? _lastEditDragPlacement;
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -50,6 +60,14 @@ public sealed partial class NoteGridControl
         {
             if (PlaceNoteCommand?.CanExecute(args) == true)
             {
+                if (!IsHoldPlacementMode)
+                {
+                    BeginEditBatchCommand?.Execute(null);
+                    _editDragKind = EditDragKind.Place;
+                    _lastEditDragPlacement = args;
+                    e.Pointer.Capture(this);
+                }
+
                 PlaceNoteCommand.Execute(args);
                 InvalidateVisual();
                 e.Handled = true;
@@ -59,6 +77,11 @@ public sealed partial class NoteGridControl
         {
             if (RemoveNoteCommand?.CanExecute(args) == true)
             {
+                BeginEditBatchCommand?.Execute(null);
+                _editDragKind = EditDragKind.Remove;
+                _lastEditDragPlacement = args;
+                e.Pointer.Capture(this);
+
                 RemoveNoteCommand.Execute(args);
                 InvalidateVisual();
                 e.Handled = true;
@@ -119,7 +142,8 @@ public sealed partial class NoteGridControl
         }
         else
         {
-            var clamped = Math.Clamp(clickedMeasurePosition, 0, MeasureCount - (1.0 / split));
+            // 자유 배치 시에는 현재 BeatSplit 과 무관하게 저장 최대 해상도(1/1920) 직전까지 허용한다.
+            var clamped = Math.Clamp(clickedMeasurePosition, 0.0, MeasureCount - (1.0 / 1920.0));
             measure = (int)Math.Floor(clamped);
             position = clamped - measure;
         }
@@ -132,6 +156,25 @@ public sealed partial class NoteGridControl
 
     private void OnPointerMovedForSelection(object? sender, PointerEventArgs e)
     {
+        if (_editDragKind != EditDragKind.None)
+        {
+            if (PlacementAt(e.GetCurrentPoint(this).Position) is { } args && !IsSamePlacementSlot(_lastEditDragPlacement, args))
+            {
+                _lastEditDragPlacement = args;
+                if (_editDragKind == EditDragKind.Place && PlaceNoteCommand?.CanExecute(args) == true)
+                {
+                    PlaceNoteCommand.Execute(args);
+                    InvalidateVisual();
+                }
+                else if (_editDragKind == EditDragKind.Remove && RemoveNoteCommand?.CanExecute(args) == true)
+                {
+                    RemoveNoteCommand.Execute(args);
+                    InvalidateVisual();
+                }
+            }
+            return;
+        }
+
         if (_dragStartPoint is null)
             return;
 
@@ -139,8 +182,21 @@ public sealed partial class NoteGridControl
         InvalidateVisual();
     }
 
+    private static bool IsSamePlacementSlot(NotePlacementArgs? a, NotePlacementArgs b) =>
+        a is not null
+        && a.Measure == b.Measure
+        && string.Equals(a.LaneId, b.LaneId, StringComparison.OrdinalIgnoreCase)
+        && Math.Abs(a.Position - b.Position) < 0.0001;
+
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (_editDragKind != EditDragKind.None)
+        {
+            FinishEditDrag(e.Pointer);
+            e.Handled = true;
+            return;
+        }
+
         if (_dragStartPoint is not { } dragStart || _dragCurrentPoint is not { } dragEnd)
             return;
 
@@ -198,6 +254,12 @@ public sealed partial class NoteGridControl
 
     private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
+        if (_editDragKind != EditDragKind.None)
+        {
+            FinishEditDrag(null);
+            return;
+        }
+
         if (_dragStartPoint is null)
             return;
 
@@ -205,5 +267,16 @@ public sealed partial class NoteGridControl
         _dragCurrentPoint = null;
         _isAdditiveDrag = false;
         InvalidateVisual();
+    }
+
+    private void FinishEditDrag(IPointer? pointer)
+    {
+        var kind = _editDragKind;
+        _editDragKind = EditDragKind.None;
+        _lastEditDragPlacement = null;
+        pointer?.Capture(null);
+
+        var description = kind == EditDragKind.Place ? "노트 배치" : "노트 삭제";
+        CommitEditBatchCommand?.Execute(description);
     }
 }

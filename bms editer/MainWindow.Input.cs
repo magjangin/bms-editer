@@ -90,6 +90,36 @@ public partial class MainWindow
                     vmY.RedoCommand.Execute(null);
                 e.Handled = true;
                 break;
+            case Key.A:
+                if (DataContext is MainWindowViewModel vmAll)
+                    vmAll.SelectAllNotesCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.C:
+                if (DataContext is MainWindowViewModel vmCopy)
+                    vmCopy.CopySelectedNotesCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.X:
+                if (DataContext is MainWindowViewModel vmCut)
+                    vmCut.CutSelectedNotesCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.V:
+                if (DataContext is MainWindowViewModel vmPaste)
+                    vmPaste.PasteNotesAtCursorCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.M:
+                if (DataContext is MainWindowViewModel vmMirror)
+                    vmMirror.MirrorSelectedNotesCommand.Execute(null);
+                e.Handled = true;
+                break;
+            case Key.Q:
+                if (DataContext is MainWindowViewModel vmQuantize)
+                    vmQuantize.QuantizeSelectedNotesCommand.Execute(null);
+                e.Handled = true;
+                break;
         }
     }
 
@@ -117,6 +147,7 @@ public partial class MainWindow
                 return;
 
             case Key.Escape:
+                vm.CancelPendingHoldPlacement();
                 vm.ClearNoteSelection();
                 e.Handled = true;
                 return;

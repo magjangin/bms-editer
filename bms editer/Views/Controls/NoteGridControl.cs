@@ -59,6 +59,15 @@ public sealed partial class NoteGridControl : TimelineControlBase
     public static readonly StyledProperty<System.Windows.Input.ICommand?> SelectNotesCommandProperty =
         AvaloniaProperty.Register<NoteGridControl, System.Windows.Input.ICommand?>(nameof(SelectNotesCommand));
 
+    public static readonly StyledProperty<System.Windows.Input.ICommand?> BeginEditBatchCommandProperty =
+        AvaloniaProperty.Register<NoteGridControl, System.Windows.Input.ICommand?>(nameof(BeginEditBatchCommand));
+
+    public static readonly StyledProperty<System.Windows.Input.ICommand?> CommitEditBatchCommandProperty =
+        AvaloniaProperty.Register<NoteGridControl, System.Windows.Input.ICommand?>(nameof(CommitEditBatchCommand));
+
+    public static readonly StyledProperty<bool> IsHoldPlacementModeProperty =
+        AvaloniaProperty.Register<NoteGridControl, bool>(nameof(IsHoldPlacementMode));
+
     // 게임 프로파일이 읽어낸 홀드 짝. 노트를 고치지 않고 위에 얹는 파생 정보라 따로 받는다.
     public static readonly StyledProperty<IReadOnlyList<HoldLink>?> HoldLinksProperty =
         AvaloniaProperty.Register<NoteGridControl, IReadOnlyList<HoldLink>?>(nameof(HoldLinks));
@@ -119,6 +128,24 @@ public sealed partial class NoteGridControl : TimelineControlBase
     {
         get => GetValue(SelectNotesCommandProperty);
         set => SetValue(SelectNotesCommandProperty, value);
+    }
+
+    public System.Windows.Input.ICommand? BeginEditBatchCommand
+    {
+        get => GetValue(BeginEditBatchCommandProperty);
+        set => SetValue(BeginEditBatchCommandProperty, value);
+    }
+
+    public System.Windows.Input.ICommand? CommitEditBatchCommand
+    {
+        get => GetValue(CommitEditBatchCommandProperty);
+        set => SetValue(CommitEditBatchCommandProperty, value);
+    }
+
+    public bool IsHoldPlacementMode
+    {
+        get => GetValue(IsHoldPlacementModeProperty);
+        set => SetValue(IsHoldPlacementModeProperty, value);
     }
 
     public IReadOnlyList<HoldLink>? HoldLinks
