@@ -33,6 +33,15 @@
                 <MenuItem Header="되돌리기(_U)" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
                 <MenuItem Header="다시 실행(_R)" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y" />
                 <Separator />
+                <MenuItem Header="전체 선택" Command="{Binding SelectAllNotesCommand}" InputGesture="Ctrl+A" />
+                <MenuItem Header="잘라내기" Command="{Binding CutSelectedNotesCommand}" InputGesture="Ctrl+X" />
+                <MenuItem Header="복사" Command="{Binding CopySelectedNotesCommand}" InputGesture="Ctrl+C" />
+                <MenuItem Header="붙여넣기 (커서 위치)" Command="{Binding PasteNotesAtCursorCommand}" InputGesture="Ctrl+V" />
+                <Separator />
+                <MenuItem Header="좌우 반전 (미러)" Command="{Binding MirrorSelectedNotesCommand}" InputGesture="Ctrl+M" />
+                <MenuItem Header="현재 격자로 정렬 (퀀타이즈)" Command="{Binding QuantizeSelectedNotesCommand}" InputGesture="Ctrl+Q" />
+                <MenuItem Header="홀드 짝까지 선택 확장" Command="{Binding ExpandSelectionToHoldPartnersCommand}" />
+                <Separator />
                 <MenuItem Header="선택 해제" Command="{Binding ClearNoteSelectionCommand}" InputGesture="Escape" />
                 <MenuItem Header="선택 삭제" Command="{Binding DeleteSelectedNotesCommand}" InputGesture="Delete" />
                 <Separator />
@@ -142,11 +151,14 @@
                         HoldProblemNotes="{Binding HoldProblemNotes}"
                         IsCircleNoteShape="{Binding IsCircleNoteShape}"
                         IsEditMode="{Binding IsEditMode}"
+                        IsHoldPlacementMode="{Binding IsHoldPlacementMode}"
                         SnapToGrid="{Binding SnapToGrid}"
                         SelectedNotes="{Binding SelectedNotes}"
                         PlaceNoteCommand="{Binding PlaceNoteCommand}"
                         RemoveNoteCommand="{Binding RemoveNoteCommand}"
                         SelectNotesCommand="{Binding SelectNotesCommand}"
+                        BeginEditBatchCommand="{Binding BeginNoteEditBatchCommand}"
+                        CommitEditBatchCommand="{Binding CommitNoteEditBatchCommand}"
                         KeyDown="OnNoteGridKeyDown"
                         Focusable="True" />
                 </StackPanel>
@@ -220,6 +232,14 @@
                                   IsVisible="{Binding HasProfileLanes}"
                                   Focusable="False"
                                   ToolTip.Tip="선택한 게임 프로파일에서 사용하지 않는 레인을 격자에서 숨깁니다. 이미 노트가 배치된 레인은 안전을 위해 계속 표시됩니다" />
+                        <CheckBox Content="홀드 짝 함께 편집"
+                                  IsChecked="{Binding SyncHoldPairEditing}"
+                                  Focusable="False"
+                                  ToolTip.Tip="켜면 홀드 노트를 선택하거나 지울 때 짝지어진 시작/끝 노트도 함께 처리합니다" />
+                        <CheckBox Content="홀드 2클릭 배치 (P4)"
+                                  IsChecked="{Binding IsHoldPlacementMode}"
+                                  Focusable="False"
+                                  ToolTip.Tip="홀드 시작 키음으로 1클릭(시작) 후 끝 위치를 클릭하면 짝이 되는 끝 키음을 자동으로 배치합니다 (KeyValue/FileNameKeyword 프로파일)" />
                         <TextBlock Text="{Binding ProfileVerificationText}" TextWrapping="Wrap" Opacity="0.85"
                                    IsVisible="{Binding !IsProfileAssumed}" />
                         <TextBlock Text="{Binding ProfileVerificationText}" TextWrapping="Wrap" Foreground="Orange"

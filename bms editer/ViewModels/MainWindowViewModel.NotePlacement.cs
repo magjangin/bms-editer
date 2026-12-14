@@ -251,25 +251,117 @@ public sealed partial class MainWindowViewModel
         WavList.LastOrDefault(other =>
             !ReferenceEquals(other, item) && string.Equals(other.Key, item.Key, StringComparison.OrdinalIgnoreCase));
 
+    private (NoteSnapshot[] Notes, int[] SelectedIndices)? _batchBeforeSnapshot;
+    private int _batchEditCount;
+
     [RelayCommand]
-    private void PlaceNote(NotePlacementArgs args)
+    public void BeginNoteEditBatch()
+    {
+        if (IsPlaying || _batchBeforeSnapshot is not null)
+            return;
+
+        _batchBeforeSnapshot = CaptureNoteSnapshot();
+        _batchEditCount = 0;
+    }
+
+    [RelayCommand]
+    public void CommitNoteEditBatch(string? description)
+    {
+        if (_batchBeforeSnapshot is not { } before)
+            return;
+
+        _batchBeforeSnapshot = null;
+        if (_batchEditCount > 0)
+            RecordNoteHistory(before.Notes, before.SelectedIndices, string.IsNullOrWhiteSpace(description) ? "노트 일괄 편집" : description);
+        _batchEditCount = 0;
+    }
+
+    [RelayCommand]
+    private void PlaceNote(NotePlacementArgs args) => PlaceNoteCore(args, recordHistory: _batchBeforeSnapshot is null);
+
+    public bool PlaceNoteInBatch(NotePlacementArgs args) => PlaceNoteCore(args, recordHistory: false);
+
+    private bool PlaceNoteCore(NotePlacementArgs args, bool recordHistory)
     {
         if (IsPlaying)
         {
             StopPlaybackAtCurrentPosition();
-            return;
+            return false;
         }
 
-        if (SelectedWavItem is null) return;
+        if (SelectedWavItem is null) return false;
+        if (args.Measure < 0 || args.Measure >= MeasureCount) return false;
 
         var wavKey = SelectedWavItem.Key;
+
+        // P4: 홀드 2클릭 배치 모드
+        if (IsHoldPlacementMode)
+        {
+            if (_pendingHoldHead is { } pendingHead && Chart.Notes.Contains(pendingHead))
+            {
+                var headPos = pendingHead.Measure + pendingHead.Position;
+                var tailPos = args.Measure + args.Position;
+                var sameLane = string.Equals(pendingHead.LaneId, args.LaneId, StringComparison.OrdinalIgnoreCase);
+
+                if (!sameLane && !AllowsGlobalHoldScope(pendingHead.WavKey))
+                {
+                    DocumentNotice = "홀드 끝은 시작과 같은 레인에 찍어 주세요 (Esc: 취소).";
+                    return false;
+                }
+
+                if (tailPos <= headPos + PositionEpsilon)
+                {
+                    DocumentNotice = "홀드 끝은 시작보다 뒤쪽에 찍어 주세요 (Esc: 취소).";
+                    return false;
+                }
+
+                if (FindMatchingTailWavKey(pendingHead.WavKey) is { } tailKey)
+                {
+                    var placedTail = PlaceSingleNote(args, tailKey, recordHistory);
+                    _pendingHoldHead = null;
+                    if (placedTail is not null)
+                        DocumentNotice = "홀드 쌍을 배치했습니다.";
+                    return placedTail is not null;
+                }
+
+                _pendingHoldHead = null;
+                DocumentNotice = "짝이 되는 홀드 끝(#WAV) 키음을 찾을 수 없습니다.";
+                return false;
+            }
+
+            if (FindMatchingTailWavKey(wavKey) is not null)
+            {
+                var placedHead = PlaceSingleNote(args, wavKey, recordHistory);
+                if (placedHead is not null)
+                {
+                    _pendingHoldHead = placedHead;
+                    DocumentNotice = "홀드 끝 위치를 클릭하세요 (Esc: 취소).";
+                }
+                return placedHead is not null;
+            }
+        }
+
+        return PlaceSingleNote(args, wavKey, recordHistory) is not null;
+    }
+
+    private BmsNote? PlaceSingleNote(NotePlacementArgs args, string wavKey, bool recordHistory)
+    {
+        var targetBranch = ActivePlaybackBranchId > 0 ? ActivePlaybackBranchId : 0;
 
         BmsNote? existing = null;
         if (GetNotesInBucket(args.LaneId, args.Measure) is { } bucket)
         {
             foreach (var candidate in bucket)
             {
-                if (Math.Abs(candidate.Position - args.Position) < 0.0001)
+                // 서로 다른 조건 갈래(#IF 1 vs #IF 2) 노트는 덮어쓰지 않는다.
+                // 무조건 줄(BranchId == 0)은 모든 갈래와 겹치므로 대상에 포함한다.
+                var sameScope = targetBranch == 0
+                    ? candidate.BranchId == 0
+                    : candidate.BranchId == 0 || candidate.BranchId == targetBranch;
+                if (!sameScope)
+                    continue;
+
+                if (Math.Abs(candidate.Position - args.Position) < PositionEpsilon)
                 {
                     existing = candidate;
                     break;
@@ -281,32 +373,41 @@ public sealed partial class MainWindowViewModel
         {
             if (existing.WavKey != wavKey)
             {
-                var (beforeNotes, beforeSelected) = CaptureNoteSnapshot();
+                var (beforeNotes, beforeSelected) = recordHistory ? CaptureNoteSnapshot() : default;
                 existing.WavKey = wavKey;
                 PlayWavSound(wavKey);
                 NotifyNotesChanged();
-                RecordNoteHistory(beforeNotes, beforeSelected, "노트 키음 변경");
-                return;
+                if (recordHistory)
+                    RecordNoteHistory(beforeNotes, beforeSelected, "노트 키음 변경");
+                else
+                    _batchEditCount++;
+                return existing;
             }
 
             PlayWavSound(wavKey);
-            return;
+            return existing;
         }
 
-        var (addBeforeNotes, addBeforeSelected) = CaptureNoteSnapshot();
+        var (addBeforeNotes, addBeforeSelected) = recordHistory ? CaptureNoteSnapshot() : default;
         var note = new BmsNote
         {
             Measure = args.Measure,
             LaneId = args.LaneId,
             Position = args.Position,
             WavKey = wavKey,
-            Type = NoteType.Normal
+            Type = NoteType.Normal,
+            BranchId = targetBranch
         };
         Chart.Notes.Add(note);
 
         PlayWavSound(wavKey);
         NotifyNotesChanged();
-        RecordNoteHistory(addBeforeNotes, addBeforeSelected, "노트 추가");
+        if (recordHistory)
+            RecordNoteHistory(addBeforeNotes, addBeforeSelected, "노트 추가");
+        else
+            _batchEditCount++;
+
+        return note;
     }
 
     // 우클릭한 자리에서 가장 가까운 노트 하나를 지운다.
@@ -315,17 +416,22 @@ public sealed partial class MainWindowViewModel
     // 192분할처럼 촘촘하게 찍어두면 엉뚱한 옆 노트가 지워졌다. 게다가 Find 는
     // "가장 가까운"이 아니라 "처음 찾은" 것을 골라서 어느 게 지워질지 예측할 수 없었다.
     [RelayCommand]
-    private void RemoveNote(NotePlacementArgs args)
+    private void RemoveNote(NotePlacementArgs args) => RemoveNoteCore(args, recordHistory: _batchBeforeSnapshot is null);
+
+    public bool RemoveNoteInBatch(NotePlacementArgs args) => RemoveNoteCore(args, recordHistory: false);
+
+    private bool RemoveNoteCore(NotePlacementArgs args, bool recordHistory)
     {
         if (IsPlaying)
         {
             StopPlaybackAtCurrentPosition();
-            return;
+            return false;
         }
 
         // 격자 한 칸의 절반. 격자로 표현 못 하는 자리(잇단음)의 노트도 집을 수 있으면서,
         // 옆 칸까지 넘어가지는 않는 폭이다.
         var tolerance = Math.Max(PositionEpsilon, 0.5 / Math.Max(1, BeatSplit));
+        var activeBranch = ActivePlaybackBranchId > 0 ? ActivePlaybackBranchId : 0;
 
         BmsNote? nearest = null;
         var nearestDistance = double.MaxValue;
@@ -334,23 +440,57 @@ public sealed partial class MainWindowViewModel
         {
             foreach (var note in removeBucket)
             {
-                var distance = Math.Abs(note.Position - args.Position);
-                if (distance > tolerance || distance >= nearestDistance)
+                if (activeBranch > 0 && note.BranchId != 0 && note.BranchId != activeBranch)
                     continue;
 
-                nearest = note;
-                nearestDistance = distance;
+                var distance = Math.Abs(note.Position - args.Position);
+                if (distance > tolerance)
+                    continue;
+
+                // 활성 갈래가 지정되지 않았을 때는 같은 거리면 무조건 줄(0)을 우선한다.
+                if (distance < nearestDistance - 1e-9
+                    || (Math.Abs(distance - nearestDistance) <= 1e-9 && nearest is not null && note.BranchId == 0 && nearest.BranchId != 0))
+                {
+                    nearest = note;
+                    nearestDistance = distance;
+                }
             }
         }
 
         if (nearest is null)
-            return;
+            return false;
 
-        var (beforeNotes, beforeSelected) = CaptureNoteSnapshot();
+        if (ReferenceEquals(_pendingHoldHead, nearest))
+            _pendingHoldHead = null;
+
+        var (beforeNotes, beforeSelected) = recordHistory ? CaptureNoteSnapshot() : default;
+
+        if (SyncHoldPairEditing && HoldLinks.Count > 0)
+        {
+            var partners = GetHoldPartners(nearest);
+            if (partners.Count > 0)
+            {
+                var toRemove = new HashSet<BmsNote>(partners) { nearest };
+                Chart.Notes.RemoveAll(toRemove.Contains);
+                _selectedNotes.ExceptWith(toRemove);
+                NotifyNotesChanged();
+                NotifySelectionChanged();
+                if (recordHistory)
+                    RecordNoteHistory(beforeNotes, beforeSelected, $"홀드 쌍 {toRemove.Count}개 삭제");
+                else
+                    _batchEditCount++;
+                return true;
+            }
+        }
+
         Chart.Notes.Remove(nearest);
         _selectedNotes.Remove(nearest);
         NotifyNotesChanged();
         NotifySelectionChanged();
-        RecordNoteHistory(beforeNotes, beforeSelected, "노트 삭제");
+        if (recordHistory)
+            RecordNoteHistory(beforeNotes, beforeSelected, "노트 삭제");
+        else
+            _batchEditCount++;
+        return true;
     }
 }
