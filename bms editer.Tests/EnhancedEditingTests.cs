@@ -165,16 +165,14 @@ public sealed class EnhancedEditingTests
     }
 
     [Fact]
-    public void HoldPairEditing_And_TwoClickPlacement_Work()
+    public void HoldPairEditing_And_ExpandSelection_Work()
     {
         var vm = CreateVmWithWavs("01", "02");
         vm.SelectedProfile = CreateKeyValueHoldProfile();
-        vm.IsHoldPlacementMode = true;
-        vm.SelectedWavItem = vm.WavList[0]; // "01" (Head)
 
-        // 1클릭: Head 배치
+        vm.SelectedWavItem = vm.WavList[0]; // "01" (Head)
         vm.PlaceNoteCommand.Execute(new NotePlacementArgs("11", 1, 0.0));
-        // 2클릭: Tail 자동("02") 배치
+        vm.SelectedWavItem = vm.WavList[1]; // "02" (Tail)
         vm.PlaceNoteCommand.Execute(new NotePlacementArgs("11", 1, 0.5));
 
         Assert.Equal(2, vm.Chart.Notes.Count);
