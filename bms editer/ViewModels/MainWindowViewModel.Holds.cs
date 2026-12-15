@@ -279,26 +279,6 @@ public sealed partial class MainWindowViewModel
     // 켜면 홀드 한쪽을 선택·삭제할 때 짝지어진 다른 쪽 노트도 함께 처리한다.
     [ObservableProperty] private bool _syncHoldPairEditing;
 
-    // P4: 홀드 시작 키음으로 1클릭(시작) → 2클릭(끝)을 찍으면 짝 끝 키음을 자동 배치한다.
-    [ObservableProperty] private bool _isHoldPlacementMode;
-
-    private BmsNote? _pendingHoldHead;
-
-    partial void OnIsHoldPlacementModeChanged(bool value)
-    {
-        if (!value)
-            _pendingHoldHead = null;
-    }
-
-    internal void CancelPendingHoldPlacement()
-    {
-        if (_pendingHoldHead is null)
-            return;
-
-        _pendingHoldHead = null;
-        DocumentNotice = "홀드 2클릭 배치를 취소했습니다.";
-    }
-
     internal IReadOnlyList<BmsNote> GetHoldPartners(BmsNote note)
     {
         if (HoldLinks.Count == 0)
@@ -337,85 +317,6 @@ public sealed partial class MainWindowViewModel
             NotifySelectionChanged();
             DocumentNotice = $"홀드 짝 노트 {added}개를 선택에 추가했습니다.";
         }
-    }
-
-    // 시작 키음에 대응하는 홀드 끝 키음을 프로파일 규칙에서 찾는다(P4).
-    internal string? FindMatchingTailWavKey(string headWavKey)
-    {
-        var profile = SelectedProfile;
-        if (profile is null || profile.IsNone || string.IsNullOrEmpty(headWavKey))
-            return null;
-
-        var texts = BuildWavTexts();
-
-        foreach (var rule in profile.HoldRules)
-        {
-            if (rule.Role.Type == HoldRoleSource.KeyValue)
-            {
-                var normalizedHead = headWavKey.Trim().ToUpperInvariant();
-                var idx = -1;
-                for (var i = 0; i < rule.Role.HeadKeys.Count; i++)
-                {
-                    if (string.Equals(rule.Role.HeadKeys[i].Trim(), normalizedHead, StringComparison.OrdinalIgnoreCase))
-                    {
-                        idx = i;
-                        break;
-                    }
-                }
-                if (idx < 0)
-                    continue;
-
-                if (idx < rule.Role.TailKeys.Count)
-                {
-                    var candidate = rule.Role.TailKeys[idx].Trim();
-                    var match = WavList.FirstOrDefault(w => string.Equals(w.Key, candidate, StringComparison.OrdinalIgnoreCase));
-                    if (match is not null)
-                        return match.Key;
-                }
-
-                foreach (var tailKey in rule.Role.TailKeys)
-                {
-                    var match = WavList.FirstOrDefault(w => string.Equals(w.Key, tailKey.Trim(), StringComparison.OrdinalIgnoreCase));
-                    if (match is not null)
-                        return match.Key;
-                }
-            }
-            else if (rule.Role.Type == HoldRoleSource.FileNameKeyword)
-            {
-                var (role, _) = HoldRoleClassifier.Classify(profile, rule, headWavKey, texts);
-                if (role != HoldRole.Head)
-                    continue;
-
-                foreach (var item in WavList)
-                {
-                    var (candidateRole, _) = HoldRoleClassifier.Classify(profile, rule, item.Key, texts);
-                    if (candidateRole == HoldRole.Tail)
-                        return item.Key;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    internal bool AllowsGlobalHoldScope(string headWavKey)
-    {
-        var profile = SelectedProfile;
-        if (profile is null || profile.IsNone)
-            return false;
-
-        var texts = BuildWavTexts();
-        foreach (var rule in profile.HoldRules)
-        {
-            if (rule.Role.Type is not (HoldRoleSource.KeyValue or HoldRoleSource.FileNameKeyword))
-                continue;
-
-            var (role, _) = HoldRoleClassifier.Classify(profile, rule, headWavKey, texts);
-            if (role == HoldRole.Head)
-                return rule.Scope == HoldScope.AllChannels;
-        }
-
-        return false;
     }
 
     // 검사기 목록에서 고른 항목. 고르면 그 노트를 선택하고 격자를 그 자리로 옮긴다.
