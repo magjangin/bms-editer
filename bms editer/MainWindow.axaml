@@ -232,14 +232,10 @@
                                   IsVisible="{Binding HasProfileLanes}"
                                   Focusable="False"
                                   ToolTip.Tip="선택한 게임 프로파일에서 사용하지 않는 레인을 격자에서 숨깁니다. 이미 노트가 배치된 레인은 안전을 위해 계속 표시됩니다" />
-                        <CheckBox Content="홀드 짝 함께 편집"
-                                  IsChecked="{Binding SyncHoldPairEditing}"
-                                  Focusable="False"
-                                  ToolTip.Tip="켜면 홀드 노트를 선택하거나 지울 때 짝지어진 시작/끝 노트도 함께 처리합니다" />
-                        <CheckBox Content="홀드 2클릭 배치 (P4)"
+                        <CheckBox Content="홀드 끝 자동 배치(2클릭)"
                                   IsChecked="{Binding IsHoldPlacementMode}"
                                   Focusable="False"
-                                  ToolTip.Tip="홀드 시작 키음으로 1클릭(시작) 후 끝 위치를 클릭하면 짝이 되는 끝 키음을 자동으로 배치합니다 (KeyValue/FileNameKeyword 프로파일)" />
+                                  ToolTip.Tip="새 홀드를 찍을 때, 시작 키음으로 1클릭(시작) 후 끝 위치를 클릭하면 팔레트를 바꾸지 않아도 끝 키음을 자동 배치합니다 (KeyValue/FileNameKeyword 프로파일)" />
                         <TextBlock Text="{Binding ProfileVerificationText}" TextWrapping="Wrap" Opacity="0.85"
                                    IsVisible="{Binding !IsProfileAssumed}" />
                         <TextBlock Text="{Binding ProfileVerificationText}" TextWrapping="Wrap" Foreground="Orange"

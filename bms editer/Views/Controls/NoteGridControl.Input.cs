@@ -204,16 +204,31 @@ public sealed partial class NoteGridControl
         _dragCurrentPoint = null;
         e.Pointer.Capture(null);
 
+        var selected = SelectNotesInRect(dragStart, dragEnd);
+        var args = new NoteSelectionArgs(selected, _isAdditiveDrag);
+        _isAdditiveDrag = false;
+
+        if (SelectNotesCommand?.CanExecute(args) == true)
+        {
+            SelectNotesCommand.Execute(args);
+        }
+
+        InvalidateVisual();
+    }
+
+    internal List<BmsNote> SelectNotesInRect(Point dragStart, Point dragEnd)
+    {
+        var selected = new List<BmsNote>();
         var lanes = Lanes;
         var notes = Notes;
         if (lanes is null || lanes.Count == 0 || notes is null)
-        {
-            InvalidateVisual();
-            return;
-        }
+            return selected;
 
         var laneThickness = LaneWidth * HorizontalZoom;
         var timelineLength = GetTimelineHeight();
+        if (timelineLength <= 0)
+            return selected;
+
         var selectionRect = NormalizedRect(dragStart, dragEnd).Inflate(2);
 
         // 그리기 색인을 그대로 쓴다. 노트 위치·레인이 화면에 그린 것과 한 치도 다를 수 없고,
@@ -225,7 +240,7 @@ public sealed partial class NoteGridControl
             ? (selectionRect.Left, selectionRect.Right)
             : (selectionRect.Top, selectionRect.Bottom);
 
-        var selected = new List<BmsNote>();
+        var selectedSet = new HashSet<BmsNote>();
         for (var index = noteIndex.FirstVisible(axis, rangeLow, rangeHigh); index < noteIndex.Count; index++)
         {
             var noteTPos = axis.Position(noteIndex.MeasurePositions[index], noteIndex.Seconds[index]);
@@ -237,19 +252,58 @@ public sealed partial class NoteGridControl
                 ? new Point(noteTPos, laneOffset + laneThickness / 2)
                 : new Point(laneOffset + laneThickness / 2, noteTPos);
 
-            if (selectionRect.Contains(noteCenter))
+            if (selectionRect.Contains(noteCenter) && selectedSet.Add(noteIndex.Notes[index]))
                 selected.Add(noteIndex.Notes[index]);
         }
 
-        var args = new NoteSelectionArgs(selected, _isAdditiveDrag);
-        _isAdditiveDrag = false;
-
-        if (SelectNotesCommand?.CanExecute(args) == true)
+        // 홀드 몸통(금색/분홍)을 클릭하거나 드래그로 걸치면 시작과 끝 노트를 함께 선택한다.
+        // 양 끝점(Head/Tail)을 개별 클릭해 길이를 조절할 수 있도록 몸통 양 끝에서 살짝 안쪽 영역을 판정한다.
+        var links = HoldLinks;
+        if (links is { Count: > 0 })
         {
-            SelectNotesCommand.Execute(args);
+            var laneIndices = new Dictionary<string, int>(lanes.Count, StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < lanes.Count; i++)
+                laneIndices[lanes[i].Id] = i;
+
+            var timeline = DurationSeconds > 0 && Bpm > 0 ? EffectiveTimeline : null;
+            for (var i = 0; i < links.Count; i++)
+            {
+                var link = links[i];
+                if (!laneIndices.TryGetValue(link.Head.LaneId, out var headLane)
+                    || !laneIndices.TryGetValue(link.Tail.LaneId, out var tailLane)
+                    || headLane != tailLane)
+                    continue;
+
+                var headMeasurePos = link.Head.Measure + link.Head.Position;
+                var tailMeasurePos = link.Tail.Measure + link.Tail.Position;
+                var headPos = axis.Position(headMeasurePos, timeline?.SecondsAt(headMeasurePos) ?? 0.0);
+                var tailPos = axis.Position(tailMeasurePos, timeline?.SecondsAt(tailMeasurePos) ?? 0.0);
+
+                var body = ComputeHoldBodyRect(headLane * laneThickness, laneThickness, headPos, tailPos, IsHorizontalView);
+                var hitBody = TrimHoldBodyEnds(body, IsHorizontalView);
+                if (!selectionRect.Intersects(hitBody))
+                    continue;
+
+                if (selectedSet.Add(link.Head))
+                    selected.Add(link.Head);
+                if (selectedSet.Add(link.Tail))
+                    selected.Add(link.Tail);
+            }
         }
 
-        InvalidateVisual();
+        return selected;
+    }
+
+    private static Rect TrimHoldBodyEnds(Rect body, bool isHorizontal)
+    {
+        var length = isHorizontal ? body.Width : body.Height;
+        if (length <= 0)
+            return body;
+
+        var trim = Math.Min(6.0, length * 0.25);
+        return isHorizontal
+            ? new Rect(body.X + trim, body.Y, Math.Max(1.0, body.Width - (trim * 2)), body.Height)
+            : new Rect(body.X, body.Y + trim, body.Width, Math.Max(1.0, body.Height - (trim * 2)));
     }
 
     private void OnPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
