@@ -209,4 +209,36 @@ public sealed class EnhancedEditingTests
         Assert.Empty(vm.Chart.Notes);
         Assert.False(vm.CanUndo);
     }
+
+    [Fact]
+    public void HoldBodySelection_Selects_Head_And_Tail_While_Endpoint_Selects_Single()
+    {
+        var head = new BmsNote { Measure = 1, LaneId = "13", Position = 0.0, WavKey = "01" };
+        var tail = new BmsNote { Measure = 1, LaneId = "13", Position = 0.5, WavKey = "02" };
+        var grid = new NoteGridControl
+        {
+            Lanes = LaneDefinition.CreateDefault(),
+            Notes = new[] { head, tail },
+            HoldLinks = new[] { new HoldLink(head, tail, "Hold") },
+            MeasureCount = 4,
+            BeatSplit = 4,
+            RowHeight = 120,
+            VerticalZoom = 1.0,
+            HorizontalZoom = 1.0,
+            LaneWidth = 40,
+            Bpm = 120,
+            IsHorizontalView = true,
+        };
+
+        var bodyClick = new Point(150, 140);
+        var fromBody = grid.SelectNotesInRect(bodyClick, bodyClick);
+        Assert.Equal(2, fromBody.Count);
+        Assert.Contains(head, fromBody);
+        Assert.Contains(tail, fromBody);
+
+        var headClick = new Point(120, 140);
+        var fromHead = grid.SelectNotesInRect(headClick, headClick);
+        Assert.Single(fromHead);
+        Assert.Same(head, fromHead[0]);
+    }
 }
