@@ -221,6 +221,7 @@ public sealed partial class MainWindowViewModel
         SelectedHoldDiagnostic = null;
         _selectedNotes.Clear();
         NotifySelectionChanged();
+        ResetLoopRange();
 
         PullHeaderFromChart();
         InvalidateTimeline();
