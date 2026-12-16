@@ -137,6 +137,29 @@ public sealed class EnhancedEditingTests
         Assert.All(vm.Chart.Notes, n => Assert.Equal(1, n.Measure));
     }
 
+    [Theory]
+    [InlineData(100.0)]
+    [InlineData(-150.0)]
+    public void Paste_Lands_Where_The_Cursor_Is_Drawn_With_Audio_Offset(double offsetMs)
+    {
+        var vm = CreateVmWithWavs("01");
+        vm.Bpm = 120; // 1마디 = 2초
+        vm.MeasureCount = 8;
+        vm.SnapToGrid = false; // 격자에 붙으면 어긋남이 가려진다
+        vm.AudioOffsetMs = offsetMs;
+        vm.Chart.Notes.Add(new BmsNote { Measure = 0, LaneId = "11", Position = 0.0, WavKey = "01" });
+        vm.SelectAllNotesCommand.Execute(null);
+        vm.CopySelectedNotesCommand.Execute(null);
+
+        // 커서는 `음원 시각 + 오프셋` 자리에 그려진다. 음원 4.0초 - 오프셋 이면 화면에서 차트 4.0초(2마디) 위다.
+        vm.PlaybackPositionSeconds = 4.0 - (offsetMs / 1000.0);
+        vm.PasteNotesAtCursorCommand.Execute(null);
+
+        var pasted = Assert.Single(vm.Chart.Notes, n => n.Measure != 0);
+        Assert.Equal(2, pasted.Measure);
+        Assert.Equal(0.0, pasted.Position, 6);
+    }
+
     [Fact]
     public void Mirror_And_Quantize_Transform_SelectedNotes_Safely()
     {
