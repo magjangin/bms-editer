@@ -4,6 +4,11 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.2.69] - 2026-12-16
+
+### 추가·개선
+- 홀드 짝 선택 확장 메뉴와 SyncHoldPairEditing(짝 함께 편집) 옵션을 없앴습니다. 홀드 몸통을 클릭하면 시작·끝이 함께 선택되므로 중복이고, 옵션은 화면에 연결된 곳이 없어 항상 꺼져 있었습니다.
+
 ## [0.2.68] - 2026-12-12
 
 ### 문서
