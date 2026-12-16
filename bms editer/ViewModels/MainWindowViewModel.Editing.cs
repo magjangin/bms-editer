@@ -449,7 +449,9 @@ public sealed partial class MainWindowViewModel
         if (IsPlaying || _clipboardNotes.Count == 0)
             return;
 
-        var anchorSeconds = Math.Max(0.0, PlaybackPositionSeconds - AudioOffsetSeconds);
+        // 커서는 `음원 시각 + 오프셋` 자리에 그려진다(TimelineControlBase.AudioRatio).
+        // 붙여넣기도 그 자리에 놓아야 한다. 예전에는 오프셋을 빼서 오프셋 두 배만큼 어긋났다.
+        var anchorSeconds = Math.Max(0.0, PlaybackPositionSeconds + AudioOffsetSeconds);
         var anchorMeasurePos = Timeline.MeasurePositionAt(anchorSeconds);
         if (SnapToGrid)
         {
