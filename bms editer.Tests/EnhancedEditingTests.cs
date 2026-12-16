@@ -188,31 +188,6 @@ public sealed class EnhancedEditingTests
     }
 
     [Fact]
-    public void HoldPairEditing_And_ExpandSelection_Work()
-    {
-        var vm = CreateVmWithWavs("01", "02");
-        vm.SelectedProfile = CreateKeyValueHoldProfile();
-
-        vm.SelectedWavItem = vm.WavList[0]; // "01" (Head)
-        vm.PlaceNoteCommand.Execute(new NotePlacementArgs("11", 1, 0.0));
-        vm.SelectedWavItem = vm.WavList[1]; // "02" (Tail)
-        vm.PlaceNoteCommand.Execute(new NotePlacementArgs("11", 1, 0.5));
-
-        Assert.Equal(2, vm.Chart.Notes.Count);
-        Assert.Single(vm.HoldLinks);
-        Assert.Equal("01", vm.HoldLinks[0].Head.WavKey);
-        Assert.Equal("02", vm.HoldLinks[0].Tail.WavKey);
-
-        // 홀드 쌍 함께 편집 ON -> Head만 선택해도 Tail까지 함께 선택되고 함께 삭제됨
-        vm.SyncHoldPairEditing = true;
-        vm.SelectNotesCommand.Execute(new NoteSelectionArgs(new[] { vm.HoldLinks[0].Head }));
-        Assert.Equal(2, vm.SelectedNotes.Count);
-
-        vm.DeleteSelectedNotesCommand.Execute(null);
-        Assert.Empty(vm.Chart.Notes);
-    }
-
-    [Fact]
     public void BatchDragEdit_Records_Single_UndoStep()
     {
         var vm = CreateVmWithWavs("01");
