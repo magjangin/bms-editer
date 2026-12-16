@@ -414,24 +414,6 @@ public sealed partial class MainWindowViewModel
 
         var (beforeNotes, beforeSelected) = recordHistory ? CaptureNoteSnapshot() : default;
 
-        if (SyncHoldPairEditing && HoldLinks.Count > 0)
-        {
-            var partners = GetHoldPartners(nearest);
-            if (partners.Count > 0)
-            {
-                var toRemove = new HashSet<BmsNote>(partners) { nearest };
-                Chart.Notes.RemoveAll(toRemove.Contains);
-                _selectedNotes.ExceptWith(toRemove);
-                NotifyNotesChanged();
-                NotifySelectionChanged();
-                if (recordHistory)
-                    RecordNoteHistory(beforeNotes, beforeSelected, $"홀드 쌍 {toRemove.Count}개 삭제");
-                else
-                    _batchEditCount++;
-                return true;
-            }
-        }
-
         Chart.Notes.Remove(nearest);
         _selectedNotes.Remove(nearest);
         NotifyNotesChanged();
