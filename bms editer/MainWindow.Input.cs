@@ -141,6 +141,22 @@ public partial class MainWindow
                 e.Handled = true;
                 return;
 
+            // 구간 반복. [ ] 는 재생 중에도 눌러 그 자리를 경계로 삼는다.
+            case Key.L:
+                vm.ToggleLoopCommand.Execute(null);
+                e.Handled = true;
+                return;
+
+            case Key.OemOpenBrackets:
+                vm.SetLoopStartAtCursorCommand.Execute(null);
+                e.Handled = true;
+                return;
+
+            case Key.OemCloseBrackets:
+                vm.SetLoopEndAtCursorCommand.Execute(null);
+                e.Handled = true;
+                return;
+
             case Key.Delete:
                 vm.DeleteSelectedNotesCommand.Execute(null);
                 e.Handled = true;
