@@ -39,6 +39,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 | 업데이트 내성 · 릴리즈 안전장치 | [update-resilience.md](docs/handover/update-resilience.md) | `global.json`·버전 단일 출처·Dependabot(Avalonia 그룹)·CI 캐시·릴리즈 멱등·`bump-version.ps1`·`ReleaseConsistencyTests`·`DocumentationLinkTests`·연속 릴리즈 절차·런타임 내성 표 |
 | 실패한 시도 (Dead Ends) | [dead-ends.md](docs/handover/dead-ends.md) | 롤백·폐기된 16가지 접근 (`8b44887`, `d7775f9`, `waveOutSetVolume`, 헤드리스 `RunJobs`/`Close`, main CI 동시성 그룹 등) |
 | 지원 게임 · BMS · 릴리즈 | [games-bms-and-release.md](docs/handover/games-bms-and-release.md) | 지원 게임 8종·분석 원칙(`ilspycmd`/`SignatureDumper`)·BMS 수식·CI/릴리즈 절차 |
+| 직관적인 개선 계획 | [intuitive-ux-plan.md](docs/handover/intuitive-ux-plan.md) | 툴바 압축·보조 창 통폐합·컨텍스트 미니 바·구간반복 직접 조작·두 에디터 경계 정리안 |
 | 전체 문서 허브 | [docs/README.md](docs/README.md) | 기존 아키텍처·게임 가이드·사양서·이슈 트래커 전체 인덱스 |
 | 코드 구조 · 동기화 · AV | [docs/architecture/](docs/architecture/) | [code_explanation.md](docs/architecture/code_explanation.md), [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md), [video_ogg_principles.md](docs/architecture/video_ogg_principles.md), [performance_measurements.md](docs/architecture/performance_measurements.md) |
 | 박자 · 게임별 가이드 | [docs/guides/](docs/guides/) | [beat_sync_workflow.md](docs/guides/beat_sync_workflow.md) 및 STARTRAIL·STARGAZER·GRC·DEFLATE·PIU RISE·Muse Dash |
