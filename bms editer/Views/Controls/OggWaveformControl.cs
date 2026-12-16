@@ -115,6 +115,8 @@ public sealed class OggWaveformControl : TimelineControlBase
                 context.DrawLine(CenterLinePen, new Point(center, bgStart), new Point(center, bgEnd));
         }
 
+        DrawLoopBand(context, waveformThickness, timelineLength, minPos, maxPos);
+
         if (peaks is { Count: > 1 })
         {
             DrawBlockWaveform(context, peaks, timelineLength, center, maxAmplitude, WaveFillBrush, WavePen, IsHorizontalView, AudioOffsetSeconds, DurationSeconds, AudioDurationSeconds, minPos, maxPos);
@@ -147,6 +149,7 @@ public sealed class OggWaveformControl : TimelineControlBase
         }
 
         DrawBeatGrid(context, waveformThickness, timelineLength, IsHorizontalView, minPos, maxPos);
+        DrawLoopEdges(context, waveformThickness, timelineLength, minPos, maxPos, withLabels: true);
         DrawGridSyncFlash(context, width, height);
     }
 

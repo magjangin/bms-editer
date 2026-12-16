@@ -54,6 +54,13 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void Play()
     {
+        // 구간 반복이 켜져 있으면 커서가 구간 밖일 때 시작(A)에서 튼다. 구간 뒤에서 틀면 영영 되돌아오지 않는다.
+        if (TryGetLoopSeconds(out var loopStart, out var loopEnd))
+        {
+            PlayFrom(LoopPlayStart(IsPlaybackCursorVisible ? PlaybackPositionSeconds : loopStart, loopStart, loopEnd));
+            return;
+        }
+
         // 커서가 재생할 수 있는 끝에 남아 있으면 첫 틱에 바로 멈추므로 처음부터 다시 튼다. (P-8)
         // 음원이 끝난 뒤에도 노트가 남은 차트는 그 뒷부분에서 멈췄다 이어 틀 수 있어야 하므로 음원 끝은 보지 않는다.
         var totalSec = EffectivePlaybackDuration;
@@ -223,6 +230,15 @@ public sealed partial class MainWindowViewModel
             return;
         }
 
+        // 구간 반복: 끝(B)에 닿으면 시작(A)에서 다시 튼다. 커서가 B 너머에 한 프레임 그려지지 않게 위치를 쓰기 전에 본다.
+        // 다시 틀 때 PlayFrom 이 앞서 예약한 키음을 거두고, A 바로 뒤에 노트가 있으면 짧은 무음(lead-in)을 넣는다.
+        if (TryGetLoopSeconds(out var loopStart, out var loopEnd)
+            && ShouldWrapLoop(_playbackStartSeconds, currentSec, loopStart, loopEnd))
+        {
+            PlayFrom(loopStart);
+            return;
+        }
+
         PlaybackPositionSeconds = currentSec;
 
         ScheduleDueKeySounds(clockSeconds, playedSeconds);
@@ -242,6 +258,11 @@ public sealed partial class MainWindowViewModel
 
         // 곡 끝을 넘겨 예약하면 끝난 뒤의 노트까지 울린다. 재생은 곡 끝에서 멈춘다.
         var totalSec = EffectivePlaybackDuration;
+
+        // 구간 반복 중에는 B 뒤의 노트를 미리 예약하지 않는다. 0.25초 앞서 예약하므로, 그냥 두면
+        // 되돌아가기 직전에 B 바로 뒤의 키음이 믹서에 들어가 A 로 돌아간 뒤에 울린다.
+        if (TryGetLoopSeconds(out _, out var loopEnd) && _playbackStartSeconds < loopEnd)
+            totalSec = Math.Min(totalSec, loopEnd);
         var scheduleUntil = Math.Min(totalSec, Math.Max(_keySoundsScheduledUntil, clockSeconds + lookahead));
         var windowStart = GetKeySoundWindowStart(_keySoundsScheduledUntil, clockSeconds);
         if (scheduleUntil <= windowStart)
