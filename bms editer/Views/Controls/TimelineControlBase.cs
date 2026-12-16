@@ -203,7 +203,8 @@ public abstract partial class TimelineControlBase : Control
             RowHeightProperty, VerticalZoomProperty, HorizontalZoomProperty, MeasureCountProperty,
             BeatSplitProperty, GridMeasureProperty, BpmProperty, DurationSecondsProperty,
             IsGridSyncFlashVisibleProperty,
-            IsHorizontalViewProperty, TimelineProperty, AudioOffsetSecondsProperty);
+            IsHorizontalViewProperty, TimelineProperty, AudioOffsetSecondsProperty,
+            LoopStartPositionProperty, LoopEndPositionProperty, IsLoopEnabledProperty);
 
         // HorizontalZoom 이 여기 빠져 있어서, 가로 줌을 바꾸면 다시 그려지기만 하고
         // 컨트롤 크기는 그대로였다. 레인이 잘리거나 오른쪽에 빈 자리가 남았다.

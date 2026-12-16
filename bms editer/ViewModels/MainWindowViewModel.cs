@@ -378,6 +378,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _playbackNoteSeconds = _sortedNoteSecondsCache ?? Array.Empty<double>();
         }
         OnPropertyChanged(nameof(Timeline));
+
+        // 구간 길이(초)는 BPM·변속을 따라 바뀐다. 경계는 마디 위치라 그대로다.
+        OnPropertyChanged(nameof(LoopRangeText));
     }
 
     // 오디오 길이가 요구하는 마디 수. 음원이 없으면 0.

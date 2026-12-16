@@ -62,6 +62,9 @@ public sealed partial class NoteGridControl
             }
         }
 
+        var crossThickness = IsHorizontalView ? totalHeight : totalWidth;
+        DrawLoopBand(context, crossThickness, timelineLength, minPos, maxPos);
+
         foreach (var line in EnumerateGridLines(timelineLength, minPos, maxPos))
         {
             var pen = line.Kind switch
@@ -80,6 +83,9 @@ public sealed partial class NoteGridControl
                 context.DrawLine(pen, new Point(0, line.Position), new Point(totalWidth, line.Position));
             }
         }
+
+        // 글자는 파형 쪽에만 둔다. 격자에 두면 첫 레인의 노트를 가린다.
+        DrawLoopEdges(context, crossThickness, timelineLength, minPos, maxPos, withLabels: false);
 
         // 래인 번호(채널 번호·프로파일 라벨) 텍스트 그리기 (보이는 구간에 걸칠 때만)
         var headerPos = IsHorizontalView ? 8.0 : totalHeight - 8.0;
