@@ -319,7 +319,23 @@ public partial class MainWindow
     {
         RememberFolder(folderPath);
         var folderName = new DirectoryInfo(folderPath).Name;
-        var candidates = FindFilesInFolder(folderPath, BmsExtensions);
+        string[] candidates;
+        try
+        {
+            candidates = FindFilesInFolder(folderPath, BmsExtensions);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // 권한이 없거나 고른 사이 지워진 폴더. 예전에는 이 예외가 버튼·끌어다 놓기 처리기의 catch 까지 올라가
+            // 오류 기록에만 남고 화면에는 아무것도 뜨지 않아, 폴더를 열었는데 왜 아무 일도 없는지 알 수 없었다.
+            Log(ex, "폴더 열기");
+            await ConfirmWindow.ShowMessageAsync(
+                this,
+                $"폴더를 읽지 못했습니다.\n\n{folderPath}\n\n{ex.Message}\n\n" +
+                "지금 작업 중인 차트를 그대로 두었습니다. 음원·영상도 바꾸지 않았습니다.",
+                "폴더 열기");
+            return;
+        }
 
         if (candidates.Length == 0)
         {
