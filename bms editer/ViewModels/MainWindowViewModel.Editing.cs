@@ -562,17 +562,26 @@ public sealed partial class MainWindowViewModel
         var moves = new List<(BmsNote Note, int Measure, double Position)>();
         var skipped = 0;
 
+        var targets = new List<(BmsNote Note, int Measure, double Position)>(_selectedNotes.Count);
         foreach (var note in SortByTimeStable(_selectedNotes.ToArray()))
         {
             var step = Math.Clamp((int)Math.Round((note.Measure + note.Position) * split), 0, maxStep);
-            var targetMeasure = step / split;
-            var targetPosition = (double)(step % split) / split;
+            targets.Add((note, step / split, (double)(step % split) / split));
+        }
 
-            if (note.Measure == targetMeasure && Math.Abs(note.Position - targetPosition) < 1e-9)
-            {
+        // 이미 격자 위에 있어 움직이지 않는 선택 노트를 먼저 자리로 잡는다.
+        // 예전에는 시각 순으로 돌며 그 자리에 닿았을 때에야 잡아서, 그보다 앞선 선택 노트가 이 자리로 반올림되면
+        // 그대로 겹쳐 올라갔다. 같은 자리의 두 노트는 저장할 때 하나만 남아 노트가 조용히 사라졌다.
+        foreach (var (note, targetMeasure, targetPosition) in targets)
+        {
+            if (IsAlreadyAt(note, targetMeasure, targetPosition))
                 occupied.Add(note.LaneId, note.Measure, note.Position, note.BranchId);
+        }
+
+        foreach (var (note, targetMeasure, targetPosition) in targets)
+        {
+            if (IsAlreadyAt(note, targetMeasure, targetPosition))
                 continue;
-            }
 
             if (occupied.IsTaken(note.LaneId, targetMeasure, targetPosition, note.BranchId))
             {
@@ -603,4 +612,7 @@ public sealed partial class MainWindowViewModel
         else if (moves.Count > 0)
             DocumentNotice = $"노트 {moves.Count}개를 1/{split} 격자로 정렬했습니다.";
     }
+
+    private static bool IsAlreadyAt(BmsNote note, int measure, double position) =>
+        note.Measure == measure && Math.Abs(note.Position - position) < 1e-9;
 }
