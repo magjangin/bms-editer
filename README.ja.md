@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> この文書は韓国語 README の翻訳です。リンク先のドキュメントは韓国語で書かれています。
+> この文書は韓国語 README の翻訳です。
 
 # rhythm bms editer
 
@@ -8,21 +8,21 @@ BMS（Be-Music Source）譜面を視覚的に確認・編集できる、**Avalon
 OGG 背景オーディオの波形（Waveform）読み込み、オンセット（Onset）解析に基づくグリッド同期の可視化、WAV キー音のプレビュー機能を提供します。
 
 > [!NOTE]
-> **v0.1.8 リリース**: 全ファイル監査・アップデート耐性の強化 — フォルダをドラッグ＆ドロップしたときに保存確認が抜けていた問題（作業の消失）を修正、`Ctrl+O` で開いた譜面に同じフォルダの音源・動画を自動で紐付け（同じ音源は再デコードを省略）、**背景音の音量がキー音まで下げていた問題を解決**（背景音はサンプル単位の音量）、保存時にごく近い 2 つのノーツが 1 つにまとまってしまう問題、キー音パス探索の深さ制限（計 **552 件**の単体／スモークテストが 100% 合格）。 → [resolved_issues Q](docs/issues/resolved_issues.md#-q-전체-파일-감사-업데이트-내성-강화-및-v018-릴리즈-2026-11-25)
+> **v0.1.8 リリース**: 全ファイル監査・アップデート耐性の強化 — フォルダをドラッグ＆ドロップしたときに保存確認が抜けていた問題（作業の消失）を修正、`Ctrl+O` で開いた譜面に同じフォルダの音源・動画を自動で紐付け（同じ音源は再デコードを省略）、**背景音の音量がキー音まで下げていた問題を解決**（背景音はサンプル単位の音量）、保存時にごく近い 2 つのノーツが 1 つにまとまってしまう問題、キー音パス探索の深さ制限（計 **552 件**の単体／スモークテストが 100% 合格）。 → [resolved_issues Q](docs-ja/issues/resolved_issues.md#-q-全ファイル監査アップデート耐性強化および-v018-リリース-2026-11-25)
 >
-> 以前の v0.1.7: 100 段階の **Undo / Redo**、PUMP IT UP RISE 5 キー（`16, 11~14`）プロファイル、BPM 変更後の再生クラッシュ修正、WebView2 のクリッピング（25-2）、`waveOut` エラーの自動復旧 → [resolved_issues P](docs/issues/resolved_issues.md#-p-전체-파일-감사-업데이트-내성-강화-및-v017-릴리즈-2026-11-24)
+> 以前の v0.1.7: 100 段階の **Undo / Redo**、PUMP IT UP RISE 5 キー（`16, 11~14`）プロファイル、BPM 変更後の再生クラッシュ修正、WebView2 のクリッピング（25-2）、`waveOut` エラーの自動復旧 → [resolved_issues P](docs-ja/issues/resolved_issues.md#-p-全ファイル監査アップデート耐性強化および-v017-リリース-2026-11-24)
 
 > [!NOTE]
-> **v0.1.6 リリース**: **rhythm bms editer** へのリブランディングとアプリアイコンの全面刷新（1024x1024 PNG / 16〜256px マルチサイズ ICO）。BGM とキー音の個別音量スライダー、キー音リストの欠落（⚠️）／推測パス（🔍）ステータスバッジ、ファイル／フォルダのドラッグ＆ドロップとダイアログの最終フォルダの記憶、`#SWITCH`/`#CASE` 分岐文の分離バグを解決、AppData の自動マイグレーションを適用しました。 → [resolved_issues M](docs/issues/resolved_issues.md#-m-rhythm-bms-editer-리브랜딩-앱-아이콘-재생성-및-전면-감사-버그-수정-2026-11)
+> **v0.1.6 リリース**: **rhythm bms editer** へのリブランディングとアプリアイコンの全面刷新（1024x1024 PNG / 16〜256px マルチサイズ ICO）。BGM とキー音の個別音量スライダー、キー音リストの欠落（⚠️）／推測パス（🔍）ステータスバッジ、ファイル／フォルダのドラッグ＆ドロップとダイアログの最終フォルダの記憶、`#SWITCH`/`#CASE` 分岐文の分離バグを解決、AppData の自動マイグレーションを適用しました。 → [resolved_issues M](docs-ja/issues/resolved_issues.md#-m-rhythm-bms-editer-リブランディングアプリアイコン再生成および全面監査バグ修正-2026-11)
 
 > [!NOTE]
-> **v0.1.5 リリース**: 再生と編集の安全性に関する緊急パッチ（再生停止クリック時のノーツ汚染防止 P-1、譜面切り替え時の再生停止漏れ S-8、停止時のキー音の残響停止 S-9、曲の終わりで Space を押したときに先頭へ戻る P-8、描画ブラシのスレッド並行性の安定化）と、全体点検で見つかった 10 件（1 行での小節番号のパースエラー、トルコ語カルチャでのキーのずれ、検索ウィンドウの小節範囲・非表示フィルター、メニューの Alt キーなど）を修正しました。 → [resolved_issues J](docs/issues/resolved_issues.md#-j-재생-및-편집-안전성-긴급-패치) · [resolved_issues I](docs/issues/resolved_issues.md#-i-2026-10-01-점검에서-찾아-고친-작은-것)
+> **v0.1.5 リリース**: 再生と編集の安全性に関する緊急パッチ（再生停止クリック時のノーツ汚染防止 P-1、譜面切り替え時の再生停止漏れ S-8、停止時のキー音の残響停止 S-9、曲の終わりで Space を押したときに先頭へ戻る P-8、描画ブラシのスレッド並行性の安定化）と、全体点検で見つかった 10 件（1 行での小節番号のパースエラー、トルコ語カルチャでのキーのずれ、検索ウィンドウの小節範囲・非表示フィルター、メニューの Alt キーなど）を修正しました。 → [resolved_issues J](docs-ja/issues/resolved_issues.md#-j-再生および編集安全性の緊急パッチ) · [resolved_issues I](docs-ja/issues/resolved_issues.md#-i-2026-10-01-点検で見つけて修正した細かな項目)
 
 > [!NOTE]
 > **v0.1.4 リリース**: ゲームプロファイルに基づくホールド／ゲート／フェアリーの自動ペアリングと、グリッド上のボディ（Body）描画を追加しました。
 > `#WAV` 番号やファイル名に基づいてロングノーツの始点・終点がグリッド上でつながって描かれ、ペアチェックがリアルタイムで行われます。
 > （※ ただし、出現順の伝播により作業難度が極めて高い *Muse Dash* は、公式サポート対象から除外されました。）
-> 詳細な仕様と検証履歴 → **[🎮 ゲームプロファイル統合表](docs/specifications/game_profiles.md)** · **[🔗 ホールドのペアリング仕様](docs/specifications/hold_pairing_spec.md)**
+> 詳細な仕様と検証履歴 → **[🎮 ゲームプロファイル統合表](docs-ja/specifications/game_profiles.md)** · **[🔗 ホールドのペアリング仕様](docs-ja/specifications/hold_pairing_spec.md)**
 
 
 ---
@@ -87,7 +87,7 @@ OGG 背景オーディオの波形（Waveform）読み込み、オンセット�
    - **保存履歴**: `.bak` は 1 つだけなので、上書き直前のファイルを別途、最新 10 個まで残します（下記 15 番）。
    - **条件ブロック（`#RANDOM`/`#IF`/`#SWITCH`）の分岐を保持**: 分岐識別子（`BranchId`）と元の行順（`Order`）を追跡し、分岐ごとのノーツを分けて保存します。
      ブロック外の行は小節順で先に、ブロック内の行と制御行は元の順序のまま後ろに書き出します。ただし、ブロック内のヘッダー（`#WAV`・`#BPM` など）はヘッダー領域へ移動します
-     → [known_issues](docs/issues/known_issues.md#-2026-09-22-점검에서-찾은-것-확인-필요)
+     → [known_issues](docs-ja/issues/known_issues.md#-2026-09-22-点検で見つかった点要確認)
 
 11. **ノーツの検索／削除／置換**
    - ツールバーの 🧰 ボタンで開く条件検索ウィンドウ。結果をグリッドですぐ確認できるよう、モードレスで動作します。
@@ -110,7 +110,7 @@ OGG 背景オーディオの波形（Waveform）読み込み、オンセット�
    - 遅くする方式が**再生デバイスのサンプルレートを下げる**ものなので、背景音は音程も一緒に下がります。
      キー音（`#WAV`）は別のミキサーから出るため、**元の速度・元の音程のまま**鳴ります。
    - **🔊 키음 소리 켜짐（キー音オン） / 🔇 끄기（オフ）** トグルで、BGM だけを残して聴けます。
-   - 詳しい使い方の手順は [拍合わせ作業ガイド](docs/guides/beat_sync_workflow.md) にあります。
+   - 詳しい使い方の手順は [拍合わせ作業ガイド](docs-ja/guides/beat_sync_workflow.md) にあります。
    - **音源オフセット（-200 〜 +200ms）と ⚡ オフセット自動調整**: 波形・オンセット・再生カーソルだけをずらし、グリッドとノーツはそのままにします。オンセットが 16 分グリッドに最もよく合う値を自動で探します。
      保存すると `#BMSEDITER_OFFSET` として残りますが、**ゲームはこのヘッダーを読まない**ため、ゲームまで合わせるには音源をカットしてください。
    - **キー音の精密な予約**: キー音ミキサーは、デバイスの再生位置（`waveOutGetPosition`）を基準に 0.25 秒先までサンプル単位で予約します（実測遅延 約 0.9ms）。
@@ -127,7 +127,7 @@ OGG 背景オーディオの波形（Waveform）読み込み、オンセット�
    - 予期しないエラーが起きてもアプリは終了しません。その場で緊急保存したうえで、[계속 작업]（作業を続ける） / [끄기]（終了） を尋ねます。
    - [저장]（保存）するたびに、上書き直前のファイルを**保存履歴**として残します（文書ごとに最新 10 個）。
    - ファイルはすべて `%LocalAppData%` の `rhythm bms editer` フォルダ（`recovery` · `logs`）にあり、**ファイルメニュー → [자동 저장·오류 기록 폴더 열기]（自動保存・エラー記録フォルダを開く）** ですぐに開けます。スナップショットは元の曲フォルダ基準のパスで記録されているので、曲フォルダにコピーすればそのまま開けます。
-   - 詳しい動作: [resolved_issues G. 安全機能](docs/issues/resolved_issues.md#-g-안전장치) · 限界: [known_issues 🛟 安全機能の限界](docs/issues/known_issues.md#-안전장치의-한계)
+   - 詳しい動作: [resolved_issues G. 安全機能](docs-ja/issues/resolved_issues.md#-g-安全機能) · 限界: [known_issues 🛟 安全機能の限界](docs-ja/issues/known_issues.md#-安全機能の限界)
 
 16. **🔁 区間リピート（A-B）再生**
    - 数小節を確認するたびにスクラブで巻き戻す往復をなくします。区間の終点（B）に達すると始点（A）へ戻り、止まらずに続けて再生します。
@@ -206,24 +206,24 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 
 ## 📖 ドキュメント (Documents)
 
-全ドキュメントの概要と目次は **[docs/README.md](docs/README.md)** で確認できます。
+全ドキュメントの概要と目次は **[docs-ja/README.md](docs-ja/README.md)** で確認できます。
 
 | 分類 | ドキュメント | 内容 |
 |------|------|------|
-| **目次** | [README.md](docs/README.md) | ドキュメント全体のインデックスとディレクトリガイド。 |
-| **作業ガイド** | [beat_sync_workflow.md](docs/guides/beat_sync_workflow.md) | **波形・BPM・再生速度で拍を合わせる手順。** 波形だけではずれが見えないとき、速度を下げて耳で確認します。 |
-| **MOD 制作ガイド** | [sixtar_gate_startrail.md](docs/guides/sixtar_gate_startrail.md) | Sixtar Gate: STARTRAIL（Mono）のカスタム譜面／キー音注入ガイド。 |
-| **MOD 制作ガイド** | [sixtar_gate_stargazer.md](docs/guides/sixtar_gate_stargazer.md) | Sixtar Gate: STARGAZER（Il2Cpp）のメタデータと譜面注入ガイド。 |
-| **MOD 制作ガイド** | [muse_dash.md](docs/guides/muse_dash.md) | Muse Dash（Il2Cpp）のカスタム譜面マッピングと永久保存（Archive）ガイド。 |
-| **MOD 制作ガイド** | [gunvolt_records_cychronicle.md](docs/guides/gunvolt_records_cychronicle.md) | GUNVOLT RECORDS Cychronicle（Mono）の 6 レーン譜面とフリック／フェアリーのガイド。 |
-| **MOD 制作ガイド** | [deflate.md](docs/guides/deflate.md) | DEFLATE のプレイ 4 レーン + ドロップレーンの譜面と、`#WAV` ファイル名キーワードに基づくホールド作成ガイド。 |
-| **MOD 制作ガイド** | [pump_it_up_rise.md](docs/guides/pump_it_up_rise.md) | PUMP IT UP RISE（Il2Cpp）5 キー（`16, 11~14`）の譜面と、ファイル名キーワードに基づくホールド作成ガイド。 |
-| **コード解説書** | [code_explanation.md](docs/architecture/code_explanation.md) | ソースファイルごとの役割、構造、コンポーネントの詳細な解説書。 |
-| **品質／課題** | [known_issues.md](docs/issues/known_issues.md) | **残っていること。** まだ残っている課題（ドラッグによるホールド配置など）と実機確認チェックリスト。 |
-| **品質／課題** | [resolved_issues.md](docs/issues/resolved_issues.md) | **解決したこと。** 条件ブロック・キー音ミキシング再生・🎛️ コントロールパネル・🛟 安全機能など、解決した課題の方式とコミットごとの修正記録。 |
-| **品質／課題** | [authoring_time.md](docs/issues/authoring_time.md) | ⚠️ **作成時間の警告。** 作ることはできますが、時間がかかります（Muse Dash 340 ノーツ = 約 4 時間）。実測記録と原因分析、**探している改善候補**。 |
-| **仕様** | [grid_specification.md](docs/specifications/grid_specification.md) | 小節内のグリッド分割ルールと基本動作の仕様。 |
-| **仕様** | [hold_pairing_spec.md](docs/specifications/hold_pairing_spec.md) | 🔗 **ホールドのペアリング。** 判別方式 4 種 × ペアポリシー 5 種、ペアチェッカー、ボディ表示。`Chart.Notes` に触れない非破壊設計と、実装状況・受け入れ条件。 |
-| **仕様** | [game_profiles.md](docs/specifications/game_profiles.md) | 🎮 **ゲームごとの値の統合表。** レーン・キー幅・判別方式・ペアポリシー・検証状態と、実際のゲーム譜面との照合結果。ゲームを追加するときに手を入れるのはここ一か所です。 |
-| **原理** | [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md) | BPM 変更に伴うグリッド・波形の同期の原理。 |
-| **原理** | [video_ogg_principles.md](docs/architecture/video_ogg_principles.md) | 動画・OGG 連携の原理。 |
+| **目次** | [README.md](docs-ja/README.md) | ドキュメント全体のインデックスとディレクトリガイド。 |
+| **作業ガイド** | [beat_sync_workflow.md](docs-ja/guides/beat_sync_workflow.md) | **波形・BPM・再生速度で拍を合わせる手順。** 波形だけではずれが見えないとき、速度を下げて耳で確認します。 |
+| **MOD 制作ガイド** | [sixtar_gate_startrail.md](docs-ja/guides/sixtar_gate_startrail.md) | Sixtar Gate: STARTRAIL（Mono）のカスタム譜面／キー音注入ガイド。 |
+| **MOD 制作ガイド** | [sixtar_gate_stargazer.md](docs-ja/guides/sixtar_gate_stargazer.md) | Sixtar Gate: STARGAZER（Il2Cpp）のメタデータと譜面注入ガイド。 |
+| **MOD 制作ガイド** | [muse_dash.md](docs-ja/guides/muse_dash.md) | Muse Dash（Il2Cpp）のカスタム譜面マッピングと永久保存（Archive）ガイド。 |
+| **MOD 制作ガイド** | [gunvolt_records_cychronicle.md](docs-ja/guides/gunvolt_records_cychronicle.md) | GUNVOLT RECORDS Cychronicle（Mono）の 6 レーン譜面とフリック／フェアリーのガイド。 |
+| **MOD 制作ガイド** | [deflate.md](docs-ja/guides/deflate.md) | DEFLATE のプレイ 4 レーン + ドロップレーンの譜面と、`#WAV` ファイル名キーワードに基づくホールド作成ガイド。 |
+| **MOD 制作ガイド** | [pump_it_up_rise.md](docs-ja/guides/pump_it_up_rise.md) | PUMP IT UP RISE（Il2Cpp）5 キー（`16, 11~14`）の譜面と、ファイル名キーワードに基づくホールド作成ガイド。 |
+| **コード解説書** | [code_explanation.md](docs-ja/architecture/code_explanation.md) | ソースファイルごとの役割、構造、コンポーネントの詳細な解説書。 |
+| **品質／課題** | [known_issues.md](docs-ja/issues/known_issues.md) | **残っていること。** まだ残っている課題（ドラッグによるホールド配置など）と実機確認チェックリスト。 |
+| **品質／課題** | [resolved_issues.md](docs-ja/issues/resolved_issues.md) | **解決したこと。** 条件ブロック・キー音ミキシング再生・🎛️ コントロールパネル・🛟 安全機能など、解決した課題の方式とコミットごとの修正記録。 |
+| **品質／課題** | [authoring_time.md](docs-ja/issues/authoring_time.md) | ⚠️ **作成時間の警告。** 作ることはできますが、時間がかかります（Muse Dash 340 ノーツ = 約 4 時間）。実測記録と原因分析、**探している改善候補**。 |
+| **仕様** | [grid_specification.md](docs-ja/specifications/grid_specification.md) | 小節内のグリッド分割ルールと基本動作の仕様。 |
+| **仕様** | [hold_pairing_spec.md](docs-ja/specifications/hold_pairing_spec.md) | 🔗 **ホールドのペアリング。** 判別方式 4 種 × ペアポリシー 5 種、ペアチェッカー、ボディ表示。`Chart.Notes` に触れない非破壊設計と、実装状況・受け入れ条件。 |
+| **仕様** | [game_profiles.md](docs-ja/specifications/game_profiles.md) | 🎮 **ゲームごとの値の統合表。** レーン・キー幅・判別方式・ペアポリシー・検証状態と、実際のゲーム譜面との照合結果。ゲームを追加するときに手を入れるのはここ一か所です。 |
+| **原理** | [bpm_sync_principles.md](docs-ja/architecture/bpm_sync_principles.md) | BPM 変更に伴うグリッド・波形の同期の原理。 |
+| **原理** | [video_ogg_principles.md](docs-ja/architecture/video_ogg_principles.md) | 動画・OGG 連携の原理。 |

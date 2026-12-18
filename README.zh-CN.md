@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> 本文是韩文 README 的翻译。链接的文档均为韩文。
+> 本文是韩文 README 的翻译。
 
 # rhythm bms editer
 
@@ -8,21 +8,21 @@
 提供 OGG 背景音频波形（Waveform）加载、基于起始点（Onset）分析的网格同步可视化，以及 WAV 键音试听功能。
 
 > [!NOTE]
-> **v0.1.8 版本**：全文件审计，增强对更新的耐受性——修复拖放文件夹时缺少保存确认（导致作业丢失）的问题；用 `Ctrl+O` 打开的谱面会自动关联同一文件夹中的音频和视频（同一音频不再重复解码）；**修复背景音音量连键音一起调低的问题**（背景音改为按采样调节音量）；修复保存时两个非常接近的音符被合并成一个的问题；限制键音路径搜索深度（共 **552 个**单元/冒烟测试 100% 通过）。 → [resolved_issues Q](docs/issues/resolved_issues.md#-q-전체-파일-감사-업데이트-내성-강화-및-v018-릴리즈-2026-11-25)
+> **v0.1.8 版本**：全文件审计，增强对更新的耐受性——修复拖放文件夹时缺少保存确认（导致作业丢失）的问题；用 `Ctrl+O` 打开的谱面会自动关联同一文件夹中的音频和视频（同一音频不再重复解码）；**修复背景音音量连键音一起调低的问题**（背景音改为按采样调节音量）；修复保存时两个非常接近的音符被合并成一个的问题；限制键音路径搜索深度（共 **552 个**单元/冒烟测试 100% 通过）。 → [resolved_issues Q](docs-zh-CN/issues/resolved_issues.md#-q-全文件审计更新耐受性强化与-v018-发布2026-11-25)
 >
-> 之前的 v0.1.7：100 步 **Undo / Redo**，PUMP IT UP RISE 5 键（`16, 11~14`）配置文件，修复 BPM 变更后播放崩溃，WebView2 裁切（25-2），`waveOut` 错误自动恢复 → [resolved_issues P](docs/issues/resolved_issues.md#-p-전체-파일-감사-업데이트-내성-강화-및-v017-릴리즈-2026-11-24)
+> 之前的 v0.1.7：100 步 **Undo / Redo**，PUMP IT UP RISE 5 键（`16, 11~14`）配置文件，修复 BPM 变更后播放崩溃，WebView2 裁切（25-2），`waveOut` 错误自动恢复 → [resolved_issues P](docs-zh-CN/issues/resolved_issues.md#-p-全文件审计更新耐受性强化与-v017-发布2026-11-24)
 
 > [!NOTE]
-> **v0.1.6 版本**：更名为 **rhythm bms editer** 并全面改版应用图标（1024x1024 PNG / 16~256px 多尺寸 ICO）。新增 BGM 与键音独立音量滑块、键音列表中缺失（⚠️）/推测路径（🔍）状态徽章、文件/文件夹拖放以及对话框记住上次文件夹；修复 `#SWITCH`/`#CASE` 分支语句隔离错误；加入 AppData 自动迁移。 → [resolved_issues M](docs/issues/resolved_issues.md#-m-rhythm-bms-editer-리브랜딩-앱-아이콘-재생성-및-전면-감사-버그-수정-2026-11)
+> **v0.1.6 版本**：更名为 **rhythm bms editer** 并全面改版应用图标（1024x1024 PNG / 16~256px 多尺寸 ICO）。新增 BGM 与键音独立音量滑块、键音列表中缺失（⚠️）/推测路径（🔍）状态徽章、文件/文件夹拖放以及对话框记住上次文件夹；修复 `#SWITCH`/`#CASE` 分支语句隔离错误；加入 AppData 自动迁移。 → [resolved_issues M](docs-zh-CN/issues/resolved_issues.md#-m-rhythm-bms-editer-更名应用图标重制及全面审计修复2026-11)
 
 > [!NOTE]
-> **v0.1.5 版本**：播放与编辑安全性紧急补丁（点击停止播放时防止音符被污染 P-1、切换谱面时未停止播放 S-8、停止时停掉键音余音 S-9、在曲目末尾按 Space 时回到开头 P-8、稳定渲染画刷的线程并发），并修复了全面检查中发现的 10 个问题（单行小节号解析错误、土耳其语区域设置下的键错位、搜索窗口的小节范围和隐藏筛选、菜单 Alt 键等）。 → [resolved_issues J](docs/issues/resolved_issues.md#-j-재생-및-편집-안전성-긴급-패치) · [resolved_issues I](docs/issues/resolved_issues.md#-i-2026-10-01-점검에서-찾아-고친-작은-것)
+> **v0.1.5 版本**：播放与编辑安全性紧急补丁（点击停止播放时防止音符被污染 P-1、切换谱面时未停止播放 S-8、停止时停掉键音余音 S-9、在曲目末尾按 Space 时回到开头 P-8、稳定渲染画刷的线程并发），并修复了全面检查中发现的 10 个问题（单行小节号解析错误、土耳其语区域设置下的键错位、搜索窗口的小节范围和隐藏筛选、菜单 Alt 键等）。 → [resolved_issues J](docs-zh-CN/issues/resolved_issues.md#-j-播放与编辑安全性紧急补丁) · [resolved_issues I](docs-zh-CN/issues/resolved_issues.md#-i-2026-10-01-检查中发现并修复的小问题)
 
 > [!NOTE]
 > **v0.1.4 版本**：新增基于游戏配置文件的长按/Gate/Fairy 自动配对，以及在网格上渲染主体（Body）。
 > 根据 `#WAV` 编号或文件名，长条的起点和终点会在网格上连起来绘制，并实时进行配对检查。
 > （※ 但是，由于出现顺序的传播导致制作难度极高，*Muse Dash*（喵斯快跑）已被排除在官方支持范围之外。）
-> 详细规格与验证记录 → **[🎮 游戏配置文件统一表](docs/specifications/game_profiles.md)** · **[🔗 长按配对规格](docs/specifications/hold_pairing_spec.md)**
+> 详细规格与验证记录 → **[🎮 游戏配置文件统一表](docs-zh-CN/specifications/game_profiles.md)** · **[🔗 长按配对规格](docs-zh-CN/specifications/hold_pairing_spec.md)**
 
 
 ---
@@ -87,7 +87,7 @@
    - **保存历史**：由于 `.bak` 只有一份，覆盖前的文件会另外保留，最多保留最近 10 份（见下方第 15 项）。
    - **保留条件块（`#RANDOM`/`#IF`/`#SWITCH`）的分支**：跟踪分支标识符（`BranchId`）和原始行顺序（`Order`），将各分支的音符分开保存。
      块外的行按小节顺序先写，块内的行和控制行按原文顺序写在后面。但是，块内的头部（`#WAV`、`#BPM` 等）会被移到头部区域
-     → [known_issues](docs/issues/known_issues.md#-2026-09-22-점검에서-찾은-것-확인-필요)
+     → [known_issues](docs-zh-CN/issues/known_issues.md#-2026-09-22-检查中发现的问题需确认)
 
 11. **音符搜索/删除/替换**
    - 通过工具栏的 🧰 按钮打开的条件搜索窗口。以非模态方式运行，可以直接在网格上查看结果。
@@ -110,7 +110,7 @@
    - 由于放慢的方式是**降低播放设备的采样率**，背景音的音高也会一起降低。
      键音（`#WAV`）通过单独的混音器输出，因此会以**原速度、原音高**发声。
    - 用 **🔊 키음 소리 켜짐（键音开）/ 🔇 끄기（关）** 开关，可以只保留 BGM 来听。
-   - 详细的使用步骤见[节拍对齐作业指南](docs/guides/beat_sync_workflow.md)。
+   - 详细的使用步骤见[节拍对齐作业指南](docs-zh-CN/guides/beat_sync_workflow.md)。
    - **音频偏移（-200 ~ +200ms）与 ⚡ 偏移自动对齐**：只移动波形、起始点和播放光标，网格和音符保持不变。会自动找出起始点与 16 分网格最吻合的值。
      保存后会以 `#BMSEDITER_OFFSET` 保留，但**游戏不会读取这个头部**，如果要让游戏也对齐，请裁剪音频。
    - **键音精确预约**：键音混音器以设备的播放位置（`waveOutGetPosition`）为基准，按采样精度提前 0.25 秒预约（实测延迟约 0.9ms）。
@@ -127,7 +127,7 @@
    - 即使出现意外错误，应用也不会退出。它会当场紧急保存，然后询问 [계속 작업]（继续作业）/ [끄기]（退出）。
    - 每次 [저장]（保存）时，都会把覆盖前的文件保留为**保存历史**（每个文档保留最近 10 份）。
    - 所有文件都位于 `%LocalAppData%` 下的 `rhythm bms editer` 文件夹（`recovery` · `logs`）中，可通过**文件菜单 → [자동 저장·오류 기록 폴더 열기]（打开自动保存·错误记录文件夹）**直接打开。快照以原曲目文件夹为基准记录路径，复制到曲目文件夹中即可直接打开。
-   - 详细行为：[resolved_issues G. 安全机制](docs/issues/resolved_issues.md#-g-안전장치) · 局限：[known_issues 🛟 安全机制的局限](docs/issues/known_issues.md#-안전장치의-한계)
+   - 详细行为：[resolved_issues G. 安全机制](docs-zh-CN/issues/resolved_issues.md#-g-安全机制) · 局限：[known_issues 🛟 安全机制的局限](docs-zh-CN/issues/known_issues.md#-安全机制的局限)
 
 16. **🔁 区间循环（A-B）播放**
    - 省去每次检查几个小节都要拖动倒回的来回操作。到达区间终点（B）时会回到起点（A），不停顿地继续播放。
@@ -206,24 +206,24 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
 
 ## 📖 文档 (Documents)
 
-全部文档的概要和目录请见 **[docs/README.md](docs/README.md)**。
+全部文档的概要和目录请见 **[docs-zh-CN/README.md](docs-zh-CN/README.md)**。
 
 | 分类 | 文档 | 内容 |
 |------|------|------|
-| **目录** | [README.md](docs/README.md) | 全部文档的索引和目录指南。 |
-| **作业指南** | [beat_sync_workflow.md](docs/guides/beat_sync_workflow.md) | **借助波形、BPM 和播放倍速对齐节拍的步骤。** 仅凭波形看不出偏差时，降低倍速用耳朵确认。 |
-| **模组制作指南** | [sixtar_gate_startrail.md](docs/guides/sixtar_gate_startrail.md) | Sixtar Gate: STARTRAIL（Mono）自制谱面/键音注入指南。 |
-| **模组制作指南** | [sixtar_gate_stargazer.md](docs/guides/sixtar_gate_stargazer.md) | Sixtar Gate: STARGAZER（Il2Cpp）元数据与谱面注入指南。 |
-| **模组制作指南** | [muse_dash.md](docs/guides/muse_dash.md) | Muse Dash（Il2Cpp）自制谱面映射与永久保存（Archive）指南。 |
-| **模组制作指南** | [gunvolt_records_cychronicle.md](docs/guides/gunvolt_records_cychronicle.md) | GUNVOLT RECORDS Cychronicle（Mono）6 轨道谱面与 Flick/Fairy 指南。 |
-| **模组制作指南** | [deflate.md](docs/guides/deflate.md) | DEFLATE 4 条游玩轨道 + 掉落轨道的谱面，以及基于 `#WAV` 文件名关键词编写长按的指南。 |
-| **模组制作指南** | [pump_it_up_rise.md](docs/guides/pump_it_up_rise.md) | PUMP IT UP RISE（Il2Cpp）5 键（`16, 11~14`）谱面，以及基于文件名关键词编写长按的指南。 |
-| **代码说明** | [code_explanation.md](docs/architecture/code_explanation.md) | 各源文件的作用、结构和组件的详细说明。 |
-| **质量/问题** | [known_issues.md](docs/issues/known_issues.md) | **尚未完成的事项。** 仍未解决的课题（通过拖动放置长按等）和实机确认清单。 |
-| **质量/问题** | [resolved_issues.md](docs/issues/resolved_issues.md) | **已解决的事项。** 条件块、键音混音播放、🎛️ 控制面板、🛟 安全机制等已解决课题的处理方式，以及按提交记录的修复记录。 |
-| **质量/问题** | [authoring_time.md](docs/issues/authoring_time.md) | ⚠️ **制作耗时警告。** 能做出来，但很费时间（Muse Dash 340 个音符 = 约 4 小时）。实测记录、原因分析以及**正在寻找的改进方案**。 |
-| **规格** | [grid_specification.md](docs/specifications/grid_specification.md) | 小节内网格细分规则与基本行为规格。 |
-| **规格** | [hold_pairing_spec.md](docs/specifications/hold_pairing_spec.md) | 🔗 **长按配对。** 4 种判别方式 × 5 种配对策略、配对检查器、主体显示。不改动 `Chart.Notes` 的非破坏性设计，以及实现进度和验收条件。 |
-| **规格** | [game_profiles.md](docs/specifications/game_profiles.md) | 🎮 **各游戏数值统一表。** 轨道、键宽、判别方式、配对策略、验证状态，以及与实际游戏谱面的对照结果。添加游戏时只需修改这一处。 |
-| **原理** | [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md) | BPM 变化时网格与波形的同步原理。 |
-| **原理** | [video_ogg_principles.md](docs/architecture/video_ogg_principles.md) | 视频与 OGG 联动的原理。 |
+| **目录** | [README.md](docs-zh-CN/README.md) | 全部文档的索引和目录指南。 |
+| **作业指南** | [beat_sync_workflow.md](docs-zh-CN/guides/beat_sync_workflow.md) | **借助波形、BPM 和播放倍速对齐节拍的步骤。** 仅凭波形看不出偏差时，降低倍速用耳朵确认。 |
+| **模组制作指南** | [sixtar_gate_startrail.md](docs-zh-CN/guides/sixtar_gate_startrail.md) | Sixtar Gate: STARTRAIL（Mono）自制谱面/键音注入指南。 |
+| **模组制作指南** | [sixtar_gate_stargazer.md](docs-zh-CN/guides/sixtar_gate_stargazer.md) | Sixtar Gate: STARGAZER（Il2Cpp）元数据与谱面注入指南。 |
+| **模组制作指南** | [muse_dash.md](docs-zh-CN/guides/muse_dash.md) | Muse Dash（Il2Cpp）自制谱面映射与永久保存（Archive）指南。 |
+| **模组制作指南** | [gunvolt_records_cychronicle.md](docs-zh-CN/guides/gunvolt_records_cychronicle.md) | GUNVOLT RECORDS Cychronicle（Mono）6 轨道谱面与 Flick/Fairy 指南。 |
+| **模组制作指南** | [deflate.md](docs-zh-CN/guides/deflate.md) | DEFLATE 4 条游玩轨道 + 掉落轨道的谱面，以及基于 `#WAV` 文件名关键词编写长按的指南。 |
+| **模组制作指南** | [pump_it_up_rise.md](docs-zh-CN/guides/pump_it_up_rise.md) | PUMP IT UP RISE（Il2Cpp）5 键（`16, 11~14`）谱面，以及基于文件名关键词编写长按的指南。 |
+| **代码说明** | [code_explanation.md](docs-zh-CN/architecture/code_explanation.md) | 各源文件的作用、结构和组件的详细说明。 |
+| **质量/问题** | [known_issues.md](docs-zh-CN/issues/known_issues.md) | **尚未完成的事项。** 仍未解决的课题（通过拖动放置长按等）和实机确认清单。 |
+| **质量/问题** | [resolved_issues.md](docs-zh-CN/issues/resolved_issues.md) | **已解决的事项。** 条件块、键音混音播放、🎛️ 控制面板、🛟 安全机制等已解决课题的处理方式，以及按提交记录的修复记录。 |
+| **质量/问题** | [authoring_time.md](docs-zh-CN/issues/authoring_time.md) | ⚠️ **制作耗时警告。** 能做出来，但很费时间（Muse Dash 340 个音符 = 约 4 小时）。实测记录、原因分析以及**正在寻找的改进方案**。 |
+| **规格** | [grid_specification.md](docs-zh-CN/specifications/grid_specification.md) | 小节内网格细分规则与基本行为规格。 |
+| **规格** | [hold_pairing_spec.md](docs-zh-CN/specifications/hold_pairing_spec.md) | 🔗 **长按配对。** 4 种判别方式 × 5 种配对策略、配对检查器、主体显示。不改动 `Chart.Notes` 的非破坏性设计，以及实现进度和验收条件。 |
+| **规格** | [game_profiles.md](docs-zh-CN/specifications/game_profiles.md) | 🎮 **各游戏数值统一表。** 轨道、键宽、判别方式、配对策略、验证状态，以及与实际游戏谱面的对照结果。添加游戏时只需修改这一处。 |
+| **原理** | [bpm_sync_principles.md](docs-zh-CN/architecture/bpm_sync_principles.md) | BPM 变化时网格与波形的同步原理。 |
+| **原理** | [video_ogg_principles.md](docs-zh-CN/architecture/video_ogg_principles.md) | 视频与 OGG 联动的原理。 |

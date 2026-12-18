@@ -1,3 +1,5 @@
+[한국어](../../docs/guides/beat_sync_workflow.md) · [English](../../docs-en/guides/beat_sync_workflow.md) · [日本語](../../docs-ja/guides/beat_sync_workflow.md) · [简体中文](../../docs-zh-CN/guides/beat_sync_workflow.md)
+
 # 박자 맞추기 작업 가이드 (파형 · BPM · 재생 배속)
 
 파형을 띄워 놓고 마디선이 곡의 박과 겹치도록 맞추는 일에 대한 가이드입니다.

@@ -1,3 +1,5 @@
+[한국어](../../docs/guides/deflate.md) · [English](../../docs-en/guides/deflate.md) · [日本語](../../docs-ja/guides/deflate.md) · [简体中文](../../docs-zh-CN/guides/deflate.md)
+
 # DEFLATE BMS 작성 및 연동 가이드
 
 이 문서는 모드 프로젝트 `DEFLATE custom chart`(이 저장소 밖의 별도 저장소)의 `Core/Bms/BmsParser.cs`, `Core/Bms/BmsLaneMapper.cs`, 그리고 `docs/bms_mapping_spec.md` 명세를 바탕으로, **DEFLATE에 주입할 커스텀 BMS 채보 작성 규칙**을 안내합니다.

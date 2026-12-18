@@ -1,3 +1,5 @@
+[한국어](../../docs/guides/gunvolt_records_cychronicle.md) · [English](../../docs-en/guides/gunvolt_records_cychronicle.md) · [日本語](../../docs-ja/guides/gunvolt_records_cychronicle.md) · [简体中文](../../docs-zh-CN/guides/gunvolt_records_cychronicle.md)
+
 # 건볼트 레코즈 사이크로니클 (GRC2) BMS 작성 및 연동 가이드
 
 이 문서는 모드 프로젝트 `GRC2`(이 저장소 밖의 별도 저장소)의 `GRC2/Parsers/BmsNoteDataParser.cs`, `Converters/BmsNoteConverter.cs`, `GRC 리드미/bms/BMS_파싱_및_변환_로직_가이드.md` 구현 사양을 바탕으로, **건볼트 레코즈 사이크로니클(GUNVOLT RECORDS Cychronicle, Mono 기반)에 주입할 커스텀 BMS 채보 작성 규칙**을 안내합니다.

@@ -1,3 +1,5 @@
+[한국어](../../docs/issues/resolved_issues.md) · [English](../../docs-en/issues/resolved_issues.md) · [日本語](../../docs-ja/issues/resolved_issues.md) · [简体中文](../../docs-zh-CN/issues/resolved_issues.md)
+
 # BMS Editor - 해결된 문제와 고친 기록 (Resolved Issues)
 
 [known_issues.md](known_issues.md) 에서 **해결이 끝난 과제**, 고친 방식, **커밋별 고친 기록**을 옮겨 둔 문서입니다.

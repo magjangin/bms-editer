@@ -1,3 +1,5 @@
+[한국어](../../docs/guides/sixtar_gate_stargazer.md) · [English](../../docs-en/guides/sixtar_gate_stargazer.md) · [日本語](../../docs-ja/guides/sixtar_gate_stargazer.md) · [简体中文](../../docs-zh-CN/guides/sixtar_gate_stargazer.md)
+
 # 식스타 게이트: 스타게이저 (STARGAZER) BMS 작성 및 연동 가이드
 
 이 문서는 모드 프로젝트 `STARGAZER custom chart`(이 저장소 밖의 별도 저장소)의 `src/Bms/BmsChart.cs`, `HookNoteProbes.BmsInject.cs`, 그리고 `docs/REFERENCE_BMS_CONVERSION.md` 명세를 바탕으로, **스타게이저에 주입할 BMS 차트 작성 규칙**을 안내합니다.

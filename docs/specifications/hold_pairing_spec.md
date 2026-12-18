@@ -1,3 +1,5 @@
+[한국어](../../docs/specifications/hold_pairing_spec.md) · [English](../../docs-en/specifications/hold_pairing_spec.md) · [日本語](../../docs-ja/specifications/hold_pairing_spec.md) · [简体中文](../../docs-zh-CN/specifications/hold_pairing_spec.md)
+
 # 🔗 홀드 짝 맞추기 — 감지 · 검사 · 표시 사양
 
 > [!NOTE]

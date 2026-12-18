@@ -1,3 +1,5 @@
+[한국어](../../docs/specifications/game_profiles.md) · [English](../../docs-en/specifications/game_profiles.md) · [日本語](../../docs-ja/specifications/game_profiles.md) · [简体中文](../../docs-zh-CN/specifications/game_profiles.md)
+
 # 🎮 게임 프로파일 — 게임별 값 한 곳
 
 > [!NOTE]
