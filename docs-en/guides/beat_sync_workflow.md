@@ -106,6 +106,7 @@ Adjusting BPM here would fix the start while breaking the end—**do not touch B
 **First measure how far it is shifted.** Use the **"Audio Offset"** slider (-200 to +200ms) and the
 **[⚡ Auto-fit Offset]** button on the right panel ([see note below](#-note-audio-offset-applies-only-to-the-editor-screen)).
 Auto-fit finds the shift where detected onsets snap best to the 16th-note grid—that value is your audio offset.
+If auto-fit or the file's `#BMSEDITER_OFFSET` goes beyond ±200ms, the slider stays at its end while the real value is shown in the number next to it and is kept when you save.
 
 > [!WARNING]
 > **Offset applies only to the editor screen.** Saving writes `#BMSEDITER_OFFSET`, **which games do not read.**

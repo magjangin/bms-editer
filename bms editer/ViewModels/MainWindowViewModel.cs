@@ -109,6 +109,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             if (SetProperty(ref _audioOffsetMs, safe))
             {
                 OnPropertyChanged(nameof(AudioOffsetSeconds));
+                OnPropertyChanged(nameof(AudioOffsetSliderMs));
                 OnPropertyChanged(nameof(PlaybackCursorRatio));
                 Chart.Header.AudioOffsetMs = safe;
                 MarkDirty();
@@ -118,6 +119,27 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public double AudioOffsetSeconds => AudioOffsetMs / 1000.0;
+
+    // 화면의 오프셋 슬라이더 범위(ms). 실제 값(AudioOffsetMs)은 ±60초까지 받는다.
+    public const double AudioOffsetSliderLimitMs = 200.0;
+
+    // 오프셋 슬라이더가 묶이는 값. 슬라이더 범위 안으로 잘라서 보여 준다.
+    //
+    // 예전에는 슬라이더가 AudioOffsetMs 에 바로 묶여 있었다. 슬라이더는 범위 밖 값을 끝으로 잘라 **바인딩으로 되돌려 쓰므로**,
+    // 뷰어가 내보낸 `#BMSEDITER_OFFSET 350` 차트나 느린 곡에서 자동 맞춤이 고른 250ms 가 창에 묶이는 순간 200 으로 바뀌고
+    // 고친 것으로 표시됐다. 저장하면 원래 오프셋이 사라졌다. 이제 슬라이더가 잘라 되돌려 쓴 값(지금 값을 자른 것과 같다)은
+    // 무시하고, 사용자가 슬라이더를 실제로 움직였을 때만 오프셋을 바꾼다.
+    public double AudioOffsetSliderMs
+    {
+        get => Math.Clamp(AudioOffsetMs, -AudioOffsetSliderLimitMs, AudioOffsetSliderLimitMs);
+        set
+        {
+            if (!double.IsFinite(value) || value == AudioOffsetSliderMs)
+                return;
+
+            AudioOffsetMs = value;
+        }
+    }
 
     public double PlaybackCursorRatio
     {

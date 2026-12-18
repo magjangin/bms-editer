@@ -40,6 +40,13 @@ public static class BmsWriter
 
         AppendIfPresent(sb, "#PLAYLEVEL", level);
 
+        // 사용자가 고른 게임 프로파일만 적는다. 경로로 추정한 프로파일은 Header 에 들어오지 않는다.
+        if (!string.IsNullOrWhiteSpace(chart.Header.ProfileId))
+            sb.Append("#BMSEDITER_PROFILE ").AppendLine(chart.Header.ProfileId);
+
+        // 오프셋은 프로파일 바로 아래에 쓴다. 함께 쓰는 뷰어 앱이 내보내는 순서와 같아서,
+        // 뷰어가 내보낸 차트를 열었다 저장해도 두 줄이 자리를 바꾸지 않는다.
+        //
         // 0 은 보통 쓰지 않는다. 다만 갈래 안에 오프셋 줄이 있으면 0 이라도 블록 밖에 적는다.
         // 블록 밖 값이 없으면 열 때 첫 갈래의 값이 대표값이 되어서, 0 을 생략하면 저장하고 다시 열 때
         // 갈래 안의 값(예: 46.7)으로 바뀌었다. 화면에서 0 으로 고친 값도 같은 이유로 되돌아갔다.
@@ -47,10 +54,6 @@ public static class BmsWriter
         var hasOffset = double.IsFinite(offset) && Math.Abs(offset) > 1e-4;
         if (hasOffset || HasConditionalHeader(chart, BmsParser.IsAudioOffsetHeader))
             sb.Append("#BMSEDITER_OFFSET ").AppendLine((hasOffset ? offset : 0).ToString("0.####", CultureInfo.InvariantCulture));
-
-        // 사용자가 고른 게임 프로파일만 적는다. 경로로 추정한 프로파일은 Header 에 들어오지 않는다.
-        if (!string.IsNullOrWhiteSpace(chart.Header.ProfileId))
-            sb.Append("#BMSEDITER_PROFILE ").AppendLine(chart.Header.ProfileId);
 
         // 에디터가 다루지 않는 헤더(#TOTAL, #STAGEFILE, #BPMxx, #STOPxx, #BMPxx 등)를
         // 읽어들인 원문 그대로 되돌려 놓는다. 없으면 저장할 때마다 사라진다.
