@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> This is a translation of the Korean README. Linked documents are written in Korean.
+> This is a translation of the Korean README.
 
 # rhythm bms editer
 
@@ -8,21 +8,21 @@ A rhythm game chart editor built on **Avalonia UI** that lets you view and edit 
 It provides OGG background audio waveform loading, grid sync visualization based on onset analysis, and WAV keysound preview.
 
 > [!NOTE]
-> **v0.1.8 release**: Full file audit and stronger update resilience — fixed a missing save confirmation when dragging and dropping a folder (lost work), charts opened with `Ctrl+O` now automatically link the audio and video in the same folder (the same audio is not decoded again), **fixed the background music volume also lowering keysounds** (background music now uses per-sample volume), fixed two very close notes being merged into one on save, and limited the keysound path search depth (all **552** unit/smoke tests pass, 100%). → [resolved_issues Q](docs/issues/resolved_issues.md#-q-전체-파일-감사-업데이트-내성-강화-및-v018-릴리즈-2026-11-25)
+> **v0.1.8 release**: Full file audit and stronger update resilience — fixed a missing save confirmation when dragging and dropping a folder (lost work), charts opened with `Ctrl+O` now automatically link the audio and video in the same folder (the same audio is not decoded again), **fixed the background music volume also lowering keysounds** (background music now uses per-sample volume), fixed two very close notes being merged into one on save, and limited the keysound path search depth (all **552** unit/smoke tests pass, 100%). → [resolved_issues Q](docs-en/issues/resolved_issues.md#-q-full-file-audit-update-resilience--v018-release-2026-11-25)
 >
-> Previous v0.1.7: 100-step **Undo / Redo**, PUMP IT UP RISE 5-key (`16, 11~14`) profile, fixed a playback crash after a BPM change, WebView2 clipping (25-2), automatic recovery from `waveOut` errors → [resolved_issues P](docs/issues/resolved_issues.md#-p-전체-파일-감사-업데이트-내성-강화-및-v017-릴리즈-2026-11-24)
+> Previous v0.1.7: 100-step **Undo / Redo**, PUMP IT UP RISE 5-key (`16, 11~14`) profile, fixed a playback crash after a BPM change, WebView2 clipping (25-2), automatic recovery from `waveOut` errors → [resolved_issues P](docs-en/issues/resolved_issues.md#-p-full-file-audit-update-resilience--v017-release-2026-11-24)
 
 > [!NOTE]
-> **v0.1.6 release**: Rebranded as **rhythm bms editer** with a fully redesigned app icon (1024x1024 PNG / 16–256px multi-size ICO). Added separate volume sliders for BGM and keysounds, status badges in the keysound list for missing (⚠️) and guessed paths (🔍), file/folder drag and drop, and remembering the last folder in dialogs; fixed a `#SWITCH`/`#CASE` branch isolation bug; added automatic AppData migration. → [resolved_issues M](docs/issues/resolved_issues.md#-m-rhythm-bms-editer-리브랜딩-앱-아이콘-재생성-및-전면-감사-버그-수정-2026-11)
+> **v0.1.6 release**: Rebranded as **rhythm bms editer** with a fully redesigned app icon (1024x1024 PNG / 16–256px multi-size ICO). Added separate volume sliders for BGM and keysounds, status badges in the keysound list for missing (⚠️) and guessed paths (🔍), file/folder drag and drop, and remembering the last folder in dialogs; fixed a `#SWITCH`/`#CASE` branch isolation bug; added automatic AppData migration. → [resolved_issues M](docs-en/issues/resolved_issues.md#-m-rhythm-bms-editer-rebranding-app-icon-redesign--full-audit-bug-fixes-2026-11)
 
 > [!NOTE]
-> **v0.1.5 release**: An urgent playback and editing safety patch (preventing note corruption when clicking to stop playback P-1, playback not stopping when switching charts S-8, stopping keysound tails on stop S-9, returning to the start when pressing Space at the end of a song P-8, stabilizing render brush thread concurrency), plus 10 fixes found in a full review (a parsing error for measure numbers on a single line, key mismatches under the Turkish culture, the measure range and hide filters in the search window, menu Alt keys, and more). → [resolved_issues J](docs/issues/resolved_issues.md#-j-재생-및-편집-안전성-긴급-패치) · [resolved_issues I](docs/issues/resolved_issues.md#-i-2026-10-01-점검에서-찾아-고친-작은-것)
+> **v0.1.5 release**: An urgent playback and editing safety patch (preventing note corruption when clicking to stop playback P-1, playback not stopping when switching charts S-8, stopping keysound tails on stop S-9, returning to the start when pressing Space at the end of a song P-8, stabilizing render brush thread concurrency), plus 10 fixes found in a full review (a parsing error for measure numbers on a single line, key mismatches under the Turkish culture, the measure range and hide filters in the search window, menu Alt keys, and more). → [resolved_issues J](docs-en/issues/resolved_issues.md#-j-urgent-playback--editing-safety-patch) · [resolved_issues I](docs-en/issues/resolved_issues.md#-i-small-issues-found-and-fixed-in-the-2026-10-01-inspection)
 
 > [!NOTE]
 > **v0.1.4 release**: Added profile-based automatic pairing of holds/gates/fairies per game, and rendering of their body on the grid.
 > Based on the `#WAV` number or file name, the start and end of a long note are drawn connected on the grid, and pair checks run in real time.
 > (※ However, *Muse Dash*, where propagation by order of appearance makes the work extremely difficult, has been excluded from official support.)
-> Detailed specifications and verification history → **[🎮 Single game profile table](docs/specifications/game_profiles.md)** · **[🔗 Hold pairing specification](docs/specifications/hold_pairing_spec.md)**
+> Detailed specifications and verification history → **[🎮 Single game profile table](docs-en/specifications/game_profiles.md)** · **[🔗 Hold pairing specification](docs-en/specifications/hold_pairing_spec.md)**
 
 
 ---
@@ -87,7 +87,7 @@ It provides OGG background audio waveform loading, grid sync visualization based
    - **Save history**: since there is only one `.bak`, the file just before it is overwritten is also kept separately, up to the 10 most recent copies (see item 15 below).
    - **Branch preservation for conditional blocks (`#RANDOM`/`#IF`/`#SWITCH`)**: the branch identifier (`BranchId`) and the original line order (`Order`) are tracked so that notes are saved separately per branch.
      Lines outside blocks are written first in measure order, then lines inside blocks and control lines are written after them in their original order. However, headers inside blocks (`#WAV`, `#BPM`, etc.) are moved to the header area
-     → [known_issues](docs/issues/known_issues.md#-2026-09-22-점검에서-찾은-것-확인-필요)
+     → [known_issues](docs-en/issues/known_issues.md#-findings-from-the-2026-09-22-inspection-needs-confirmation)
 
 11. **Note search/delete/replace**
    - A conditional search window opened with the 🧰 button on the toolbar. It is modeless, so you can see the results directly on the grid.
@@ -110,7 +110,7 @@ It provides OGG background audio waveform loading, grid sync visualization based
    - Because it slows down by **lowering the sample rate of the playback device**, the background music also drops in pitch.
      Keysounds (`#WAV`) go out through a separate mixer, so they play at **their original speed and original pitch**.
    - With the **🔊 키음 소리 켜짐 (Keysounds on) / 🔇 끄기 (Off)** toggle, you can listen with only the BGM left.
-   - The step-by-step procedure is in the [beat sync workflow guide](docs/guides/beat_sync_workflow.md).
+   - The step-by-step procedure is in the [beat sync workflow guide](docs-en/guides/beat_sync_workflow.md).
    - **Audio offset (-200 – +200ms) and ⚡ automatic offset fitting**: shifts only the waveform, onsets and playback cursor, and leaves the grid and notes as they are. It automatically finds the value at which the onsets fit the 16th-note grid best.
      When saved, it is kept as `#BMSEDITER_OFFSET`, but **games do not read this header**, so to align the game as well, trim the audio.
    - **Precise keysound scheduling**: the keysound mixer schedules samples 0.25 seconds ahead, at sample accuracy, based on the device's playback position (`waveOutGetPosition`) (measured latency about 0.9ms).
@@ -127,7 +127,7 @@ It provides OGG background audio waveform loading, grid sync visualization based
    - Even when an unexpected error occurs, the app does not shut down. It makes an emergency save on the spot and then asks [계속 작업] (Continue working) / [끄기] (Quit).
    - Every time you press [저장] (Save), the file just before it is overwritten is kept as **save history** (the 10 most recent copies per document).
    - All files are in the `rhythm bms editer` folder (`recovery` · `logs`) under `%LocalAppData%`, and can be opened directly from **File menu → [자동 저장·오류 기록 폴더 열기] (Open autosave & error log folder)**. Snapshots record paths relative to the original song folder, so if you copy one into the song folder it opens as is.
-   - Detailed behavior: [resolved_issues G. Safeguards](docs/issues/resolved_issues.md#-g-안전장치) · Limitations: [known_issues 🛟 Limits of the safeguards](docs/issues/known_issues.md#-안전장치의-한계)
+   - Detailed behavior: [resolved_issues G. Safeguards](docs-en/issues/resolved_issues.md#-g-safeguards) · Limitations: [known_issues 🛟 Limits of the safeguards](docs-en/issues/known_issues.md#-limits-of-the-safeguards)
 
 16. **🔁 A-B loop playback**
    - Removes the back-and-forth of scrubbing back every time you review a few measures. When playback reaches the loop end (B), it returns to the start (A) and keeps playing without stopping.
@@ -206,24 +206,24 @@ Do not add the flags directly on the command line — in particular, if you leav
 
 ## 📖 Documents
 
-An overview and table of contents of all documents can be found in **[docs/README.md](docs/README.md)**.
+An overview and table of contents of all documents can be found in **[docs-en/README.md](docs-en/README.md)**.
 
 | Category | Document | Contents |
 |------|------|------|
-| **Index** | [README.md](docs/README.md) | Index of all documents and directory guide. |
-| **Workflow guide** | [beat_sync_workflow.md](docs/guides/beat_sync_workflow.md) | **The procedure for syncing beats using the waveform, BPM and playback speed.** When the offset cannot be seen from the waveform alone, lower the speed and check by ear. |
-| **Modding guide** | [sixtar_gate_startrail.md](docs/guides/sixtar_gate_startrail.md) | Custom chart/keysound injection guide for Sixtar Gate: STARTRAIL (Mono). |
-| **Modding guide** | [sixtar_gate_stargazer.md](docs/guides/sixtar_gate_stargazer.md) | Metadata and chart injection guide for Sixtar Gate: STARGAZER (Il2Cpp). |
-| **Modding guide** | [muse_dash.md](docs/guides/muse_dash.md) | Custom chart mapping and permanent preservation (Archive) guide for Muse Dash (Il2Cpp). |
-| **Modding guide** | [gunvolt_records_cychronicle.md](docs/guides/gunvolt_records_cychronicle.md) | 6-lane chart and flick/fairy guide for GUNVOLT RECORDS Cychronicle (Mono). |
-| **Modding guide** | [deflate.md](docs/guides/deflate.md) | Guide to DEFLATE charts with 4 play lanes + a drop lane, and to writing holds based on `#WAV` file name keywords. |
-| **Modding guide** | [pump_it_up_rise.md](docs/guides/pump_it_up_rise.md) | Guide to PUMP IT UP RISE (Il2Cpp) 5-key (`16, 11~14`) charts and to writing holds based on file name keywords. |
-| **Code reference** | [code_explanation.md](docs/architecture/code_explanation.md) | Detailed description of each source file's role, structure and components. |
-| **Quality/issues** | [known_issues.md](docs/issues/known_issues.md) | **What remains.** Tasks still left (placing holds by dragging, etc.) and a checklist for verification in the real games. |
-| **Quality/issues** | [resolved_issues.md](docs/issues/resolved_issues.md) | **What has been solved.** How solved tasks such as conditional blocks, keysound mixing playback, the 🎛️ control panel and the 🛟 safeguards were handled, and a per-commit record of fixes. |
-| **Quality/issues** | [authoring_time.md](docs/issues/authoring_time.md) | ⚠️ **Authoring time warning.** Charts can be made, but it takes a long time (Muse Dash, 340 notes = about 4 hours). Measured records, cause analysis, and **improvement candidates we are looking for**. |
-| **Specifications** | [grid_specification.md](docs/specifications/grid_specification.md) | Grid subdivision rules within a measure and basic behavior specification. |
-| **Specifications** | [hold_pairing_spec.md](docs/specifications/hold_pairing_spec.md) | 🔗 **Hold pairing.** 4 detection methods × 5 pairing policies, the pair checker, and body display. The non-destructive design that never touches `Chart.Notes`, implementation status and acceptance criteria. |
-| **Specifications** | [game_profiles.md](docs/specifications/game_profiles.md) | 🎮 **Single table of per-game values.** Lanes, key widths, detection methods, pairing policies, verification status, and results of comparison against real game charts. When adding a game, this is the one place to change. |
-| **Principles** | [bpm_sync_principles.md](docs/architecture/bpm_sync_principles.md) | How the grid and waveform stay in sync with BPM changes. |
-| **Principles** | [video_ogg_principles.md](docs/architecture/video_ogg_principles.md) | How video and OGG are linked. |
+| **Index** | [README.md](docs-en/README.md) | Index of all documents and directory guide. |
+| **Workflow guide** | [beat_sync_workflow.md](docs-en/guides/beat_sync_workflow.md) | **The procedure for syncing beats using the waveform, BPM and playback speed.** When the offset cannot be seen from the waveform alone, lower the speed and check by ear. |
+| **Modding guide** | [sixtar_gate_startrail.md](docs-en/guides/sixtar_gate_startrail.md) | Custom chart/keysound injection guide for Sixtar Gate: STARTRAIL (Mono). |
+| **Modding guide** | [sixtar_gate_stargazer.md](docs-en/guides/sixtar_gate_stargazer.md) | Metadata and chart injection guide for Sixtar Gate: STARGAZER (Il2Cpp). |
+| **Modding guide** | [muse_dash.md](docs-en/guides/muse_dash.md) | Custom chart mapping and permanent preservation (Archive) guide for Muse Dash (Il2Cpp). |
+| **Modding guide** | [gunvolt_records_cychronicle.md](docs-en/guides/gunvolt_records_cychronicle.md) | 6-lane chart and flick/fairy guide for GUNVOLT RECORDS Cychronicle (Mono). |
+| **Modding guide** | [deflate.md](docs-en/guides/deflate.md) | Guide to DEFLATE charts with 4 play lanes + a drop lane, and to writing holds based on `#WAV` file name keywords. |
+| **Modding guide** | [pump_it_up_rise.md](docs-en/guides/pump_it_up_rise.md) | Guide to PUMP IT UP RISE (Il2Cpp) 5-key (`16, 11~14`) charts and to writing holds based on file name keywords. |
+| **Code reference** | [code_explanation.md](docs-en/architecture/code_explanation.md) | Detailed description of each source file's role, structure and components. |
+| **Quality/issues** | [known_issues.md](docs-en/issues/known_issues.md) | **What remains.** Tasks still left (placing holds by dragging, etc.) and a checklist for verification in the real games. |
+| **Quality/issues** | [resolved_issues.md](docs-en/issues/resolved_issues.md) | **What has been solved.** How solved tasks such as conditional blocks, keysound mixing playback, the 🎛️ control panel and the 🛟 safeguards were handled, and a per-commit record of fixes. |
+| **Quality/issues** | [authoring_time.md](docs-en/issues/authoring_time.md) | ⚠️ **Authoring time warning.** Charts can be made, but it takes a long time (Muse Dash, 340 notes = about 4 hours). Measured records, cause analysis, and **improvement candidates we are looking for**. |
+| **Specifications** | [grid_specification.md](docs-en/specifications/grid_specification.md) | Grid subdivision rules within a measure and basic behavior specification. |
+| **Specifications** | [hold_pairing_spec.md](docs-en/specifications/hold_pairing_spec.md) | 🔗 **Hold pairing.** 4 detection methods × 5 pairing policies, the pair checker, and body display. The non-destructive design that never touches `Chart.Notes`, implementation status and acceptance criteria. |
+| **Specifications** | [game_profiles.md](docs-en/specifications/game_profiles.md) | 🎮 **Single table of per-game values.** Lanes, key widths, detection methods, pairing policies, verification status, and results of comparison against real game charts. When adding a game, this is the one place to change. |
+| **Principles** | [bpm_sync_principles.md](docs-en/architecture/bpm_sync_principles.md) | How the grid and waveform stay in sync with BPM changes. |
+| **Principles** | [video_ogg_principles.md](docs-en/architecture/video_ogg_principles.md) | How video and OGG are linked. |

@@ -1,3 +1,5 @@
+[한국어](../../docs/guides/pump_it_up_rise.md) · [English](../../docs-en/guides/pump_it_up_rise.md) · [日本語](../../docs-ja/guides/pump_it_up_rise.md) · [简体中文](../../docs-zh-CN/guides/pump_it_up_rise.md)
+
 # PUMP IT UP RISE BMS 작성 및 연동 가이드
 
 이 문서는 모드 프로젝트 `PUMP IT UP RISE-unity-il2cpp`(이 저장소 밖의 별도 저장소)의 `mod/PIURiseCustom/CustomChartParsers.cs`와 `CustomPackManager.cs` 구현을 바탕으로, **PUMP IT UP RISE에 주입할 커스텀 BMS 채보 작성 규칙**을 안내합니다.

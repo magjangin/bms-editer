@@ -1,3 +1,5 @@
+[한국어](../../docs/architecture/performance_measurements.md) · [English](../../docs-en/architecture/performance_measurements.md) · [日本語](../../docs-ja/architecture/performance_measurements.md) · [简体中文](../../docs-zh-CN/architecture/performance_measurements.md)
+
 # ⏱️ 성능 실측 기록 (Performance Measurements)
 
 "빠르게 바꿨다"는 변경이 실제로 빨라졌는지 잰 기록입니다. 측정 없이 넣은 최적화 중 하나(v0.2.25 재생 노트 정렬)는

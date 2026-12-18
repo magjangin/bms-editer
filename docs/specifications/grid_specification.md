@@ -1,3 +1,5 @@
+[한국어](../../docs/specifications/grid_specification.md) · [English](../../docs-en/specifications/grid_specification.md) · [日本語](../../docs-ja/specifications/grid_specification.md) · [简体中文](../../docs-zh-CN/specifications/grid_specification.md)
+
 # BMS Editor - 기본 그리드 분할 명세서 (Grid Split Specification)
 
 이 문서는 BMS 에디터의 마디(Measure) 내부 그리드 분할 규칙에 대한 핵심 동작 사양과, 그 규칙이 구현된 코드 위치를 정의합니다.

@@ -1,3 +1,5 @@
+[한국어](../../docs/architecture/bpm_sync_principles.md) · [English](../../docs-en/architecture/bpm_sync_principles.md) · [日本語](../../docs-ja/architecture/bpm_sync_principles.md) · [简体中文](../../docs-zh-CN/architecture/bpm_sync_principles.md)
+
 # BMS Editor - BPM 설정에 따른 그리드 및 파형 동기화 원리 (BPM & Grid Sync Principles)
 
 이 문서는 에디터 내에서 BPM(Beats Per Minute) 값을 변경하거나 설정할 때, 오디오 파형과 마디 격자선(Grid Lines)이 화면에 어떻게 상호작용하며 실시간 반영되는지 설명합니다.
