@@ -223,7 +223,6 @@ public sealed class OggWaveformControl : TimelineControlBase
         var blockLength = 2.0;
         var displayPointCount = Math.Max(2, (int)Math.Ceiling(timelineLength / blockLength));
         var actualAudioDuration = audioDurationSeconds > 0 ? audioDurationSeconds : durationSeconds;
-        var offsetRatio = actualAudioDuration > 0 ? (audioOffsetSeconds / actualAudioDuration) : 0.0;
 
         var startIndex = Math.Max(0, (int)Math.Floor((minPos - 2.0) / blockLength));
         var endIndex = Math.Min(displayPointCount, (int)Math.Ceiling((maxPos + 2.0) / blockLength));
@@ -301,9 +300,9 @@ public sealed class OggWaveformControl : TimelineControlBase
         var endOffset = thickness - (isHorizontal ? 6.0 : 20.0);
         var center = thickness / 2.0;
 
-        var (firstOnset, lastOnset) = VisibleOnsetRange(onsets.Count, timelineLength, isHorizontal, minPos, maxPos);
-
         var actualAudioDuration = AudioDurationSeconds > 0 ? AudioDurationSeconds : DurationSeconds;
+        var (firstOnset, lastOnset) = VisibleOnsetRange(
+            onsets.Count, timelineLength, DurationSeconds, actualAudioDuration, AudioOffsetSeconds, isHorizontal, minPos, maxPos);
 
         for (var i = firstOnset; i < lastOnset; i++)
         {
@@ -344,16 +343,30 @@ public sealed class OggWaveformControl : TimelineControlBase
     }
 
     // 화면에 걸치는 온셋 버킷 범위 [From, To). 위치 -> 시각 -> 버킷으로 되짚고, 양쪽에 한 칸씩 여유를 둔다.
-    private (int From, int To) VisibleOnsetRange(int count, double timelineLength, bool isHorizontal, double minPos, double maxPos)
+    // 차트 마디 길이가 오디오 길이보다 길면(DurationSeconds > actualAudioDuration) 버킷 비율에 배율을 곱해 되짚어야
+    // 후반부 온셋 마커가 범위 밖으로 잘려 사라지지 않는다.
+    internal static (int From, int To) VisibleOnsetRange(
+        int count,
+        double timelineLength,
+        double durationSeconds,
+        double actualAudioDuration,
+        double audioOffsetSeconds,
+        bool isHorizontal,
+        double minPos,
+        double maxPos)
     {
+        if (count <= 0 || timelineLength <= 0 || durationSeconds <= 0 || actualAudioDuration <= 0)
+            return (0, 0);
+
         double RatioOf(double position) => isHorizontal ? position / timelineLength : 1.0 - (position / timelineLength);
 
         var startRatio = RatioOf(isHorizontal ? minPos - 10 : maxPos + 10);
         var endRatio = RatioOf(isHorizontal ? maxPos + 10 : minPos - 10);
-        var offsetRatio = AudioOffsetSeconds / DurationSeconds;
+        var offsetRatio = audioOffsetSeconds / durationSeconds;
+        var durationScale = durationSeconds / actualAudioDuration;
 
-        var from = (int)Math.Clamp(Math.Floor((startRatio - offsetRatio) * count) - 1, 0, count);
-        var to = (int)Math.Clamp(Math.Ceiling((endRatio - offsetRatio) * count) + 2, 0, count);
+        var from = (int)Math.Clamp(Math.Floor((startRatio - offsetRatio) * durationScale * count) - 1, 0, count);
+        var to = (int)Math.Clamp(Math.Ceiling((endRatio - offsetRatio) * durationScale * count) + 2, 0, count);
         return (from, to);
     }
 

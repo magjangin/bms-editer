@@ -214,6 +214,10 @@ public sealed partial class AuditRegressionTests
         vm.AudioOffsetMs = double.NaN;
         Assert.Equal(0.0, vm.AudioOffsetMs);
 
+        vm.KeySoundVolume = 0.4;
+        vm.KeySoundVolume = double.NaN;
+        Assert.Equal(1.0, vm.KeySoundVolume);
+
         vm.BeatSplit = 0;
         Assert.Equal(1, vm.BeatSplit);
         vm.GridMeasure = -5;
@@ -233,6 +237,32 @@ public sealed partial class AuditRegressionTests
         Assert.Equal(1.0, timeline.GetMeasureLength(2));
         Assert.Equal(0.0, timeline.MeasurePositionAt(double.NaN));
         Assert.Equal(10000.0, timeline.MeasurePositionAt(double.PositiveInfinity));
+
+        var extreme = new ChartTimeline(
+            1e-308,
+            new Dictionary<int, double> { [1] = 1e308 },
+            new[] { new BpmChange(2, 0.5, 1e-308) });
+
+        Assert.Equal(120.0, extreme.BaseBpm);
+        Assert.Equal(1.0, extreme.GetMeasureLength(1));
+        Assert.True(double.IsFinite(extreme.SecondsAt(5.0)));
+        Assert.True(double.IsFinite(extreme.MeasurePositionAt(100.0)));
+    }
+
+    [Fact]
+    public void KeySoundPlayer_MixVoice와_Volume은_비정상_음량을_안전하게_처리한다()
+    {
+        var mix = new[] { 10, 20 };
+        var source = new short[] { 100, -100 };
+
+        KeySoundPlayer.MixVoice(mix, source, float.NaN);
+        KeySoundPlayer.MixVoice(mix, source, float.PositiveInfinity);
+        Assert.Equal(new[] { 10, 20 }, mix);
+
+        using var player = new KeySoundPlayer();
+        player.Volume = 0.3;
+        player.Volume = double.NaN;
+        Assert.Equal(1.0, player.Volume);
     }
 
     [Fact]

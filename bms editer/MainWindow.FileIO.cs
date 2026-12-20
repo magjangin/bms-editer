@@ -167,7 +167,8 @@ public partial class MainWindow
         }
 
         // 탐색기로 연 차트는 보통 곡 폴더 안에 있어서, 같은 폴더의 음원·영상도 함께 붙인다.
-        await LoadCompanionMediaAsync(vm, Path.GetDirectoryName(path)!);
+        if (Path.GetDirectoryName(path) is { Length: > 0 } folder)
+            await LoadCompanionMediaAsync(vm, folder);
     }
 
     private void OnClearOggClick(object? sender, RoutedEventArgs e)

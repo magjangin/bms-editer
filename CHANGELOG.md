@@ -4,19 +4,32 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
-## [Unreleased]
+## [0.3.1] - 2026-12-20
 
 ### 고침
 - 음원 오프셋이 ±200ms 를 넘는 차트(뷰어가 적은 `#BMSEDITER_OFFSET 350`, 자동 맞춤이 찾은 250ms 등)를 열면 창의 오프셋 슬라이더가 값을 200 으로 잘라 되돌려 쓰던 문제를 고쳤습니다. 아무것도 고치지 않았는데 "저장 안 한 변경"이 생겼고, 저장하면 오프셋이 조용히 바뀌었습니다. 슬라이더는 이제 잘라 보여 주기만 하는 대리 속성(`AudioOffsetSliderMs`)에 묶여, 범위 밖 값은 끝에 머물고 실제 값은 그대로 남습니다.
 - 격자 정렬(퀀타이즈)이 이미 격자 위에 있는 선택 노트 자리로 다른 선택 노트를 옮겨 겹쳐 쌓던 문제를 고쳤습니다. 같은 자리의 두 노트는 저장할 때 하나만 남아 노트가 조용히 사라졌습니다. 움직이지 않는 선택 노트의 자리를 먼저 잡고, 그 자리로 갈 노트는 "겹침"으로 세어 제자리에 둡니다.
 - 읽을 수 없는 폴더(권한 없음, 고른 사이 지워짐)를 열거나 끌어다 놓으면 오류 기록에만 남고 화면에는 아무 안내가 없던 문제를 고쳤습니다. 이제 "폴더를 읽지 못했습니다" 창으로 이유를 알리고 작업 중인 차트를 그대로 둡니다.
+- 차트 마디 길이가 오디오 길이보다 긴 경우(`DurationSeconds > actualAudioDuration`) `OggWaveformControl.VisibleOnsetRange`가 배율을 고려하지 않아 곡 후반부 온셋 마커가 화면에서 잘리던 문제를 고쳤습니다.
+- `MainWindowViewModel.KeySoundVolume`, `KeySoundPlayer.Volume`·`ScheduleIfDecoded`, `KeySoundPlayer.MixVoice`에 비정상 부동소수(`NaN`·`Infinity`) 가드를 추가하고, `ScheduleIfDecoded` 지연 시간을 0~3600초 범위로 제한했습니다.
+- `ChartTimeline`에 극소 BPM(`< 1e-6`) 및 과대 마디 길이(`> 1,000,000`) 가드를 추가하고 `SpanSeconds` 결과를 `double.IsFinite`로 방어해, 깨진 극단값 차트에서도 시간·좌표가 `Infinity`로 발산하지 않도록 보강했습니다.
+- `MainWindow.OpenStartupFileAsync`에서 파일 경로에 폴더 부분이 없을 때(`GetDirectoryName` 빈 문자열) `Directory.EnumerateFiles("")` 예외가 나지 않도록 `OnOpenFileClick`·`OnWindowDrop`과 같은 폴더 가드를 적용했습니다.
+- `MainWindowViewModel.RemoveWavAsync`에서 같은 번호의 다른 정의로 대체할 때 `Chart.WavTable`에 이전 키가 남지 않도록 `Remove(key)` 후 `remaining.Key`를 다시 기록하도록 보정했습니다.
+- `VideoPreviewControl`의 `SetPlaybackRate`·`PlayFrom`·`PauseAt`·`SyncTo`에 비유한 부동소수(`NaN`·`Infinity`) 가드를 추가했습니다.
+- `MainWindow.axaml`의 `#BPM` `NumericUpDown` 상한(`999` → `9999`)과 `GridMeasure` 상한(`48` → `64`)을 `MainWindowViewModel` 허용 범위와 일치시켜, 고BPM 차트를 열 때 값이 클램핑되지 않도록 했습니다.
+- `OggWaveformControl.DrawBlockWaveform`의 미사용 지역 변수(`offsetRatio`)를 제거했습니다.
 
 ### 추가·개선
 - 저장할 때 `#BMSEDITER_OFFSET` 을 `#BMSEDITER_PROFILE` 바로 아래에 씁니다. 함께 쓰는 뷰어 앱이 내보내는 순서와 같아서, 뷰어가 내보낸 차트를 열었다 저장해도 두 줄이 자리를 바꾸지 않습니다.
-- 뷰어 내보내기 호환 테스트 `ViewerExportCompatibilityTests` 3건(768칸 데이터 줄과 오프셋 헤더를 정확히 읽는지, 저장·다시 열기 뒤에도 위치가 1/1920 마디 안에 머물고 두 번째 저장부터 움직이지 않는지, 문서로 열고 저장해도 오프셋이 남는지)과 위 결함의 회귀 테스트 `FullAuditRegressionTests` 4건을 추가했습니다.
+- `Microsoft.Web.WebView2`를 `1.0.4370.26` → `1.0.4402.50`으로 업데이트했습니다(PR #10).
+- 뷰어 내보내기 호환 테스트 `ViewerExportCompatibilityTests` 3건(768칸 데이터 줄과 오프셋 헤더를 정확히 읽는지, 저장·다시 열기 뒤에도 위치가 1/1920 마디 안에 머물고 두 번째 저장부터 움직이지 않는지, 문서로 열고 저장해도 오프셋이 남는지)과 PR #11 회귀 테스트 `FullAuditRegressionTests` 4건을 포함합니다.
+- 온셋 가시 범위(장기 차트 후반부·0 이하 길이), `KeySoundVolume`/`KeySoundPlayer` 비정상 음량, `ChartTimeline` 극단값 유한성 회귀 테스트(케이스 4개 추가, 기존 2건 보강)를 추가했습니다(전체 테스트 781개 통과).
 
 ### 문서
+- `v0.3.0` 이후 추가된 인수인계 직관적 개선 계획(`docs/handover/intuitive-ux-plan.md`), 영어·일본어·중국어(간체) README 및 `docs-en`·`docs-ja`·`docs-zh-CN` 번역을 포함합니다.
 - 박자 맞추기 가이드(4개 언어)에 ±200ms 밖 오프셋은 슬라이더 끝에 머물고 값은 유지된다는 설명을 더했습니다.
+- 4개 언어 README의 하위 폴더 탐색 깊이(`6단계` → `4단계`, `MediaIndexMaxDepth = 4`), 조건 블록 안 헤더 보존 설명, `NoteGridControl.Rendering.cs` 파일 목록을 실제 코드와 동기화했습니다.
+- `AGENTS.md`, `docs/handover/games-bms-and-release.md`, `docs/issues/known_issues.md`의 테스트 수(`781개`)를 최신화했습니다.
 
 ## [0.3.0] - 2026-12-16
 

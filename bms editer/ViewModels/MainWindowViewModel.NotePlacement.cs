@@ -231,14 +231,14 @@ public sealed partial class MainWindowViewModel
         }
 
         // 예전에는 번호를 표에서 무조건 지워서, 목록에 같은 번호가 남아 있는데도 그 노트들이 소리를 잃었다.
+        Chart.WavTable.Remove(key);
         if (FindOtherDefinition(target) is { } remaining)
-            Chart.WavTable[key] = remaining.FilePath;
-        else
-            Chart.WavTable.Remove(key);
+            Chart.WavTable[remaining.Key] = remaining.FilePath;
 
         WavList.Remove(target);
 
         // 갈래 안에서만 정의된 키음은 정의 줄이 보존 줄로 남아 있다. 같이 지우지 않으면 저장 후 다시 열 때 되살아난다.
+        // 기존 계약(NoteEditingTests)에 따라 같은 번호의 갈래 내 정의 줄을 모두 정리한다.
         if (target.IsConditional)
             Chart.PreservedLines.RemoveAll(raw => raw.Wav is { } wav && string.Equals(wav.Key, key, StringComparison.OrdinalIgnoreCase));
 

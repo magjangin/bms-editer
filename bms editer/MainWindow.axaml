@@ -202,7 +202,7 @@
                         <TextBlock Text="#GENRE" />
                         <TextBox Text="{Binding Genre}" />
                         <TextBlock Text="#BPM" />
-                        <NumericUpDown Value="{Binding Bpm}" Minimum="1" Maximum="999" FormatString="0.0000" />
+                        <NumericUpDown Value="{Binding Bpm}" Minimum="1" Maximum="9999" FormatString="0.0000" />
                         <TextBlock Text="#PLAYER" />
                         <ComboBox SelectedIndex="{Binding Player}" HorizontalAlignment="Stretch">
                             <ComboBoxItem Content="1 - Single" />
@@ -274,7 +274,7 @@
                             <TextBlock Grid.Column="1" Text="/" VerticalAlignment="Bottom" Margin="0,0,0,8" />
                             <StackPanel Grid.Column="2" Spacing="2">
                                 <TextBlock Text="마디" />
-                                <NumericUpDown Value="{Binding GridMeasure}" Minimum="1" Maximum="48" />
+                                <NumericUpDown Value="{Binding GridMeasure}" Minimum="1" Maximum="64" />
                             </StackPanel>
                         </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="4">

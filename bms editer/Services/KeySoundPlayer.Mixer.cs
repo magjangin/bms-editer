@@ -186,7 +186,7 @@ public sealed unsafe partial class KeySoundPlayer
     public static void MixVoice(Span<int> mix, ReadOnlySpan<short> source, float volume)
     {
         var count = Math.Min(mix.Length, source.Length);
-        if (count <= 0 || volume <= 0f)
+        if (count <= 0 || !float.IsFinite(volume) || volume <= 0f)
             return;
 
         if (volume == 1f)

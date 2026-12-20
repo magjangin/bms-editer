@@ -77,7 +77,7 @@ OGG 背景オーディオの波形（Waveform）読み込み、オンセット�
    - BMS ファイル基準の相対パスにファイルがない場合、同じフォルダ（サブフォルダを含む）内で同じファイル名を再帰的に探索し、自動でマッチング。
    - 譜面制作者が WAV ファイルを別のサブフォルダに移していた場合でも、キー音を失わずに読み込めます。
    - `#WAV` に `.wav` と書かれているのに同じ名前の `.ogg` しかない場合は、そのファイルを使います（LR2・beatoraja の慣例）。こうして見つけたキー音は 🔍 で表示され、保存時には元の名前を保ちます。
-   - サブフォルダの探索は 6 階層の深さまでに限ります。
+   - サブフォルダの探索は 4 階層の深さまでに限ります（`MediaIndexMaxDepth = 4`）。
 
 10. **BMS 保存機能**
    - 編集した `Chart`（ヘッダー／WAV テーブル／ノーツ）を `.bms` テキスト形式にシリアライズして保存。
@@ -86,7 +86,7 @@ OGG 背景オーディオの波形（Waveform）読み込み、オンセット�
    - **アトミック保存**: 同じフォルダの一時ファイルに最後まで書き込んでから置き換えます。書き込みに失敗しても元のファイルは無事で、直前の内容が `.bak` として残ります。
    - **保存履歴**: `.bak` は 1 つだけなので、上書き直前のファイルを別途、最新 10 個まで残します（下記 15 番）。
    - **条件ブロック（`#RANDOM`/`#IF`/`#SWITCH`）の分岐を保持**: 分岐識別子（`BranchId`）と元の行順（`Order`）を追跡し、分岐ごとのノーツを分けて保存します。
-     ブロック外の行は小節順で先に、ブロック内の行と制御行は元の順序のまま後ろに書き出します。ただし、ブロック内のヘッダー（`#WAV`・`#BPM` など）はヘッダー領域へ移動します
+     ブロック外の行は小節順で先に、ブロック内の行と制御行（分岐内の `#WAV`・`#BMP`・`#BPM` などのヘッダーを含む）は元の順序のまま後ろに書き出します。
      → [known_issues](docs-ja/issues/known_issues.md#-2026-09-22-点検で見つかった点要確認)
 
 11. **ノーツの検索／削除／置換**
@@ -197,7 +197,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
   - **`Holds`**: `GameProfileCatalog`（プロファイルカタログ）、`HoldPairingEngine`（ペアリングエンジン）、`HoldPolicies`（マッチングポリシー）、`HoldRoleClassifier`（キー音／ファイル名ベースの役割分類器）。
 - **`Views/Controls` & `Views`**:
   - `TimelineControlBase`: 共通のタイムライン調整パラメーターと `PlaybackCursorLayer` を担う基底クラス。
-  - `NoteGridControl`（`NoteGridControl.cs`、`NoteGridControl.Indexing.cs`、`NoteGridControl.Input.cs`）: 譜面グリッド、単ノーツとホールドボディ（Hold Body）のレンダラー・インデックス・入力。
+  - `NoteGridControl`（`NoteGridControl.cs`、`NoteGridControl.Indexing.cs`、`NoteGridControl.Input.cs`、`NoteGridControl.Rendering.cs`）: 譜面グリッド、単ノーツとホールドボディ（Hold Body）のレンダラー・インデックス・入力。
   - `OggWaveformControl`: 背景波形とオンセットのガイドラインのレンダラー。
   - `VideoPreviewControl`: WebView2 ベースの BGA 動画同期プレビューコントロール。
   - `ToolWindowInputHelper`: メインウィンドウと補助ウィンドウに共通するショートカット・入力フォーカス判定のヘルパー。

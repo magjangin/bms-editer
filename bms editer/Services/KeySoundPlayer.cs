@@ -63,7 +63,7 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
     public double Volume
     {
         get => _volume;
-        set => _volume = (float)Math.Clamp(value, 0.0, 1.0);
+        set => _volume = (float)(double.IsFinite(value) ? Math.Clamp(value, 0.0, 1.0) : 1.0);
     }
 
     // 장치를 연 뒤 믹서가 써 넣은 프레임 수. 믹서 스레드만 고친다.
@@ -244,8 +244,9 @@ public sealed unsafe partial class KeySoundPlayer : IDisposable
         if (pcm is null || pcm.Samples.Length == 0)
             return;
 
+        var safeDelay = double.IsFinite(delaySeconds) ? Math.Clamp(delaySeconds, 0.0, 3600.0) : 0.0;
         var startFrame = GetPlayedFrames(out var clockId) is { } played
-            ? played + (long)Math.Round(Math.Max(0, delaySeconds) * SampleRate)
+            ? played + (long)Math.Round(safeDelay * SampleRate)
             : -1;
 
         lock (_lock)

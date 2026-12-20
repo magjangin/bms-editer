@@ -17,8 +17,10 @@ namespace bms_editer.Services;
 // 규칙을 한 곳에 두고 격자·노트·재생이 모두 여기에 물어보게 한다.
 public sealed class ChartTimeline
 {
-    // 무한 루프 방지용 상한. 규격상 마디는 세 자리지만 여유를 둔다.
+    // 무한 루프 및 부동소수 발산 방지용 상한. 규격상 마디는 세 자리지만 여유를 둔다.
     private const int MaxMeasure = 10000;
+    private const double MinValidBpm = 1e-6;
+    private const double MaxMeasureLength = 1_000_000.0;
 
     private readonly double _baseBpm;
     private readonly Dictionary<int, double> _measureLengths;
@@ -35,7 +37,7 @@ public sealed class ChartTimeline
 
     public ChartTimeline(double baseBpm, IReadOnlyDictionary<int, double> measureLengths, IEnumerable<BpmChange> bpmChanges)
     {
-        _baseBpm = double.IsFinite(baseBpm) && baseBpm > 0 ? baseBpm : 120.0;
+        _baseBpm = double.IsFinite(baseBpm) && baseBpm >= MinValidBpm ? baseBpm : 120.0;
         _bpmAtMeasureStart = new List<double> { _baseBpm };
 
         if (measureLengths.Count > 0)
@@ -43,7 +45,7 @@ public sealed class ChartTimeline
             Dictionary<int, double>? filteredLengths = null;
             foreach (var kv in measureLengths)
             {
-                if (!double.IsFinite(kv.Value) || kv.Value <= 0)
+                if (!double.IsFinite(kv.Value) || kv.Value <= 0 || kv.Value > MaxMeasureLength)
                     continue;
 
                 filteredLengths ??= new Dictionary<int, double>(measureLengths.Count);
@@ -59,7 +61,7 @@ public sealed class ChartTimeline
         Dictionary<int, List<BpmChange>>? groupedChanges = null;
         foreach (var change in bpmChanges)
         {
-            if (!double.IsFinite(change.Bpm) || change.Bpm <= 0 || !double.IsFinite(change.Position))
+            if (!double.IsFinite(change.Bpm) || change.Bpm < MinValidBpm || !double.IsFinite(change.Position))
                 continue;
 
             groupedChanges ??= new Dictionary<int, List<BpmChange>>();
@@ -103,7 +105,9 @@ public sealed class ChartTimeline
 
     // 마디 하나의 길이 배율. 1.0 이 4/4다. (#xxx02)
     public double GetMeasureLength(int measure) =>
-        _measureLengths.TryGetValue(measure, out var length) && double.IsFinite(length) && length > 0 ? length : 1.0;
+        _measureLengths.TryGetValue(measure, out var length) && double.IsFinite(length) && length > 0 && length <= MaxMeasureLength
+            ? length
+            : 1.0;
 
     // 마디 위치(마디 + 마디 안 0~1)를 곡 시작부터의 초로 바꾼다.
     public double SecondsAt(double measurePosition)
@@ -229,7 +233,8 @@ public sealed class ChartTimeline
 
         // 4/4 한 마디 = 4박. 마디 길이 배율이 그 박 수를 늘리고 줄인다.
         var beats = 4.0 * GetMeasureLength(measure) * measureFraction;
-        return beats * 60.0 / bpm;
+        var seconds = beats * 60.0 / bpm;
+        return double.IsFinite(seconds) ? seconds : 0;
     }
 
     // 아직 안 구한 마디 경계까지 이어서 채운다.

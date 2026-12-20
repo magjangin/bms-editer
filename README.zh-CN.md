@@ -77,7 +77,7 @@
    - 如果以 BMS 文件为基准的相对路径下找不到文件，会在同一文件夹（含子文件夹）内递归查找同名文件并自动匹配。
    - 即使谱面作者把 WAV 文件移到了其他子文件夹，也能无遗漏地加载键音。
    - 如果 `#WAV` 中写的是 `.wav`，但只有同名的 `.ogg`，就使用该文件（LR2・beatoraja 惯例）。这样找到的键音会以 🔍 标示，保存时保留原来的名称。
-   - 子文件夹查找最多只深入 6 层。
+   - 子文件夹查找最多只深入 4 层（`MediaIndexMaxDepth = 4`）。
 
 10. **BMS 保存功能**
    - 将编辑后的 `Chart`（头部/WAV 表/音符）序列化为 `.bms` 文本格式并保存。
@@ -86,7 +86,7 @@
    - **原子保存**：先完整写入同一文件夹中的临时文件，然后才进行替换。即使写入失败，原文件也完好无损，上一版内容会保留为 `.bak`。
    - **保存历史**：由于 `.bak` 只有一份，覆盖前的文件会另外保留，最多保留最近 10 份（见下方第 15 项）。
    - **保留条件块（`#RANDOM`/`#IF`/`#SWITCH`）的分支**：跟踪分支标识符（`BranchId`）和原始行顺序（`Order`），将各分支的音符分开保存。
-     块外的行按小节顺序先写，块内的行和控制行按原文顺序写在后面。但是，块内的头部（`#WAV`、`#BPM` 等）会被移到头部区域
+     块外的行按小节顺序先写，块内的行和控制行（包括块内的 `#WAV`、`#BMP`、`#BPM` 等头部）按原文顺序写在后面。
      → [known_issues](docs-zh-CN/issues/known_issues.md#-2026-09-22-检查中发现的问题需确认)
 
 11. **音符搜索/删除/替换**
@@ -197,7 +197,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
   - **`Holds`**：`GameProfileCatalog`（配置文件目录）、`HoldPairingEngine`（配对引擎）、`HoldPolicies`（匹配策略）、`HoldRoleClassifier`（基于键音/文件名的角色分类器）。
 - **`Views/Controls` & `Views`**：
   - `TimelineControlBase`：负责通用时间轴调节参数和 `PlaybackCursorLayer` 的基类。
-  - `NoteGridControl`（`NoteGridControl.cs`、`NoteGridControl.Indexing.cs`、`NoteGridControl.Input.cs`）：谱面网格，单键与长按主体（Hold Body）的渲染器、索引和输入。
+  - `NoteGridControl`（`NoteGridControl.cs`、`NoteGridControl.Indexing.cs`、`NoteGridControl.Input.cs`、`NoteGridControl.Rendering.cs`）：谱面网格，单键与长按主体（Hold Body）的渲染器、索引和输入。
   - `OggWaveformControl`：背景波形与起始点参考线的渲染器。
   - `VideoPreviewControl`：基于 WebView2 的 BGA 视频同步预览控件。
   - `ToolWindowInputHelper`：主窗口和辅助窗口共用的快捷键与输入焦点判定辅助类。

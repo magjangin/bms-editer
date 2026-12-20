@@ -90,7 +90,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         get => _keySoundVolume;
         set
         {
-            var clamped = Math.Clamp(value, 0.0, 1.0);
+            var clamped = double.IsFinite(value) ? Math.Clamp(value, 0.0, 1.0) : 1.0;
             if (SetProperty(ref _keySoundVolume, clamped))
             {
                 _keySoundPlayer.Volume = clamped;

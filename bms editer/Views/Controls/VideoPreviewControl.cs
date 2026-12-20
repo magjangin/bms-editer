@@ -201,7 +201,7 @@ public sealed partial class VideoPreviewControl : Control, IDisposable
 
     public void SetPlaybackRate(double rate)
     {
-        _playbackRate = Math.Clamp(rate, 0.05, 4.0);
+        _playbackRate = double.IsFinite(rate) ? Math.Clamp(rate, 0.05, 4.0) : 1.0;
         var rateText = _playbackRate.ToString("0.###", CultureInfo.InvariantCulture);
         ExecuteVideoScript($"(() => {{ const v = document.getElementById('previewVideo'); if (v) v.playbackRate = {rateText}; }})()");
     }
@@ -210,7 +210,7 @@ public sealed partial class VideoPreviewControl : Control, IDisposable
     {
         _isPlaying = true;
         _lastSyncedSeconds = double.NegativeInfinity;
-        _lastRequestedSeconds = Math.Max(0, seconds);
+        _lastRequestedSeconds = double.IsFinite(seconds) ? Math.Max(0, seconds) : 0.0;
         ExecuteVideoScript(SetTimeScript(_lastRequestedSeconds, 0.12, play: true, _playbackRate));
     }
 
@@ -218,7 +218,7 @@ public sealed partial class VideoPreviewControl : Control, IDisposable
     {
         _isPlaying = false;
         _lastSyncedSeconds = double.NegativeInfinity;
-        _lastRequestedSeconds = Math.Max(0, seconds);
+        _lastRequestedSeconds = double.IsFinite(seconds) ? Math.Max(0, seconds) : 0.0;
         ExecuteVideoScript(SetTimeScript(_lastRequestedSeconds, 0.06, play: false, _playbackRate));
     }
 
@@ -234,7 +234,7 @@ public sealed partial class VideoPreviewControl : Control, IDisposable
 
     public void SyncTo(double seconds)
     {
-        _lastRequestedSeconds = Math.Max(0, seconds);
+        _lastRequestedSeconds = double.IsFinite(seconds) ? Math.Max(0, seconds) : 0.0;
 
         // 영상이 없으면 스크립트 문자열을 만들 필요도 없다. 재생 중 매 프레임 불리는 자리다.
         if (!_hasVideo || _webView is null)

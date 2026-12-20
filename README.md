@@ -75,7 +75,7 @@ OGG 배경 오디오 파형(Waveform) 로딩, 온셋(Onset) 분석에 따른 그
    - BMS 파일 기준 상대 경로에 파일이 없을 경우, 같은 폴더(하위 폴더 포함) 내에서 동일한 파일명을 재귀적으로 탐색하여 자동 매칭.
    - 채보 제작자가 WAV 파일을 다른 하위 폴더로 옮겨 놓은 경우에도 키음 유실 없이 로드 가능.
    - `#WAV` 에 `.wav` 로 적혔는데 같은 이름의 `.ogg` 만 있으면 그 파일을 씁니다(LR2·beatoraja 관례). 이렇게 찾은 키음은 🔍 로 표시되고, 저장할 때는 원문 이름을 지킵니다.
-   - 하위 폴더 탐색은 6단계 깊이까지만 합니다.
+   - 하위 폴더 탐색은 4단계 깊이까지만 합니다(`MediaIndexMaxDepth = 4`).
 
 10. **BMS 저장 기능**
    - 편집한 `Chart`(헤더/WAV 테이블/노트)를 `.bms` 텍스트 포맷으로 직렬화하여 저장.
@@ -84,7 +84,7 @@ OGG 배경 오디오 파형(Waveform) 로딩, 온셋(Onset) 분석에 따른 그
    - **원자적 저장**: 같은 폴더 임시 파일에 끝까지 쓴 뒤에만 바꿔치기합니다. 쓰다 실패해도 원본은 온전하고, 직전 내용이 `.bak` 으로 남습니다.
    - **저장 이력**: `.bak` 은 한 벌뿐이라, 덮어쓰기 직전의 파일을 따로 최근 10벌까지 남깁니다(아래 15번).
    - **조건 블록(`#RANDOM`/`#IF`/`#SWITCH`) 분기 보존**: 분기 식별자(`BranchId`)와 원본 줄 순서(`Order`)를 추적하여 갈래별 노트를 나눠 저장합니다.
-     블록 밖 줄은 마디 순으로 먼저, 블록 안 줄과 제어 줄은 원문 순서 그대로 뒤에 씁니다. 단, 블록 안의 헤더(`#WAV`·`#BPM` 등)는 헤더 영역으로 옮겨집니다
+     블록 밖 줄은 마디 순으로 먼저, 블록 안 줄과 제어 줄(갈래 안의 `#WAV`·`#BMP`·`#BPM` 등 헤더 포함)은 원문 순서 그대로 뒤에 씁니다.
      → [known_issues](docs/issues/known_issues.md#-2026-09-22-점검에서-찾은-것-확인-필요)
 
 11. **노트 검색/삭제/교체**
@@ -195,7 +195,7 @@ dotnet publish "bms editer/bms editer.csproj" -p:PublishProfile=win-x64
   - **`Holds`**: `GameProfileCatalog`(프로파일 카탈로그), `HoldPairingEngine`(짝 맞추기 엔진), `HoldPolicies`(매칭 정책), `HoldRoleClassifier`(키음/파일명 기반 역할 분류기).
 - **`Views/Controls` & `Views`**:
   - `TimelineControlBase`: 공통 타임라인 조절 파라미터 및 `PlaybackCursorLayer`를 담당하는 베이스 클래스.
-  - `NoteGridControl` (`NoteGridControl.cs`, `NoteGridControl.Indexing.cs`, `NoteGridControl.Input.cs`): 채보 격자판, 단노트 및 홀드 몸통(Hold Body) 렌더러·색인·입력.
+  - `NoteGridControl` (`NoteGridControl.cs`, `NoteGridControl.Indexing.cs`, `NoteGridControl.Input.cs`, `NoteGridControl.Rendering.cs`): 채보 격자판, 단노트 및 홀드 몸통(Hold Body) 렌더러·색인·입력.
   - `OggWaveformControl`: 배경 파형 및 온셋 가이드 라인 렌더러.
   - `VideoPreviewControl`: WebView2 기반 BGA 비디오 동기화 프리뷰 컨트롤.
   - `ToolWindowInputHelper`: 메인 창 및 보조 창 공통 단축키·입력 포커스 판정 헬퍼.

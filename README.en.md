@@ -77,7 +77,7 @@ It provides OGG background audio waveform loading, grid sync visualization based
    - If a file is not found at the path relative to the BMS file, a file with the same name is searched for recursively in the same folder (including subfolders) and matched automatically.
    - Keysounds load without loss even when the chart author moved the WAV files into another subfolder.
    - If `#WAV` says `.wav` but only an `.ogg` with the same name exists, that file is used (LR2/beatoraja convention). Keysounds found this way are marked with 🔍, and the original name is kept when saving.
-   - Subfolder search goes only up to 6 levels deep.
+   - Subfolder search goes only up to 4 levels deep (`MediaIndexMaxDepth = 4`).
 
 10. **BMS saving**
    - Serializes the edited `Chart` (header/WAV table/notes) to the `.bms` text format and saves it.
@@ -86,7 +86,7 @@ It provides OGG background audio waveform loading, grid sync visualization based
    - **Atomic save**: the file is replaced only after it has been fully written to a temporary file in the same folder. Even if writing fails, the original stays intact, and the previous content is left as `.bak`.
    - **Save history**: since there is only one `.bak`, the file just before it is overwritten is also kept separately, up to the 10 most recent copies (see item 15 below).
    - **Branch preservation for conditional blocks (`#RANDOM`/`#IF`/`#SWITCH`)**: the branch identifier (`BranchId`) and the original line order (`Order`) are tracked so that notes are saved separately per branch.
-     Lines outside blocks are written first in measure order, then lines inside blocks and control lines are written after them in their original order. However, headers inside blocks (`#WAV`, `#BPM`, etc.) are moved to the header area
+     Lines outside blocks are written first in measure order, then lines inside blocks and control lines (including headers inside blocks such as `#WAV`, `#BMP`, and `#BPM`) are written after them in their original order.
      → [known_issues](docs-en/issues/known_issues.md#-findings-from-the-2026-09-22-inspection-needs-confirmation)
 
 11. **Note search/delete/replace**
@@ -197,7 +197,7 @@ Do not add the flags directly on the command line — in particular, if you leav
   - **`Holds`**: `GameProfileCatalog` (profile catalog), `HoldPairingEngine` (pairing engine), `HoldPolicies` (matching policies), `HoldRoleClassifier` (role classifier based on keysound/file name).
 - **`Views/Controls` & `Views`**:
   - `TimelineControlBase`: Base class that holds common timeline control parameters and the `PlaybackCursorLayer`.
-  - `NoteGridControl` (`NoteGridControl.cs`, `NoteGridControl.Indexing.cs`, `NoteGridControl.Input.cs`): Chart grid; renderer, indexing and input for short notes and hold bodies.
+  - `NoteGridControl` (`NoteGridControl.cs`, `NoteGridControl.Indexing.cs`, `NoteGridControl.Input.cs`, `NoteGridControl.Rendering.cs`): Chart grid; renderer, indexing and input for short notes and hold bodies.
   - `OggWaveformControl`: Renderer for the background waveform and onset guide lines.
   - `VideoPreviewControl`: WebView2-based BGA video sync preview control.
   - `ToolWindowInputHelper`: Helper for shortcuts and input focus decisions shared by the main window and auxiliary windows.

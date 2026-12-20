@@ -202,4 +202,32 @@ public sealed class WaveformTimeAxisTests
         Assert.Equal((99, 100), OggPeakLoader.GetBucketRange(0.999, 1.004, 100));
         Assert.Equal((0, 1), OggPeakLoader.GetBucketRange(-0.004, 0.001, 100));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void 차트가_음원보다_길어도_온셋_가시_범위가_곡_후반부를_놓치지_않는다(bool isHorizontal)
+    {
+        // 오디오 60초, 타임라인 120초(마디가 오디오의 2배).
+        // 타임라인 30~60초(비율 0.25~0.50) 구간은 실제 오디오 30~60초(버킷 0.50~1.00)에 대응한다.
+        const int count = 1000;
+        const double timelineLength = 1000.0;
+        var minPos = isHorizontal ? 250.0 : 500.0;
+        var maxPos = isHorizontal ? 500.0 : 750.0;
+
+        var (from, to) = OggWaveformControl.VisibleOnsetRange(
+            count, timelineLength, durationSeconds: 120.0, actualAudioDuration: 60.0,
+            audioOffsetSeconds: 0.0, isHorizontal, minPos, maxPos);
+
+        Assert.True(from <= 500, $"from={from} 이 오디오 30초 지점(버킷 500)보다 큽니다.");
+        Assert.Equal(count, to);
+    }
+
+    [Fact]
+    public void 온셋_가시_범위는_길이가_0_이하이면_빈_범위를_돌려준다()
+    {
+        Assert.Equal((0, 0), OggWaveformControl.VisibleOnsetRange(100, 1000, 60, 0, 0, true, 0, 100));
+        Assert.Equal((0, 0), OggWaveformControl.VisibleOnsetRange(100, 1000, 0, 60, 0, false, 0, 100));
+        Assert.Equal((0, 0), OggWaveformControl.VisibleOnsetRange(0, 1000, 60, 60, 0, true, 0, 100));
+    }
 }
