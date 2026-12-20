@@ -91,14 +91,14 @@
 
 | 文件名 | 作用与渲染机制 |
 | :--- | :--- |
-| **[MainWindow.axaml](../../bms%20editer/MainWindow.axaml)** | 顶层窗口布局。定义菜单、工具栏、状态栏（音频加载与 `DocumentNotice`）、波形+网格编辑区、右侧面板（视频 · 头信息 · 游戏配置文件与长按诊断列表 · 网格/播放/音量/偏移设置 · 键音列表）。代码后置文件包含 Core 共拆分为以下 7 个文件。 |
-| **[MainWindow.axaml.cs](../../bms%20editer/MainWindow.axaml.cs)** | 代码后置 Core。负责创建视图模型与事件连线、保护未保存作业的关闭确认（`Closing` 无法 await，因此先取消再重试；点击【保存并关闭】也会在关闭前显示编码警告）、刷新窗口标题，以及转发视图模型变更通知（含视频同步）。 |
-| **[MainWindow.FileIO.cs](../../bms%20editer/MainWindow.FileIO.cs)** | 文件与媒体对话框分部文件。负责 BMS/OGG/视频/WAV 选择、打开文件夹时自动检索谱面/音源/视频（`FindBestFile`，找不到视频时卸下旧视频；若加载音源期间打开了其他文档则不挂载视频）、选择保存路径与标题 → 安全文件名转换，以及保存失败/警告提示。对话框的扩展名过滤器由打开文件夹使用的扩展名列表生成（`PickerPatterns`）。 |
-| **[MainWindow.Input.cs](../../bms%20editer/MainWindow.Input.cs)** | 键盘输入分部文件。负责全局快捷键（Space 播放、Delete 删除、Esc 取消选择、方向键移动、`[`/`]`/`L` 区间循环、Ctrl+S/Shift+S/O/N），以及当焦点在文本输入、列表或滑块上时让出按键处理的 `IsWithin<T>` 判定。 |
-| **[MainWindow.ToolWindows.cs](../../bms%20editer/MainWindow.ToolWindows.cs)** | 无模态辅助窗口分部文件。确保搜索、统计、控制面板、键音调色板每种窗口同时只打开一个，并在关闭窗口时必然解除视图模型订阅（`ShowToolWindow<TWindow>`）。 |
-| **[MainWindow.Scrubbing.cs](../../bms%20editer/MainWindow.Scrubbing.cs)** | 指针拖动定位（Scrubbing）分部文件。处理中键拖动调节播放位置（仅松开时提交一次）、接收波形控件的拖动请求，并在 Tunnel 阶段拦截全窗点击，在播放中立即停止（停止时设置 `e.Handled = true`，防止在网格上误放或误删音符）。 |
-| **[MainWindow.Viewport.cs](../../bms%20editer/MainWindow.Viewport.cs)** | 滚动与方向分部文件。负责横向/纵向切换、跳转到搜索或统计窗口中所选音符位置（等待布局完成一拍后再滚动），以及播放光标自动跟随。时间轴长度统一向 `TimelineControlBase.ComputeTimelineLength` 查询（不在别处重复编写公式）。 |
-| **[MainWindow.Safety.cs](../../bms%20editer/MainWindow.Safety.cs)** | 🛟 安全机制分部文件。当 `EnableSafety` 开启时启动会话并运行 2 分钟自动保存定时器；打开窗口时询问是否恢复上次运行遗留的作业（恢复 / 不恢复 / 取消），正常退出时清除会话。接收 `App` 转发的未处理异常，按 停止播放 → 紧急保存 → 弹出“错误”窗口（【继续作业】/【关闭】）处理。若紧急保存失败，会在窗口中写明情况。文件菜单中的【打开自动保存·错误日志文件夹】也在此处。测试启动的窗口不会开启此功能。 |
+| **[MainWindow.axaml](../../bms%20editer/Views/MainWindow.axaml)** | 顶层窗口布局。定义菜单、工具栏、状态栏（音频加载与 `DocumentNotice`）、波形+网格编辑区、右侧面板（视频 · 头信息 · 游戏配置文件与长按诊断列表 · 网格/播放/音量/偏移设置 · 键音列表）。代码后置文件包含 Core 共拆分为以下 7 个文件。 |
+| **[MainWindow.axaml.cs](../../bms%20editer/Views/MainWindow.axaml.cs)** | 代码后置 Core。负责创建视图模型与事件连线、保护未保存作业的关闭确认（`Closing` 无法 await，因此先取消再重试；点击【保存并关闭】也会在关闭前显示编码警告）、刷新窗口标题，以及转发视图模型变更通知（含视频同步）。 |
+| **[MainWindow.FileIO.cs](../../bms%20editer/Views/MainWindow.FileIO.cs)** | 文件与媒体对话框分部文件。负责 BMS/OGG/视频/WAV 选择、打开文件夹时自动检索谱面/音源/视频（`FindBestFile`，找不到视频时卸下旧视频；若加载音源期间打开了其他文档则不挂载视频）、选择保存路径与标题 → 安全文件名转换，以及保存失败/警告提示。对话框的扩展名过滤器由打开文件夹使用的扩展名列表生成（`PickerPatterns`）。 |
+| **[MainWindow.Input.cs](../../bms%20editer/Views/MainWindow.Input.cs)** | 键盘输入分部文件。负责全局快捷键（Space 播放、Delete 删除、Esc 取消选择、方向键移动、`[`/`]`/`L` 区间循环、Ctrl+S/Shift+S/O/N），以及当焦点在文本输入、列表或滑块上时让出按键处理的 `IsWithin<T>` 判定。 |
+| **[MainWindow.ToolWindows.cs](../../bms%20editer/Views/MainWindow.ToolWindows.cs)** | 无模态辅助窗口分部文件。确保搜索、统计、控制面板、键音调色板每种窗口同时只打开一个，并在关闭窗口时必然解除视图模型订阅（`ShowToolWindow<TWindow>`）。 |
+| **[MainWindow.Scrubbing.cs](../../bms%20editer/Views/MainWindow.Scrubbing.cs)** | 指针拖动定位（Scrubbing）分部文件。处理中键拖动调节播放位置（仅松开时提交一次）、接收波形控件的拖动请求，并在 Tunnel 阶段拦截全窗点击，在播放中立即停止（停止时设置 `e.Handled = true`，防止在网格上误放或误删音符）。 |
+| **[MainWindow.Viewport.cs](../../bms%20editer/Views/MainWindow.Viewport.cs)** | 滚动与方向分部文件。负责横向/纵向切换、跳转到搜索或统计窗口中所选音符位置（等待布局完成一拍后再滚动），以及播放光标自动跟随。时间轴长度统一向 `TimelineControlBase.ComputeTimelineLength` 查询（不在别处重复编写公式）。 |
+| **[MainWindow.Safety.cs](../../bms%20editer/Views/MainWindow.Safety.cs)** | 🛟 安全机制分部文件。当 `EnableSafety` 开启时启动会话并运行 2 分钟自动保存定时器；打开窗口时询问是否恢复上次运行遗留的作业（恢复 / 不恢复 / 取消），正常退出时清除会话。接收 `App` 转发的未处理异常，按 停止播放 → 紧急保存 → 弹出“错误”窗口（【继续作业】/【关闭】）处理。若紧急保存失败，会在窗口中写明情况。文件菜单中的【打开自动保存·错误日志文件夹】也在此处。测试启动的窗口不会开启此功能。 |
 | **[Controls/TimelineControlBase.cs](../../bms%20editer/Views/Controls/TimelineControlBase.cs)** | `NoteGridControl` 与 `OggWaveformControl` 的基类。共享缩放、小节数、分割数（`BeatSplit`, 默认 16）、BPM、音源长度、偏移属性、基于 `ChartTimeline` 的网格线枚举（`EnumerateGridLines`）、播放光标以及 BPM 修改闪烁效果。时间轴长度（px）公式只存在于 `ComputeTimelineLength` 一处，控件外部（窗口滚动、拖动定位）也调用它。 |
 | **[Controls/TimelineControlBase.LoopRegion.cs](../../bms%20editer/Views/Controls/TimelineControlBase.LoopRegion.cs)** | 让波形与网格以相同方式绘制区间循环背景带和 A·B 边界线的基类分部。小节位置 → 时间轴坐标与音符共用同一规则（`MeasurePositionToTimeline`）。背景带画在网格线下方、边界线画在网格线上方以免被小节线遮挡，“A”/“B”文字仅画在波形区以免遮挡第一条轨道的音符。 |
 | **[Controls/NoteGridControl.cs](../../bms%20editer/Views/Controls/NoteGridControl.cs)** | 负责谱面网格、音符、长按主体与配对问题边框的渲染。拆分为索引缓存（`NoteGridControl.Indexing.cs`）与指针输入（`NoteGridControl.Input.cs`）共 3 个文件。 |

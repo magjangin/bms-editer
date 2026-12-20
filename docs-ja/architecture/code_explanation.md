@@ -91,14 +91,14 @@ Avalonia UI ベースの描画パイプラインとネイティブ連携を担�
 
 | ファイル名 | 役割および描画メカニズム |
 | :--- | :--- |
-| **[MainWindow.axaml](../../bms%20editer/MainWindow.axaml)** | 最上位ウィンドウレイアウトです。メニュー・ツールバー・ステータスバー（音源読込および `DocumentNotice`）、波形+グリッド編集面、右パネル（動画・ヘッダー・ゲームプロファイルとホールド診断・設定・キー音一覧）を定義します。コードビハインドは下 7 ファイルに分割。 |
-| **[MainWindow.axaml.cs](../../bms%20editer/MainWindow.axaml.cs)** | コードビハインド Core です。VM 生成と配線、未保存保護の終了確認（`Closing` は非同期不可のため一度キャンセルして再試行、保存して閉じるでもエンコーディング警告を表示）、タイトル更新、VM 通知ルーティング（動画同期含む）を担います。 |
-| **[MainWindow.FileIO.cs](../../bms%20editer/MainWindow.FileIO.cs)** | ファイル・メディアダイアログパーティションです。BMS/OGG/動画/WAV 選択、フォルダ自動探索 (`FindBestFile`)、保存パスと安全ファイル名変換、エラー／警告表示を担います。拡張子フィルターは `PickerPatterns` から生成。 |
-| **[MainWindow.Input.cs](../../bms%20editer/MainWindow.Input.cs)** | キーボードパーティションです。ウィンドウ全体のショートカット（Space, Delete, Esc, 方向キー, `[`/`]`/`L`, Ctrl+S/Shift+S/O/N）と、テキスト入力・一覧・スライダーへキーを譲る `IsWithin<T>` 判定を担います。 |
-| **[MainWindow.ToolWindows.cs](../../bms%20editer/MainWindow.ToolWindows.cs)** | モードレス補助ウィンドウパーティションです。各種類 1 ウィンドウのみ開き、閉じる際に必ず購読解除します (`ShowToolWindow<TWindow>`)。 |
-| **[MainWindow.Scrubbing.cs](../../bms%20editer/MainWindow.Scrubbing.cs)** | ポインタースクラブパーティションです。中ボタンドラッグスクラブ（離すときコミット）、波形スクラブ要求、Tunnel 段階での再生停止横取り (`e.Handled = true`) を担います。 |
-| **[MainWindow.Viewport.cs](../../bms%20editer/MainWindow.Viewport.cs)** | スクロール・向きパーティションです。横／縦切替、検索／統計から選んだノーツへのスクロール、再生カーソル自動追従を担います。長さは `TimelineControlBase.ComputeTimelineLength` を参照。 |
-| **[MainWindow.Safety.cs](../../bms%20editer/MainWindow.Safety.cs)** | 🛟 安全機能パーティションです。`EnableSafety` 時にセッション開始・2 分自動保存タイマー起動・起動時復旧確認・正常終了時セッション削除・未処理 UI 例外時の緊急保存＋エラーダイアログ・記録フォルダ開放を担います。テストウィンドウでは無効。 |
+| **[MainWindow.axaml](../../bms%20editer/Views/MainWindow.axaml)** | 最上位ウィンドウレイアウトです。メニュー・ツールバー・ステータスバー（音源読込および `DocumentNotice`）、波形+グリッド編集面、右パネル（動画・ヘッダー・ゲームプロファイルとホールド診断・設定・キー音一覧）を定義します。コードビハインドは下 7 ファイルに分割。 |
+| **[MainWindow.axaml.cs](../../bms%20editer/Views/MainWindow.axaml.cs)** | コードビハインド Core です。VM 生成と配線、未保存保護の終了確認（`Closing` は非同期不可のため一度キャンセルして再試行、保存して閉じるでもエンコーディング警告を表示）、タイトル更新、VM 通知ルーティング（動画同期含む）を担います。 |
+| **[MainWindow.FileIO.cs](../../bms%20editer/Views/MainWindow.FileIO.cs)** | ファイル・メディアダイアログパーティションです。BMS/OGG/動画/WAV 選択、フォルダ自動探索 (`FindBestFile`)、保存パスと安全ファイル名変換、エラー／警告表示を担います。拡張子フィルターは `PickerPatterns` から生成。 |
+| **[MainWindow.Input.cs](../../bms%20editer/Views/MainWindow.Input.cs)** | キーボードパーティションです。ウィンドウ全体のショートカット（Space, Delete, Esc, 方向キー, `[`/`]`/`L`, Ctrl+S/Shift+S/O/N）と、テキスト入力・一覧・スライダーへキーを譲る `IsWithin<T>` 判定を担います。 |
+| **[MainWindow.ToolWindows.cs](../../bms%20editer/Views/MainWindow.ToolWindows.cs)** | モードレス補助ウィンドウパーティションです。各種類 1 ウィンドウのみ開き、閉じる際に必ず購読解除します (`ShowToolWindow<TWindow>`)。 |
+| **[MainWindow.Scrubbing.cs](../../bms%20editer/Views/MainWindow.Scrubbing.cs)** | ポインタースクラブパーティションです。中ボタンドラッグスクラブ（離すときコミット）、波形スクラブ要求、Tunnel 段階での再生停止横取り (`e.Handled = true`) を担います。 |
+| **[MainWindow.Viewport.cs](../../bms%20editer/Views/MainWindow.Viewport.cs)** | スクロール・向きパーティションです。横／縦切替、検索／統計から選んだノーツへのスクロール、再生カーソル自動追従を担います。長さは `TimelineControlBase.ComputeTimelineLength` を参照。 |
+| **[MainWindow.Safety.cs](../../bms%20editer/Views/MainWindow.Safety.cs)** | 🛟 安全機能パーティションです。`EnableSafety` 時にセッション開始・2 分自動保存タイマー起動・起動時復旧確認・正常終了時セッション削除・未処理 UI 例外時の緊急保存＋エラーダイアログ・記録フォルダ開放を担います。テストウィンドウでは無効。 |
 | **[Controls/TimelineControlBase.cs](../../bms%20editer/Views/Controls/TimelineControlBase.cs)** | `NoteGridControl` と `OggWaveformControl` の基底クラスです。ズーム・小節数・分割 (`BeatSplit`, 既定 16)・BPM・音源長さ・オフセット、`ChartTimeline` ベースの `EnumerateGridLines`、再生カーソル、BPM 変更フラッシュ、`ComputeTimelineLength` 単一公式を共有します。 |
 | **[Controls/TimelineControlBase.LoopRegion.cs](../../bms%20editer/Views/Controls/TimelineControlBase.LoopRegion.cs)** | 区間リピートの帯と A・B 境界線を波形・グリッドで共通描画する基底パーティションです（帯はグリッド線の下、境界線は上、"A"/"B" 文字は第 1 レーンのノーツを隠さないよう波形のみに描画）。 |
 | **[Controls/NoteGridControl.cs](../../bms%20editer/Views/Controls/NoteGridControl.cs)** | 譜面グリッド・ノーツ・ホールドボディ・ペア問題枠の描画を担います。`Indexing` と `Input` で 3 分割。 |
