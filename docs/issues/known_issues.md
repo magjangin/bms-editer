@@ -31,7 +31,7 @@
 |------|------|------|-------------|
 | ~~1~~ | ~~팔레트 역할 뱃지~~ ([사양 §8](../specifications/hold_pairing_spec.md#8-표시-rendering)) | 작음 | ✅ v0.2.50 해결. 키음 목록·팔레트에 `▶ 홀드 시작`/`■ 홀드 끝` 을 붙여, 번호와 역할이 반대인 프로파일에서 뒤집어 찍는 실수를 찍기 전에 막습니다 |
 | **2** | [드래그로 홀드 배치 (P4)](../specifications/hold_pairing_spec.md#13-드래그로-홀드-배치--입력-충돌을-먼저-풀어야-한다) | 중간 | 홀드 자동 감지와 Undo/Redo가 완료되어 착수 가능합니다 |
-| **2.5** | Dependabot PR 처리 | 작음 | ✅ Avalonia 12.2.1 은 v0.2.16 에서 반영(`Bitmap.Save` → `PngBitmapEncoderOptions` 오버로드, 실앱 열기·재생·종료 확인). 테스트 도구·WebView2·CommunityToolkit·Actions PR 도 v0.2.17 에서 반영(실앱 영상 미리보기 확인) |
+| **2.5** | Dependabot PR 처리 | 작음 | ✅ Avalonia 12.2.2 은 v0.2.16 에서 반영(`Bitmap.Save` → `PngBitmapEncoderOptions` 오버로드, 실앱 열기·재생·종료 확인). 테스트 도구·WebView2·CommunityToolkit·Actions PR 도 v0.2.17 에서 반영(실앱 영상 미리보기 확인) |
 
 > ✅ **S-12 미등록 `#WAV` 노트 격자 구분**, **P-6 음원보다 긴 차트 지원**, **P-12 조건 블록 갈래 재생 필터링**은 2026-11-27 v0.2.0 에서 해결 완료되었습니다 → [해결 기록 T](resolved_issues.md#-t-전체-파일-감사-기능-개선-및-v020-릴리즈-2026-11-27)
 
