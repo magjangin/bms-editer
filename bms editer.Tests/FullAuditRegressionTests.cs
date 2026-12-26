@@ -202,4 +202,52 @@ public sealed class FullAuditRegressionTests : IDisposable
                 vm.Dispose();
                 return true;
             }, CancellationToken.None);
+
+    // ── 곡 제목이 Windows 예약 장치명·끝 점일 때 저장 파일명 회피 ────────────
+    [Theory]
+    [InlineData(null, "chart")]
+    [InlineData("   ", "chart")]
+    [InlineData("...", "chart")]
+    [InlineData("CON", "_CON")]
+    [InlineData("prn", "_prn")]
+    [InlineData("AUX", "_AUX")]
+    [InlineData("NUL", "_NUL")]
+    [InlineData("CONIN$", "_CONIN$")]
+    [InlineData("CONOUT$", "_CONOUT$")]
+    [InlineData("COM1", "_COM1")]
+    [InlineData("LPT9", "_LPT9")]
+    [InlineData("con.mix", "_con.mix")]
+    [InlineData("COM1 .live", "_COM1 .live")]
+    [InlineData("song. ", "song")]
+    [InlineData("a:b?c/d", "a_b_c_d")]
+    [InlineData("COM0", "COM0")]
+    public void 저장_파일명은_Windows_예약_장치명과_끝_점을_안전하게_정규화한다(string? title, string expected)
+    {
+        Assert.Equal(expected, MainWindow.ToSafeFileName(title));
+    }
+
+    // ── 비그레고리력 로캘에서도 오류·스냅숏 파일명 연도는 그레고리력 기준 ─────
+    [Fact]
+    public void 오류_기록과_스냅숏_파일명은_현재_문화권과_무관하게_InvariantCulture_타임스탬프를_쓴다()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("th-TH");
+
+            var logDir = Path.Combine(_directory, "logs");
+            var logPath = ErrorLog.Write(logDir, new InvalidOperationException("th-test-" + Guid.NewGuid()), "audit");
+            Assert.NotNull(logPath);
+            Assert.StartsWith("error-20", Path.GetFileName(logPath!));
+
+            var fixedUtc = new DateTime(2026, 12, 26, 12, 0, 0, DateTimeKind.Utc);
+            var store = new DocumentSnapshotStore(Path.Combine(_directory, "snap-th"), "audit", _ => false, () => fixedUtc);
+            var snapshot = store.WriteSnapshot(null, "#TITLE test\n", new UTF8Encoding(false));
+            Assert.StartsWith("2026", Path.GetFileName(snapshot.SnapshotPath));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+    }
 }

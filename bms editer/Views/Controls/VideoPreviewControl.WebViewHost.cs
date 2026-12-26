@@ -16,6 +16,8 @@ namespace bms_editer.Views.Controls;
 
 public sealed partial class VideoPreviewControl
 {
+    private int _initGeneration;
+
     private async Task EnsureWebViewAsync()
     {
         if (_disposed || _controller is not null)
@@ -24,7 +26,7 @@ public sealed partial class VideoPreviewControl
         if (_initializationTask is not null)
         {
             await _initializationTask;
-            if (_controller is not null)
+            if (_disposed || _controller is not null)
                 return;
 
             _initializationTask = null;
@@ -32,12 +34,13 @@ public sealed partial class VideoPreviewControl
 
         _initializationTask = InitializeWebViewAsync();
         await _initializationTask;
-        if (_controller is null)
+        if (!_disposed && _controller is null)
             _initializationTask = null;
     }
 
     private async Task InitializeWebViewAsync()
     {
+        var generation = ++_initGeneration;
         try
         {
             var topLevel = TopLevel.GetTopLevel(this);
@@ -48,12 +51,21 @@ public sealed partial class VideoPreviewControl
             var userDataFolder = Path.Combine(AppDataPaths.Root, "WebView2");
 
             var environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
+            if (_disposed || generation != _initGeneration)
+                return;
+
             var controller = await environment.CreateCoreWebView2ControllerAsync(handle.Handle);
 
-            // 만드는 사이에 떼어냈으면 여기서 닫는다. 안 그러면 WebView2 프로세스가 남는다.
-            if (_disposed)
+            // 만드는 사이에 떼어냈거나 재초기화가 시작됐으면 여기서 닫는다. 안 그러면 WebView2 프로세스가 남는다.
+            if (_disposed || generation != _initGeneration || _controller is not null)
             {
-                controller.Close();
+                try
+                {
+                    controller.Close();
+                }
+                catch (Exception ex) when (ex is COMException or ObjectDisposedException or InvalidOperationException)
+                {
+                }
                 return;
             }
 
@@ -83,6 +95,9 @@ public sealed partial class VideoPreviewControl
         }
         catch (Exception ex)
         {
+            if (_disposed || generation != _initGeneration)
+                return;
+
             _statusText = $"비디오 엔진 오류: {ex.Message}";
             InvalidateVisual();
         }
@@ -139,6 +154,9 @@ public sealed partial class VideoPreviewControl
 
     private void OnWebViewProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)
     {
+        if (_disposed || !ReferenceEquals(sender, _webView))
+            return;
+
         var recovery = GetRecovery(e.ProcessFailedKind);
         if (recovery == EngineRecovery.None)
             return;
@@ -165,6 +183,7 @@ public sealed partial class VideoPreviewControl
 
     private void CloseFailedEngine()
     {
+        _initGeneration++;
         if (_webView is not null)
         {
             _webView.ProcessFailed -= OnWebViewProcessFailed;

@@ -213,7 +213,7 @@ public partial class MainWindow : Window
 
     private void OnPlaybackFrame(TimeSpan _)
     {
-        if (DataContext is MainWindowViewModel { IsPlaying: true } vm)
+        if (!_isWindowClosed && DataContext is MainWindowViewModel { IsPlaying: true } vm)
         {
             vm.RefreshPlaybackPosition();
             RequestAnimationFrame(OnPlaybackFrame);

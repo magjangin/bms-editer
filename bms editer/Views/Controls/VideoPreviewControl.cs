@@ -262,6 +262,8 @@ public sealed partial class VideoPreviewControl : Control, IDisposable
     public void Dispose()
     {
         _disposed = true;
+        _initGeneration++;
+        _initializationTask = null;
         if (_webView is not null)
         {
             _webView.ProcessFailed -= OnWebViewProcessFailed;

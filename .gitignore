@@ -31,3 +31,11 @@ Desktop.ini
 
 # Publish output
 publish/
+
+# Secrets / certificates / local env
+.env
+.env.*
+*.pfx
+*.key
+*.pem
+*.snk

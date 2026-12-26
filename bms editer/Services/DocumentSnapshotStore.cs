@@ -218,7 +218,7 @@ public sealed class DocumentSnapshotStore
         var savedAtUtc = _utcNow();
         var suffix = kind == SnapshotKind.Auto ? "auto" : "before-save";
         var extension = string.IsNullOrEmpty(Path.GetExtension(originalPath)) ? ".bms" : Path.GetExtension(originalPath);
-        var stem = $"{savedAtUtc.ToLocalTime():yyyyMMdd-HHmmss-fff}_{suffix}";
+        var stem = $"{savedAtUtc.ToLocalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}_{suffix}";
 
         var path = Path.Combine(directory, stem + extension);
         for (var i = 2; File.Exists(path); i++)

@@ -60,6 +60,7 @@ public partial class MainWindow
         Opened += OnOpenedOfferRecovery;
         Closed += (_, _) =>
         {
+            Opened -= OnOpenedOfferRecovery;
             _autoSaveTimer.Stop();
 
             // 여기까지 왔으면 사용자가 닫기를 확정했다(저장했거나 버리기로 했다). 되살릴 것이 없다.
@@ -107,7 +108,7 @@ public partial class MainWindow
 
     private async void ShowUnexpectedError(Exception exception, SnapshotInfo? snapshot, bool hadUnsavedWork, string? logPath)
     {
-        if (_isShowingErrorDialog)
+        if (_isWindowClosed || _isShowingErrorDialog)
             return;
 
         _isShowingErrorDialog = true;
@@ -167,6 +168,9 @@ public partial class MainWindow
                 Log(ex, "작업 복구");
             }
         }
+
+        if (_isWindowClosed)
+            return;
 
         try
         {

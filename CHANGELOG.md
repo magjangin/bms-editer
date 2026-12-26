@@ -4,6 +4,18 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.3.4] - 2026-12-26
+
+### 고침
+- `MainWindow.ToSafeFileName`에서 Windows 예약 장치명(`CON`, `PRN`, `AUX`, `NUL`, `CONIN$`, `CONOUT$`, `COM1`~`COM9`, `LPT1`~`LPT9`, 확장자 앞 이름 포함)과 끝 점·공백을 안전하게 정규화했습니다.
+- `VideoPreviewControl` 비동기 초기화에 세대 번호(`_initGeneration`)와 `OnWebViewProcessFailed`의 `_webView` 참조 일치를 추가해 재부착·엔진 재시작 중 구버전 `CoreWebView2Controller`가 누수되거나 새 컨트롤러를 닫는 레이스를 차단했습니다.
+- `MainWindow.Safety`의 `ShowUnexpectedError`·`OnOpenedOfferRecovery`, `MainWindow.OnPlaybackFrame`에 `_isWindowClosed` 가드를 추가하고, 창 닫기 시 `Opened -= OnOpenedOfferRecovery`를 해제했습니다.
+- `ErrorLog`·`DocumentSnapshotStore` 파일명 타임스탬프에 `CultureInfo.InvariantCulture`를 명시해 비그레고리력 로캘(`th-TH` 등)에서도 그레고리력 연도로 기록되도록 보강했습니다.
+
+### 추가·개선
+- `.gitignore`에 비밀키·인증서·환경변수 파일 패턴(`.env`, `.env.*`, `*.pfx`, `*.key`, `*.pem`, `*.snk`)을 추가했습니다.
+- 예약 장치명·끝 점 정규화 및 비그레고리력 로캘 파일명 타임스탬프 회귀 테스트(17케이스, 전체 789개)를 추가했습니다.
+
 ## [0.3.3] - 2026-12-26
 
 ### 고침

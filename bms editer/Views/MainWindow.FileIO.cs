@@ -299,21 +299,37 @@ public partial class MainWindow
         return file?.TryGetLocalPath();
     }
 
+    private static readonly HashSet<string> ReservedDeviceNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
+        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    };
+
     // 곡 제목을 파일명으로 쓸 수 있게 다듬는다.
     //
     // 예전에는 제목을 그대로 넘겨서, `:` `?` `/` 같은 글자가 든 제목이면
     // 저장 대화상자가 걸렸다. 곡 제목에는 흔한 글자들이다.
-    private static string ToSafeFileName(string? title)
+    internal static string ToSafeFileName(string? title)
     {
         if (string.IsNullOrWhiteSpace(title))
             return "chart";
 
         // GetInvalidFileNameChars 는 부를 때마다 배열을 새로 만든다. 글자마다 부르지 않는다.
         var invalid = Path.GetInvalidFileNameChars();
-        var safe = new string(title.Select(c => Array.IndexOf(invalid, c) >= 0 ? '_' : c).ToArray()).Trim();
+        var safe = new string(title.Select(c => Array.IndexOf(invalid, c) >= 0 ? '_' : c).ToArray()).Trim(' ', '.');
 
-        // 전부 걸러졌거나 점만 남은 경우.
-        return safe.Trim('.').Length == 0 ? "chart" : safe;
+        // 전부 걸러졌거나 점·공백만 남은 경우.
+        if (safe.Length == 0)
+            return "chart";
+
+        // Windows 예약 장치명(확장자 앞 부분 기준, 예: CON, NUL, CON.mix, COM1 .bms)은 저장 대화상자/파일 생성이 실패한다.
+        var dot = safe.IndexOf('.');
+        var stem = (dot >= 0 ? safe[..dot] : safe).TrimEnd(' ');
+        if (ReservedDeviceNames.Contains(stem))
+            return "_" + safe;
+
+        return safe;
     }
 
     internal async Task LoadFolderMediaAsync(MainWindowViewModel vm, string folderPath)

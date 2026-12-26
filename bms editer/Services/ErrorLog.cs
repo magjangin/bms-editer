@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text;
 
@@ -49,7 +50,7 @@ public static class ErrorLog
             Directory.CreateDirectory(directory);
 
             // 예외가 줄줄이 터지면 같은 밀리초에 여러 건이 온다. CreateNew 로 다중 스레드 경합 없이 고유 파일을 만든다.
-            var stem = $"error-{now:yyyyMMdd-HHmmss-fff}";
+            var stem = $"error-{now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture)}";
             var contentBytes = new UTF8Encoding(false).GetBytes(Format(exception, source, now));
             string? path = null;
             for (var i = 1; i <= 1000; i++)
