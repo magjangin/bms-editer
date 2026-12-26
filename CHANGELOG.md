@@ -4,6 +4,13 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.3.3] - 2026-12-26
+
+### 고침
+- `BmsParser.Patterns`의 정규식에 `RegexOptions.CultureInvariant`를 적용해 비영어 로캘(예: `tr-TR`)에서 `#TITLE`·`#BPM` 등 대소문자 매칭이 어긋날 수 있던 문제를 막았습니다.
+- `DocumentSnapshotStore.IsProcessSessionAlive`에서 `int.TryParse`·`long.TryParse`에 `NumberStyles.None` 및 `CultureInfo.InvariantCulture`를 명시했습니다.
+- `MainWindow.Safety.OnOpenAppDataFolderClick`의 `Process.Start` 반환 핸들을 `using`으로 즉시 해제합니다.
+
 ## [0.3.2] - 2026-12-26
 
 ### 바뀜

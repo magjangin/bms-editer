@@ -242,7 +242,7 @@ public partial class MainWindow
         try
         {
             Directory.CreateDirectory(AppDataPaths.Root);
-            Process.Start(new ProcessStartInfo { FileName = AppDataPaths.Root, UseShellExecute = true });
+            using var _ = Process.Start(new ProcessStartInfo { FileName = AppDataPaths.Root, UseShellExecute = true });
         }
         catch (Exception ex)
         {
