@@ -58,10 +58,11 @@ public static class OggDecoder
         // granule 이 5억이면 예전에는 디코딩 전에 954MB 를 잡았다(키음은 여러 개가 동시에 풀린다).
         // Vorbis 는 PCM16 의 1/10~1/40 쯤으로 줄이므로, 미리 잡는 크기는 압축 파일의 128배를 넘기지 않는다.
         // 실제 표본이 더 나오면 아래에서 두 배씩 늘린다.
-        var expectedSamples = reader.TotalSamples * channels;
-        var capacity = expectedSamples > 0 && expectedSamples < int.MaxValue / sizeof(short)
-            ? (int)Math.Min(expectedSamples * sizeof(short), Math.Max(4096, stream.Length * MaxExpansionRatio))
-            : 0;
+        var totalSamples = Math.Max(0L, reader.TotalSamples);
+        var maxPreallocBytes = Math.Min((long)Array.MaxLength, Math.Max(4096L, stream.Length * MaxExpansionRatio));
+        var capacity = totalSamples > 0 && totalSamples <= maxPreallocBytes / sizeof(short) / channels
+            ? (int)(totalSamples * channels * sizeof(short))
+            : (totalSamples > 0 ? (int)maxPreallocBytes : 0);
 
         var bytes = new byte[Math.Max(capacity, 4096)];
         var byteOffset = 0;
