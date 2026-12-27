@@ -226,6 +226,26 @@ public sealed class FullAuditRegressionTests : IDisposable
         Assert.Equal(expected, MainWindow.ToSafeFileName(title));
     }
 
+    // ── 맥이 USB·네트워크 폴더에 남기는 부속 파일(._song.ogg)을 진짜 음원·차트로 고르지 않는다 ─────
+    [Fact]
+    public void 폴더를_열_때_맥_부속_파일은_고르지_않는다()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "bms-editer-mac-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            foreach (var name in new[] { "._song.ogg", "song.ogg", "._a.bms" })
+                File.WriteAllText(Path.Combine(folder, name), "");
+
+            Assert.Equal(new[] { Path.Combine(folder, "song.ogg") }, MainWindow.FindFilesInFolder(folder, new[] { ".ogg" }));
+            Assert.Empty(MainWindow.FindFilesInFolder(folder, new[] { ".bms" }));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     // ── 비그레고리력 로캘에서도 오류·스냅숏 파일명 연도는 그레고리력 기준 ─────
     [Fact]
     public void 오류_기록과_스냅숏_파일명은_현재_문화권과_무관하게_InvariantCulture_타임스탬프를_쓴다()
