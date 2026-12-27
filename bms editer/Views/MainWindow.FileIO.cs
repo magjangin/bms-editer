@@ -418,9 +418,10 @@ public partial class MainWindow
     }
 
     // 폴더 안에서 이 확장자들을 가진 파일을 이름 순으로. 폴더 열기와 동반 미디어 찾기가 같이 쓴다.
-    private static string[] FindFilesInFolder(string folderPath, IEnumerable<string> extensions) =>
+    // 맥이 USB·네트워크 폴더에 남기는 부속 파일(._song.ogg)은 뺀다. 확장자가 진짜와 같고 이름 순 맨 앞이라 진짜 대신 골라진다.
+    internal static string[] FindFilesInFolder(string folderPath, IEnumerable<string> extensions) =>
         Directory.EnumerateFiles(folderPath)
-            .Where(path => HasExtension(path, extensions))
+            .Where(path => HasExtension(path, extensions) && !Path.GetFileName(path).StartsWith("._", StringComparison.Ordinal))
             .OrderBy(path => Path.GetFileName(path), StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
 
