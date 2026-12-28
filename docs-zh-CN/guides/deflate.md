@@ -78,8 +78,8 @@ DEFLATE 解析器通过 **`#WAV` 中注册的文件名关键字**来判断长按
 
 | 类别 | 识别关键字 |
 |:---|:---|
-| **Head（长按起点）** | `홀드 시작`, `홀드시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
-| **Tail（长按终点）** | `홀드 끝`, `홀드끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
+| **Head（长按起点）** | `홀드 시작`, `홀드시작`, `hold 시작`, `hold시작`, `hold_시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
+| **Tail（长按终点）** | `홀드 끝`, `홀드끝`, `hold 끝`, `hold끝`, `hold_끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
 | 其他 | **普通单音符** |
 
 > [!IMPORTANT]

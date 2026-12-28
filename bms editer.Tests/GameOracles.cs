@@ -132,8 +132,8 @@ internal static partial class GameOracles
     // ── DEFLATE ────────────────────────────────────────────────────────────
     // DEFLATE custom chart / Core/Bms/BmsParser.cs PairHoldNotesByKeysound
 
-    private static readonly string[] HoldStartKeywords = { "홀드 시작", "홀드시작", "hold start", "holdstart", "hold_start", "ln start", "lnstart" };
-    private static readonly string[] HoldEndKeywords = { "홀드 끝", "홀드끝", "hold end", "holdend", "hold_end", "ln end", "lnend" };
+    private static readonly string[] HoldStartKeywords = { "홀드 시작", "홀드시작", "hold 시작", "hold시작", "hold_시작", "hold start", "holdstart", "hold_start", "ln start", "lnstart" };
+    private static readonly string[] HoldEndKeywords = { "홀드 끝", "홀드끝", "hold 끝", "hold끝", "hold_끝", "hold end", "holdend", "hold_end", "ln end", "lnend" };
     private static readonly HashSet<string> DeflateNoteChannels = new() { "16", "11", "12", "13", "14" };
 
     private sealed class KeysoundNote
@@ -227,13 +227,15 @@ internal static partial class GameOracles
 
     private static readonly HashSet<string> StargazerLanes = new() { "16", "12", "13", "11" };
 
+    private static readonly string[] StargazerHoldWords = { "hold", "long", "롱", "홀드", "长", "長" };
+    private static readonly string[] StargazerStartWords = { "시작", "start", "head", "开始", "開始", "起始", "起点", "头", "頭" };
+    private static readonly string[] StargazerEndWords = { "끝", "end", "tail", "结束", "終了", "终止", "终点", "尾" };
+
     private static int ClassifyStargazer(string fileName)
     {
-        if (fileName.IndexOf("hold", StringComparison.OrdinalIgnoreCase) < 0) return 0;
-        if (fileName.IndexOf("시작", StringComparison.Ordinal) >= 0
-            || fileName.IndexOf("start", StringComparison.OrdinalIgnoreCase) >= 0) return 1;
-        if (fileName.IndexOf("끝", StringComparison.Ordinal) >= 0
-            || fileName.IndexOf("end", StringComparison.OrdinalIgnoreCase) >= 0) return 2;
+        if (!ContainsAny(fileName, StargazerHoldWords)) return 0;
+        if (ContainsAny(fileName, StargazerStartWords)) return 1;
+        if (ContainsAny(fileName, StargazerEndWords)) return 2;
         return 0;
     }
 

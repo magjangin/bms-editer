@@ -200,7 +200,7 @@ Four mandatory rules, all derived from real game rules:
 | **Include Korean keywords** (`홀드`/`시작`/`끝`) | Two real profiles use Korean keywords |
 | **Explicit check order** (`tailFirst`) | Filenames containing both keywords exist, and games check in opposite orders |
 
-When `requiredKeyword` is set, any filename without it is a normal tap note.
+When `requiredKeyword` is set, any filename without it is a normal tap note. Separate several words with `|` to accept any one of them (`"hold|홀드"`).
 
 > [!CAUTION]
 > **Never include single-letter or generic suffixes (`_s`, `_e`, `_in`, `_out`) in default keywords.**

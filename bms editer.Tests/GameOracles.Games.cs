@@ -386,9 +386,9 @@ internal static partial class GameOracles
                 wavKeyLen = 3;
 
             var norm = wavName.ToLowerInvariant().Replace(" ", "").Replace("_", "").Replace("-", "");
-            if (norm.Contains("홀드시작") || norm.Contains("holdstart") || norm.Contains("longstart") || norm.Contains("lnstart"))
+            if (norm.Contains("홀드시작") || norm.Contains("hold시작") || norm.Contains("holdstart") || norm.Contains("longstart") || norm.Contains("lnstart"))
                 holdStartWavIds.Add(key);
-            else if (norm.Contains("홀드끝") || norm.Contains("holdend") || norm.Contains("longend") || norm.Contains("lnend"))
+            else if (norm.Contains("홀드끝") || norm.Contains("hold끝") || norm.Contains("holdend") || norm.Contains("longend") || norm.Contains("lnend"))
                 holdEndWavIds.Add(key);
         }
 

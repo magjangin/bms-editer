@@ -514,4 +514,47 @@ public sealed class HoldPairingTests
         Assert.Equal(("11", 1, 0.0, "00B"), (head.LaneId, head.Measure, head.Position, head.WavKey));
         Assert.Equal(("11", 2, 0.0, "00A"), (tail.LaneId, tail.Measure, tail.Position, tail.WavKey));
     }
+
+    // 커스텀 모드 네 곳은 서로의 차트 표기를 모두 롱노트로 읽는다. 편집기도 같은 이름을 받아야 화면과 게임이 같다.
+    [Theory]
+    [InlineData("deflate", "hold 시작.wav", "hold 끝.wav")]
+    [InlineData("deflate", "홀드 시작.wav", "홀드 끝.wav")]
+    [InlineData("deflate", "hihat_1 홀드 시작.wav", "hihat_1 홀드 끝.wav")]
+    [InlineData("deflate", "hold_start.wav", "hold_end.wav")]
+    [InlineData("stargazer", "hold 시작.wav", "hold 끝.wav")]
+    [InlineData("stargazer", "홀드 시작.wav", "홀드 끝.wav")]
+    [InlineData("stargazer", "hihat_1 홀드 시작.wav", "hihat_1 홀드 끝.wav")]
+    [InlineData("stargazer", "hold_start.wav", "hold_end.wav")]
+    [InlineData("pump_it_up_rise", "hold 시작.wav", "hold 끝.wav")]
+    [InlineData("pump_it_up_rise", "홀드 시작.wav", "홀드 끝.wav")]
+    [InlineData("pump_it_up_rise", "hihat_1 홀드 시작.wav", "hihat_1 홀드 끝.wav")]
+    [InlineData("pump_it_up_rise", "hold_start.wav", "hold_end.wav")]
+    public void 다른_모드의_홀드_이름도_롱노트로_읽는다(string profileId, string head, string tail)
+    {
+        var wavs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["001"] = head, ["002"] = tail };
+        var notes = new List<BmsNote>
+        {
+            new() { LaneId = "11", Measure = 0, Position = 0, WavKey = "001" },
+            new() { LaneId = "11", Measure = 1, Position = 0, WavKey = "002" },
+        };
+
+        var result = HoldPairingEngine.Pair(notes, wavs, GameProfileCatalog.Default.Find(profileId)!);
+
+        Assert.Single(result.Links);
+    }
+
+    [Theory]
+    [InlineData("synth_start.wav", "synth_end.wav")]
+    [InlineData("kick.wav", "snare.wav")]
+    public void 스타게이저는_홀드_낱말이_없으면_롱노트로_읽지_않는다(string head, string tail)
+    {
+        var wavs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["001"] = head, ["002"] = tail };
+        var notes = new List<BmsNote>
+        {
+            new() { LaneId = "11", Measure = 0, Position = 0, WavKey = "001" },
+            new() { LaneId = "11", Measure = 1, Position = 0, WavKey = "002" },
+        };
+
+        Assert.Empty(HoldPairingEngine.Pair(notes, wavs, GameProfileCatalog.Default.Find("stargazer")!).Links);
+    }
 }

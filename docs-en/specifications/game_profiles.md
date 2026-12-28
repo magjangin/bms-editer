@@ -86,9 +86,9 @@ Values stored in the JSON files. See [hold_pairing_spec.md §2·§5](hold_pairin
 
 | Item | Value |
 |:---|:---|
-| Required keyword | **`hold`** — any filename lacking this is a normal tap note |
-| Head keywords | `시작` `start` |
-| Tail keywords | `끝` `end` |
+| Required keyword | **`hold` · `long` · `롱` · `홀드` · `长` · `長`** — any filename lacking this is a normal tap note |
+| Head keywords | `시작` `start` `head` `开始` `開始` `起始` `起点` `头` `頭` |
+| Tail keywords | `끝` `end` `tail` `结束` `終了` `终止` `终点` `尾` |
 | `tailFirst` | **`false`** — mod checks head keywords first |
 | Policy | `NearestUnconsumedTail` (**assumed**) |
 
@@ -117,8 +117,8 @@ Values stored in the JSON files. See [hold_pairing_spec.md §2·§5](hold_pairin
 | Item | Value |
 |:---|:---|
 | Channels | `16` `11` `12` `13` `14` |
-| Head keywords | `홀드 시작` `홀드시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
-| Tail keywords | `홀드 끝` `홀드끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
+| Head keywords | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
+| Tail keywords | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
 | Required keyword | None |
 | `tailFirst` | **`true`** — a filename containing both counts as Tail |
 | Policy | `NearestUnconsumedTail` — each head takes the nearest unused tail after it |
@@ -148,8 +148,8 @@ Values stored in the JSON files. See [hold_pairing_spec.md §2·§5](hold_pairin
 |:---|:---|
 | Channels | `16` `11` `12` `13` `14` (editor left→right 5-key: `↙ ↖ ◎ ↗ ↘`) |
 | Key width | **Auto 2-digit / 3-digit** (`#WAV01`~`ZZ` default; switches to 3-digit when `#WAV001`~`ZZZ` is detected) |
-| Head keywords | `홀드 시작` `홀드시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart` (incl. space/`_`/`-` variants) |
-| Tail keywords | `홀드 끝` `홀드끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend` (incl. space/`_`/`-` variants) |
+| Head keywords | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart` (incl. space/`_`/`-` variants) |
+| Tail keywords | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend` (incl. space/`_`/`-` variants) |
 | `tailFirst` | **`false`** — mod checks head keywords first |
 | Policy | `ReplacePending` — one pending slot per lane; a new head overwrites the prior head |
 

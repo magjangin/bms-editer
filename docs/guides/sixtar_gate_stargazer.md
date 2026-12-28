@@ -37,8 +37,8 @@
 
 | 파일 이름 조건 (대소문자 무관) | 판정 노트 종류 | Il2Cpp `NoteProperty.linked` |
 |:---|:---:|:---:|
-| `hold` + (`시작` 또는 `start`) | **HoldStart (홀드 시작)** | `StartPoint` |
-| `hold` + (`끝` 또는 `end`) | **HoldEnd (홀드 끝)** | `EndPoint` |
+| `hold`·`long`·`롱`·`홀드`·`长`·`長` 중 하나 + (`시작`, `start`, `head`, `开始`, `開始`, `头`, `頭` 등) | **HoldStart (홀드 시작)** | `StartPoint` |
+| `hold`·`long`·`롱`·`홀드`·`长`·`長` 중 하나 + (`끝`, `end`, `tail`, `结束`, `終了`, `尾` 등) | **HoldEnd (홀드 끝)** | `EndPoint` |
 | 그 외 일반 파일명 | **Normal (일반 단타)** | `None` |
 
 ### 롱노트 작성 예시
