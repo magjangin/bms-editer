@@ -84,9 +84,9 @@ JSON 에 들어 있는 값입니다. 판별 방식과 짝 정책의 뜻은 [hold
 
 | 항목 | 값 |
 |:---|:---|
-| 필수 키워드 | **`hold`** — 이게 없는 파일명은 전부 일반 단노트 |
-| 시작 키워드 | `시작` `start` |
-| 끝 키워드 | `끝` `end` |
+| 필수 키워드 | **`hold` · `long` · `롱` · `홀드` · `长` · `長`** — 이게 없는 파일명은 전부 일반 단노트 |
+| 시작 키워드 | `시작` `start` `head` `开始` `開始` `起始` `起点` `头` `頭` |
+| 끝 키워드 | `끝` `end` `tail` `结束` `終了` `终止` `终点` `尾` |
 | `tailFirst` | **`false`** — 모드가 시작 키워드를 먼저 본다 |
 | 정책 | `NearestUnconsumedTail` (**가정**) |
 
@@ -115,8 +115,8 @@ JSON 에 들어 있는 값입니다. 판별 방식과 짝 정책의 뜻은 [hold
 | 항목 | 값 |
 |:---|:---|
 | 채널 | `16` `11` `12` `13` `14` |
-| 시작 키워드 | `홀드 시작` `홀드시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
-| 끝 키워드 | `홀드 끝` `홀드끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
+| 시작 키워드 | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
+| 끝 키워드 | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
 | 필수 키워드 | 없음 |
 | `tailFirst` | **`true`** — 양쪽을 다 담은 파일명은 끝 |
 | 정책 | `NearestUnconsumedTail` — 시작마다 뒤에 있는 아직 안 쓴 끝 중 가장 가까운 것 |
@@ -146,8 +146,8 @@ JSON 에 들어 있는 값입니다. 판별 방식과 짝 정책의 뜻은 [hold
 |:---|:---|
 | 채널 | `16` `11` `12` `13` `14` (에디터 좌→우 5키: `↙ ↖ ◎ ↗ ↘`) |
 | 키 폭 | **2자리 / 3자리 자동** (`#WAV01`~`ZZ` 기본, `#WAV001`~`ZZZ` 감지 시 3자리 전환) |
-| 시작 키워드 | `홀드 시작` `홀드시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart` (공백·`_`·`-` 변형 포함) |
-| 끝 키워드 | `홀드 끝` `홀드끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend` (공백·`_`·`-` 변형 포함) |
+| 시작 키워드 | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart` (공백·`_`·`-` 변형 포함) |
+| 끝 키워드 | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend` (공백·`_`·`-` 변형 포함) |
 | `tailFirst` | **`false`** — 모드가 시작 키워드를 먼저 본다 |
 | 정책 | `ReplacePending` — 레인마다 대기 칸이 하나뿐이라 새 시작이 앞 시작을 덮어쓴다 |
 

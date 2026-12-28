@@ -86,9 +86,9 @@
 
 | 项目 | 值 |
 |:---|:---|
-| 必需关键词 | **`hold`** — 不含该词的文件名一律视为普通单键 |
-| 起点关键词 | `시작` `start` |
-| 终点关键词 | `끝` `end` |
+| 必需关键词 | **`hold` · `long` · `롱` · `홀드` · `长` · `長`** — 不含该词的文件名一律视为普通单键 |
+| 起点关键词 | `시작` `start` `head` `开始` `開始` `起始` `起点` `头` `頭` |
+| 终点关键词 | `끝` `end` `tail` `结束` `終了` `终止` `终点` `尾` |
 | `tailFirst` | **`false`** — 模组先检查起点关键词 |
 | 策略 | `NearestUnconsumedTail`（**假设**） |
 
@@ -117,8 +117,8 @@
 | 项目 | 值 |
 |:---|:---|
 | 通道 | `16` `11` `12` `13` `14` |
-| 起点关键词 | `홀드 시작` `홀드시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
-| 终点关键词 | `홀드 끝` `홀드끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
+| 起点关键词 | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
+| 终点关键词 | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
 | 必需关键词 | 无 |
 | `tailFirst` | **`true`** — 同时包含双方关键词的文件名判为终点 |
 | 策略 | `NearestUnconsumedTail` — 每个起点匹配其后最近的未使用终点 |
@@ -148,8 +148,8 @@
 |:---|:---|
 | 通道 | `16` `11` `12` `13` `14`（编辑器左→右 5 键：`↙ ↖ ◎ ↗ ↘`） |
 | 键宽 | **2 位 / 3 位自动**（默认 `#WAV01`~`ZZ`，检测到 `#WAV001`~`ZZZ` 时切换为 3 位） |
-| 起点关键词 | `홀드 시작` `홀드시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart`（含空格/`_`/`-` 变体） |
-| 终点关键词 | `홀드 끝` `홀드끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend`（含空格/`_`/`-` 变体） |
+| 起点关键词 | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart`（含空格/`_`/`-` 变体） |
+| 终点关键词 | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend`（含空格/`_`/`-` 变体） |
 | `tailFirst` | **`false`** — 模组先检查起点关键词 |
 | 策略 | `ReplacePending` — 每条轨道只有一个待配对槽位，新起点覆盖前一个起点 |
 

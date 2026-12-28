@@ -95,7 +95,7 @@ public sealed class HoldPairingFuzzTests
         {
             var role = rule.Role;
             foreach (var word in role.HeadKeywords.Concat(role.TailKeywords))
-                names.Add($"{role.RequiredKeyword} {word} {random.Next(9)}.wav".Trim());
+                names.Add($"{AnyWord(role.RequiredKeyword, random)} {word} {random.Next(9)}.wav".Trim());
             foreach (var baseName in role.BaseNames)
             {
                 names.Add(baseName + ".wav");
@@ -151,5 +151,12 @@ public sealed class HoldPairingFuzzTests
             WavKey = keys[random.Next(keys.Count)],
             BranchId = branched ? random.Next(0, 3) : 0,
         }).ToList();
+    }
+
+    // "hold|홀드"처럼 여러 낱말이면 그중 하나를 고른다.
+    private static string AnyWord(string words, Random random)
+    {
+        var list = words.Split('|');
+        return list[random.Next(list.Length)];
     }
 }

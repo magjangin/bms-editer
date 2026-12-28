@@ -77,8 +77,8 @@ The DEFLATE parser identifies hold heads and tails from **keywords in `#WAV` fil
 
 | Role | Recognized Keywords |
 |:---|:---|
-| **Head (Hold start)** | `홀드 시작`, `홀드시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
-| **Tail (Hold end)** | `홀드 끝`, `홀드끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
+| **Head (Hold start)** | `홀드 시작`, `홀드시작`, `hold 시작`, `hold시작`, `hold_시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
+| **Tail (Hold end)** | `홀드 끝`, `홀드끝`, `hold 끝`, `hold끝`, `hold_끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
 | Others | **Normal tap note** |
 
 > [!IMPORTANT]

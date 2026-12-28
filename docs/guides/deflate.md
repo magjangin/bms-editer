@@ -76,8 +76,8 @@ DEFLATE 파서는 **`#WAV`에 등록된 파일 이름의 키워드**로 홀드 �
 
 | 구분 | 인식 키워드 |
 |:---|:---|
-| **Head (홀드 시작)** | `홀드 시작`, `홀드시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
-| **Tail (홀드 끝)** | `홀드 끝`, `홀드끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
+| **Head (홀드 시작)** | `홀드 시작`, `홀드시작`, `hold 시작`, `hold시작`, `hold_시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
+| **Tail (홀드 끝)** | `홀드 끝`, `홀드끝`, `hold 끝`, `hold끝`, `hold_끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
 | 그 외 | **일반 단노트** |
 
 > [!IMPORTANT]

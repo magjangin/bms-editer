@@ -38,8 +38,8 @@ STARGAZER MOD はサウンド ID の数字ではなく、**`#WAV` に登録さ�
 
 | ファイル名条件（大文字・小文字不問） | 判定ノーツ種別 | Il2Cpp `NoteProperty.linked` |
 |:---|:---:|:---:|
-| `hold` + (`시작` または `start`) | **HoldStart（ホールド始点）** | `StartPoint` |
-| `hold` + (`끝` または `end`) | **HoldEnd（ホールド終点）** | `EndPoint` |
+| `hold`·`long`·`롱`·`홀드`·`长`·`長` のいずれか + (`시작`、`start`、`head`、`开始`、`開始`、`头`、`頭` など) | **HoldStart（ホールド始点）** | `StartPoint` |
+| `hold`·`long`·`롱`·`홀드`·`长`·`長` のいずれか + (`끝`、`end`、`tail`、`结束`、`終了`、`尾` など) | **HoldEnd（ホールド終点）** | `EndPoint` |
 | その他の通常ファイル名 | **Normal（通常単打）** | `None` |
 
 ### ロングノーツ作成例

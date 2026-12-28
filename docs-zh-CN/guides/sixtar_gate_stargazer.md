@@ -39,8 +39,8 @@ STARGAZER 模组不是通过声音 ID 数字，而是通过 **`#WAV` 中注册�
 
 | 文件名条件（不区分大小写） | 判定音符类型 | Il2Cpp `NoteProperty.linked` |
 |:---|:---:|:---:|
-| `hold` +（`시작` 或 `start`） | **HoldStart（长按起点）** | `StartPoint` |
-| `hold` +（`끝` 或 `end`） | **HoldEnd（长按终点）** | `EndPoint` |
+| `hold`·`long`·`롱`·`홀드`·`长`·`長` 之一 +（`시작`、`start`、`head`、`开始`、`開始`、`头`、`頭` 等） | **HoldStart（长按起点）** | `StartPoint` |
+| `hold`·`long`·`롱`·`홀드`·`长`·`長` 之一 +（`끝`、`end`、`tail`、`结束`、`終了`、`尾` 等） | **HoldEnd（长按终点）** | `EndPoint` |
 | 其他普通文件名 | **Normal（普通单按）** | `None` |
 
 ### 长按编写示例

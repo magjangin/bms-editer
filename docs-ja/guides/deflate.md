@@ -77,8 +77,8 @@ DEFLATE パーサーは **`#WAV` に登録されたファイル名のキーワ�
 
 | 区分 | 認識キーワード |
 |:---|:---|
-| **Head (ホールド始点)** | `홀드 시작`, `홀드시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
-| **Tail (ホールド終点)** | `홀드 끝`, `홀드끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
+| **Head (ホールド始点)** | `홀드 시작`, `홀드시작`, `hold 시작`, `hold시작`, `hold_시작`, `hold start`, `holdstart`, `hold_start`, `ln start`, `lnstart` |
+| **Tail (ホールド終点)** | `홀드 끝`, `홀드끝`, `hold 끝`, `hold끝`, `hold_끝`, `hold end`, `holdend`, `hold_end`, `ln end`, `lnend` |
 | その他 | **通常単ノーツ** |
 
 > [!IMPORTANT]

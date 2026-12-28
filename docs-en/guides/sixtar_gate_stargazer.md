@@ -38,8 +38,8 @@ The STARGAZER mod identifies hold heads and tails by **keywords in the `#WAV` fi
 
 | Filename Condition (Case-Insensitive) | Classified Note Kind | Il2Cpp `NoteProperty.linked` |
 |:---|:---:|:---:|
-| `hold` + (`시작` or `start`) | **HoldStart** | `StartPoint` |
-| `hold` + (`끝` or `end`) | **HoldEnd** | `EndPoint` |
+| one of `hold`·`long`·`롱`·`홀드`·`长`·`長` + (`시작`, `start`, `head`, `开始`, `開始`, `头`, `頭`, …) | **HoldStart** | `StartPoint` |
+| one of `hold`·`long`·`롱`·`홀드`·`长`·`長` + (`끝`, `end`, `tail`, `结束`, `終了`, `尾`, …) | **HoldEnd** | `EndPoint` |
 | Any other normal filename | **Normal (tap note)** | `None` |
 
 ### Hold Example

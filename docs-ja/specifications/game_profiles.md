@@ -86,9 +86,9 @@ JSON に入っている値です。判別方式とペアポリシーの意味は
 
 | 項目 | 値 |
 |:---|:---|
-| 必須キーワード | **`hold`** — これがないファイル名はすべて通常単ノーツ |
-| 始点キーワード | `시작` `start` |
-| 終点キーワード | `끝` `end` |
+| 必須キーワード | **`hold` · `long` · `롱` · `홀드` · `长` · `長`** — これがないファイル名はすべて通常単ノーツ |
+| 始点キーワード | `시작` `start` `head` `开始` `開始` `起始` `起点` `头` `頭` |
+| 終点キーワード | `끝` `end` `tail` `结束` `終了` `终止` `终点` `尾` |
 | `tailFirst` | **`false`** — MOD が始点キーワードを先に見る |
 | ポリシー | `NearestUnconsumedTail`（**仮定**） |
 
@@ -117,8 +117,8 @@ JSON に入っている値です。判別方式とペアポリシーの意味は
 | 項目 | 値 |
 |:---|:---|
 | チャンネル | `16` `11` `12` `13` `14` |
-| 始点キーワード | `홀드 시작` `홀드시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
-| 終点キーワード | `홀드 끝` `홀드끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
+| 始点キーワード | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `hold_start` `ln start` `lnstart` |
+| 終点キーワード | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `hold_end` `ln end` `lnend` |
 | 必須キーワード | なし |
 | `tailFirst` | **`true`** — 両方を含むファイル名は終点 |
 | ポリシー | `NearestUnconsumedTail` — 各始点より後ろにある未使用の終点のうち最も近い 1 つ |
@@ -148,8 +148,8 @@ JSON に入っている値です。判別方式とペアポリシーの意味は
 |:---|:---|
 | チャンネル | `16` `11` `12` `13` `14`（エディタ左→右 5 キー: `↙ ↖ ◎ ↗ ↘`） |
 | キー幅 | **2 桁 / 3 桁自動**（`#WAV01`~`ZZ` 既定、`#WAV001`~`ZZZ` 検出時に 3 桁切替） |
-| 始点キーワード | `홀드 시작` `홀드시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart`（空白・`_`・`-` 変形含む） |
-| 終点キーワード | `홀드 끝` `홀드끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend`（空白・`_`・`-` 変形含む） |
+| 始点キーワード | `홀드 시작` `홀드시작` `hold 시작` `hold시작` `hold start` `holdstart` `long start` `longstart` `ln start` `lnstart`（空白・`_`・`-` 変形含む） |
+| 終点キーワード | `홀드 끝` `홀드끝` `hold 끝` `hold끝` `hold end` `holdend` `long end` `longend` `ln end` `lnend`（空白・`_`・`-` 変形含む） |
 | `tailFirst` | **`false`** — MOD が始点キーワードを先に見る |
 | ポリシー | `ReplacePending` — レーンごとに待機枠が 1 つだけのため新しい始点が前の始点を上書き |
 

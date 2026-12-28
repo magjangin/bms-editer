@@ -36,7 +36,7 @@ internal static class HoldRoleClassifier
                 if (!wavTexts.TryGetValue(wavKey, out var text) || string.IsNullOrEmpty(text))
                     return (HoldRole.None, HoldRole.None);
 
-                if (role.RequiredKeyword.Length > 0 && !ContainsIgnoreCase(text, role.RequiredKeyword))
+                if (role.RequiredKeyword.Length > 0 && !ContainsAnyKeyword(text, role.RequiredKeyword))
                     return (HoldRole.None, HoldRole.None);
 
                 var isHead = role.HeadKeywords.Any(k => ContainsIgnoreCase(text, k));
@@ -152,6 +152,11 @@ internal static class HoldRoleClassifier
 
         return head == tail ? HoldRole.None : head ? HoldRole.Head : HoldRole.Tail;
     }
+
+    // "hold|홀드"처럼 | 로 나눈 낱말 중 하나만 있으면 된다. 파일 이름에는 | 를 쓸 수 없어 헷갈릴 일이 없다.
+    private static bool ContainsAnyKeyword(string text, string keywords) =>
+        keywords.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(k => ContainsIgnoreCase(text, k));
 
     private static bool ContainsIgnoreCase(string text, string keyword) =>
         keyword.Length > 0 && text.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;

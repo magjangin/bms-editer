@@ -20,12 +20,14 @@
         "type": "FileNameKeyword",
         "headKeywords": [
           "홀드 시작", "홀드시작", "홀드_시작", "홀드-시작",
+          "hold 시작", "hold시작", "hold_시작", "hold-시작",
           "hold start", "holdstart", "hold_start", "hold-start",
           "long start", "longstart", "long_start", "long-start",
           "ln start", "lnstart", "ln_start", "ln-start"
         ],
         "tailKeywords": [
           "홀드 끝", "홀드끝", "홀드_끝", "홀드-끝",
+          "hold 끝", "hold끝", "hold_끝", "hold-끝",
           "hold end", "holdend", "hold_end", "hold-end",
           "long end", "longend", "long_end", "long-end",
           "ln end", "lnend", "ln_end", "ln-end"

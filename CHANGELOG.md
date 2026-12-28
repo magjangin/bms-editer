@@ -4,6 +4,16 @@
 `.github/workflows/release.yml` 이 이 파일의 해당 항목을 릴리즈 노트로 씁니다.
 자세한 경위는 [docs/issues/resolved_issues.md](docs/issues/resolved_issues.md) 에 있습니다.
 
+## [0.3.7] - 2026-12-28
+
+### 고침
+- DEFLATE·STARGAZER·PUMP IT UP RISE 프로파일이 다른 모드의 롱노트 이름(`hold 시작.wav`, `홀드 끝.wav` 등)을 몰라, 차트를 옮겨 오면 격자에 롱노트 몸통이 그려지지 않던 문제를 고쳤습니다. 커스텀 모드 네 곳이 받는 이름과 똑같이 맞췄습니다.
+- STARGAZER 프로파일은 이름에 `hold`가 있어야만 롱노트로 봤습니다. 모드처럼 `long`·`롱`·`홀드`·`长`·`長`도 받습니다.
+
+### 추가·개선
+- 게임 프로파일의 `requiredKeyword`에 `|`로 여러 낱말을 적을 수 있습니다(`"hold|홀드"`). 예전 형식도 그대로 됩니다.
+- 회귀 테스트 14건을 추가했습니다(전체 806개).
+
 ## [0.3.6] - 2026-12-27
 
 ### 고침
