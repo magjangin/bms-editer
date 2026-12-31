@@ -41,11 +41,14 @@ public partial class MainWindow : Window
             e.DragEffects = DragDropEffects.None;
     }
 
+    private bool _isHandlingDrop;
+
     private async void OnWindowDrop(object? sender, DragEventArgs e)
     {
-        if (DataContext is not MainWindowViewModel vm)
+        if (_isWindowClosed || _isHandlingDrop || DataContext is not MainWindowViewModel vm)
             return;
 
+        _isHandlingDrop = true;
         try
         {
             var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).Where(p => !string.IsNullOrEmpty(p)).ToArray();
@@ -62,7 +65,7 @@ public partial class MainWindow : Window
 
             if (HasExtension(first, BmsExtensions))
             {
-                if (!await vm.ConfirmDiscardIfNeededAsync("현재 작업 중인 내용이 모두 사라집니다.\n새 파일을 열까요?"))
+                if (!await vm.ConfirmDiscardIfNeededAsync("현재 작업 중인 내용이 모두 사라집니다.\n새 파일을 열까요?") || _isWindowClosed)
                     return;
 
                 if (vm.LoadBms(first))
@@ -72,7 +75,7 @@ public partial class MainWindow : Window
                     if (!string.IsNullOrEmpty(dir))
                         await LoadCompanionMediaAsync(vm, dir);
                 }
-                else
+                else if (!_isWindowClosed)
                 {
                     await ConfirmWindow.ShowMessageAsync(this, $"차트를 열지 못했습니다.\n\n{vm.LastErrorMessage}", "열기 실패");
                 }
@@ -80,7 +83,7 @@ public partial class MainWindow : Window
             else if (HasExtension(first, OggExtensions))
             {
                 RememberFolder(first);
-                if (await vm.LoadOggAsync(first) == OggLoadResult.Failed)
+                if (await vm.LoadOggAsync(first) == OggLoadResult.Failed && !_isWindowClosed)
                     await ConfirmWindow.ShowMessageAsync(this, $"OGG를 불러오지 못했습니다.\n\n{vm.LastErrorMessage}", "OGG 로드 실패");
             }
             else if (HasExtension(first, VideoExtensions))
@@ -92,6 +95,10 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             Log(ex, "파일 끌어다 놓기");
+        }
+        finally
+        {
+            _isHandlingDrop = false;
         }
     }
 
@@ -120,6 +127,9 @@ public partial class MainWindow : Window
         _isWindowClosed = true;
         Closing -= OnWindowClosing;
         Closed -= OnWindowClosed;
+        RemoveHandler(PointerPressedEvent, OnWindowPointerPressedTunnel);
+        RemoveHandler(DragDrop.DropEvent, OnWindowDrop);
+        RemoveHandler(DragDrop.DragOverEvent, OnWindowDragOver);
         Waveform.ScrubRequested -= OnWaveformScrubRequested;
         EditorSurface.PointerCaptureLost -= OnEditorSurfacePointerCaptureLost;
 
