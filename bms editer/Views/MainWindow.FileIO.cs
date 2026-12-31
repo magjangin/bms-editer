@@ -375,6 +375,8 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            if (_isWindowClosed)
+                return;
             // 권한이 없거나 고른 사이 지워진 폴더. 예전에는 이 예외가 버튼·끌어다 놓기 처리기의 catch 까지 올라가
             // 오류 기록에만 남고 화면에는 아무것도 뜨지 않아, 폴더를 열었는데 왜 아무 일도 없는지 알 수 없었다.
             Log(ex, "폴더 열기");
@@ -385,6 +387,9 @@ public partial class MainWindow
                 "폴더 열기");
             return;
         }
+
+        if (_isWindowClosed)
+            return;
 
         if (candidates.Length == 0)
         {
@@ -425,24 +430,30 @@ public partial class MainWindow
     {
         var document = vm.DocumentGeneration;
 
-        var oggPath = FindBestFile(folderPath, OggExtensions);
+        var oggPath = await Task.Run(() => FindBestFile(folderPath, OggExtensions));
+        if (_isWindowClosed || vm.DocumentGeneration != document)
+            return;
+
         if (oggPath is null)
         {
             vm.ClearOgg();
         }
         // 같은 곡 폴더의 다른 난이도 차트를 열 때는 음원이 그대로다. 5분짜리 곡이면 다시 푸는 데 수 초가 걸린다.
         // 파일이 그 사이 바뀌었으면(DAW 에서 다시 뽑았으면) IsSameOggLoaded 가 false 라 새로 읽는다.
-        else if (!vm.IsSameOggLoaded(oggPath) && await vm.LoadOggAsync(oggPath) == OggLoadResult.Failed)
+        else if (!vm.IsSameOggLoaded(oggPath) && await vm.LoadOggAsync(oggPath) == OggLoadResult.Failed && !_isWindowClosed)
         {
             await ConfirmWindow.ShowMessageAsync(this, $"OGG를 불러오지 못했습니다.\n\n{vm.LastErrorMessage}", "OGG 로드 실패");
         }
 
         // 음원을 읽는 사이 다른 문서를 열었으면 이 폴더의 영상도 붙이지 않는다.
         // 안 그러면 뒤에 연 폴더의 영상을 앞 폴더의 것이 덮어쓴다.
-        if (vm.DocumentGeneration != document)
+        if (_isWindowClosed || vm.DocumentGeneration != document)
             return;
 
-        var videoPath = FindBestFile(folderPath, VideoExtensions);
+        var videoPath = await Task.Run(() => FindBestFile(folderPath, VideoExtensions));
+        if (_isWindowClosed || vm.DocumentGeneration != document)
+            return;
+
         if (videoPath is not null)
             vm.LoadVideo(videoPath);
         else
