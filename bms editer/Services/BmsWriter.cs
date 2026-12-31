@@ -26,6 +26,27 @@ public static class BmsWriter
     {
         var sb = new StringBuilder();
 
+        AppendHeader(sb, chart, title, artist, genre, bpm, player, rank, level);
+        sb.AppendLine();
+
+        var keyWidth = ComputeKeyWidth(chart, wavItems);
+        var outputDirectory = Path.GetDirectoryName(Path.GetFullPath(outputFilePath)) ?? "";
+
+        AppendWavDefinitions(sb, wavItems, keyWidth, outputDirectory);
+        sb.AppendLine();
+
+        var data = new DataSection();
+        CollectPreservedLines(chart, keyWidth, outputDirectory, data);
+        CollectNoteLines(GroupNotes(chart, data), keyWidth, data);
+        AppendDataLines(sb, data);
+
+        return sb.ToString();
+    }
+
+    private static void AppendHeader(
+        StringBuilder sb, BmsChart chart, string title, string artist, string genre,
+        double bpm, int player, int rank, string level)
+    {
         // 값이 빈 헤더는 아예 쓰지 않는다.
         // 예전에는 무조건 다 써서, 세 줄짜리 차트를 열었다 저장하면 원본에 없던
         // `#TITLE `·`#GENRE `·`#PLAYLEVEL ` 같은 빈 줄이 붙어 열한 줄이 됐다.
@@ -63,13 +84,11 @@ public static class BmsWriter
             if (!raw.IsData && !IsConditional(raw))
                 sb.AppendLine(raw.Text);
         }
+    }
 
-        sb.AppendLine();
-
-        var keyWidth = ComputeKeyWidth(chart, wavItems);
-        var emptySlot = new string('0', keyWidth);
-        var outputDirectory = Path.GetDirectoryName(Path.GetFullPath(outputFilePath)) ?? "";
-
+    private static void AppendWavDefinitions(
+        StringBuilder sb, IReadOnlyList<BmsWavItem> wavItems, int keyWidth, string outputDirectory)
+    {
         // 같은 번호가 두 번 정의돼 있으면 마지막 것만 쓴다.
         //
         // WavTable(재생에 쓰는 표)은 원래부터 마지막 것만 남기는데 WavItems 에는 둘 다
@@ -90,19 +109,27 @@ public static class BmsWriter
         {
             sb.Append("#WAV").Append(entry.Key).Append(' ').AppendLine(ResolveOutputPath(entry.Value, outputDirectory));
         }
-        sb.AppendLine();
+    }
 
-        var laneOrder = BuildLaneOrder(chart.Lanes);
+    // 편집한 건반 줄과 보존한 원문 줄을 내보낸다.
+    //
+    // 조건 블록(#RANDOM/#IF/#SWITCH) 밖의 줄은 마디 순서로, 블록 안의 줄과 제어 줄은
+    // **원문 줄 순서 그대로** 따로 쓴다. 예전에는 둘을 한 번에 마디 순으로 섞어서,
+    // 여러 마디에 걸친 #IF 블록 사이로 블록 밖의 줄(BGM 등)이 끼어들어 조건부가 되어 버렸다.
+    // BMS 는 블록 밖 데이터 줄의 위치에 의미가 없으므로 앞에 몰아 써도 결과가 같다.
+    private sealed class DataSection
+    {
+        public List<(int Measure, int Order, string Text)> Plain { get; } = new();
+        public List<(double Order, int Tie, string Text)> Conditional { get; } = new();
 
-        // 편집한 건반 줄과 보존한 원문 줄을 내보낸다.
-        //
-        // 조건 블록(#RANDOM/#IF/#SWITCH) 밖의 줄은 마디 순서로, 블록 안의 줄과 제어 줄은
-        // **원문 줄 순서 그대로** 따로 쓴다. 예전에는 둘을 한 번에 마디 순으로 섞어서,
-        // 여러 마디에 걸친 #IF 블록 사이로 블록 밖의 줄(BGM 등)이 끼어들어 조건부가 되어 버렸다.
-        // BMS 는 블록 밖 데이터 줄의 위치에 의미가 없으므로 앞에 몰아 써도 결과가 같다.
-        var plainLines = new List<(int Measure, int Order, string Text)>();
-        var conditionalLines = new List<(double Order, int Tie, string Text)>();
+        // 갈래마다 원문에서 마지막으로 나온 줄 순서. 원문 줄이 없는 새 노트 줄을 그 갈래 끝에 붙인다.
+        public Dictionary<int, int> LastOrderByBranch { get; } = new();
+    }
 
+    private readonly record struct NoteGroup(int Measure, int BranchId, string LaneId, int LaneSortOrder, List<BmsNote> Notes);
+
+    private static void CollectPreservedLines(BmsChart chart, int keyWidth, string outputDirectory, DataSection data)
+    {
         // 갈래 안에 마디 길이(02)가 있는 마디와 그 첫 줄 순서.
         var conditionalLengths = new Dictionary<int, int>();
         foreach (var raw in chart.PreservedLines)
@@ -111,38 +138,40 @@ public static class BmsWriter
                 conditionalLengths[raw.Measure] = Math.Min(raw.Order, conditionalLengths.GetValueOrDefault(raw.Measure, int.MaxValue));
         }
 
-        // 갈래마다 원문에서 마지막으로 나온 줄 순서. 원문 줄이 없는 새 노트 줄을 그 갈래 끝에 붙인다.
-        var lastOrderByBranch = new Dictionary<int, int>();
-
         foreach (var raw in chart.PreservedLines)
         {
             if (IsConditional(raw))
             {
                 var order = Math.Max(0, raw.Order);
-                conditionalLines.Add((order, 0, raw.Wav is { } wav
+                data.Conditional.Add((order, 0, raw.Wav is { } wav
                     ? $"#WAV{PadKey(wav.Key, keyWidth)} {ResolveOutputPath(wav, outputDirectory)}"
                     : raw.Text));
 
                 if (raw.BranchId > 0)
-                    RaiseLastOrder(lastOrderByBranch, raw.BranchId, order);
+                    RaiseLastOrder(data.LastOrderByBranch, raw.BranchId, order);
             }
             else if (raw.IsData)
             {
                 // 마디 길이(02)만은 위치에 의미가 있다. 같은 마디에 두 줄이면 나중 줄이 이긴다.
                 // 갈래 안의 것보다 뒤에 있던 줄을 앞에 몰아 쓰면 저장하면서 다른 값이 이기게 된다.
                 if (conditionalLengths.TryGetValue(raw.Measure, out var first) && raw.Order > first && IsMeasureLengthLine(raw))
-                    conditionalLines.Add((raw.Order, 0, raw.Text));
+                    data.Conditional.Add((raw.Order, 0, raw.Text));
                 else
-                    plainLines.Add((raw.Measure, 0, raw.Text));
+                    data.Plain.Add((raw.Measure, 0, raw.Text));
             }
         }
+    }
 
+    // 노트를 (마디, 갈래, 레인)으로 묶어 내보낼 순서로 세운다. 갈래의 마지막 줄 순서도 노트 줄까지 넣어 갱신한다.
+    private static List<NoteGroup> GroupNotes(BmsChart chart, DataSection data)
+    {
+        var laneOrder = BuildLaneOrder(chart.Lanes);
         var groupedNotes = new Dictionary<(int Measure, int BranchId, string LaneId), List<BmsNote>>();
         foreach (var note in chart.Notes)
         {
             // 노트 줄도 세어야 새 노트 줄이 갈래의 첫 줄이 아니라 끝에 붙는다.
             if (note.BranchId > 0 && note.SourceLineOrder > 0)
-                RaiseLastOrder(lastOrderByBranch, note.BranchId, note.SourceLineOrder);
+                RaiseLastOrder(data.LastOrderByBranch, note.BranchId, note.SourceLineOrder);
 
             var key = (note.Measure, note.BranchId, note.LaneId);
             if (!groupedNotes.TryGetValue(key, out var list))
@@ -153,11 +182,11 @@ public static class BmsWriter
             list.Add(note);
         }
 
-        var orderedGroups = new List<(int Measure, int BranchId, string LaneId, int LaneSortOrder, List<BmsNote> Notes)>(groupedNotes.Count);
+        var orderedGroups = new List<NoteGroup>(groupedNotes.Count);
         foreach (var kv in groupedNotes)
         {
             var lOrder = laneOrder.TryGetValue(kv.Key.LaneId, out var order) ? order : int.MaxValue;
-            orderedGroups.Add((kv.Key.Measure, kv.Key.BranchId, kv.Key.LaneId, lOrder, kv.Value));
+            orderedGroups.Add(new NoteGroup(kv.Key.Measure, kv.Key.BranchId, kv.Key.LaneId, lOrder, kv.Value));
         }
 
         orderedGroups.Sort((a, b) =>
@@ -169,6 +198,12 @@ public static class BmsWriter
             return a.LaneSortOrder.CompareTo(b.LaneSortOrder);
         });
 
+        return orderedGroups;
+    }
+
+    private static void CollectNoteLines(List<NoteGroup> orderedGroups, int keyWidth, DataSection data)
+    {
+        var emptySlot = new string('0', keyWidth);
         foreach (var group in orderedGroups)
         {
             // 같은 자리에 겹친 노트는 뒤에 적힌 것이 남아야 한다(FillSlots). List.Sort 는 16개가 넘으면 같은 값끼리의
@@ -183,34 +218,41 @@ public static class BmsWriter
 
             if (group.BranchId > 0)
             {
-                // 원문 줄에서 온 노트면 그 줄 자리에, 아니면(옮긴 노트) 같은 갈래의 마지막 줄 바로 뒤에 둔다.
-                var sourceOrder = 0;
-                for (var i = 0; i < notes.Count; i++)
-                {
-                    var lineOrder = notes[i].SourceLineOrder;
-                    if (lineOrder > 0 && (sourceOrder == 0 || lineOrder < sourceOrder))
-                        sourceOrder = lineOrder;
-                }
-
-                double order = sourceOrder > 0
-                    ? sourceOrder
-                    : lastOrderByBranch.TryGetValue(group.BranchId, out var last) ? last + 0.5 : double.MaxValue;
-                conditionalLines.Add((order, (group.Measure * 1000) + lIndex, text));
+                var order = BranchLineOrder(notes, group.BranchId, data.LastOrderByBranch);
+                data.Conditional.Add((order, (group.Measure * 1000) + lIndex, text));
             }
             else
             {
-                plainLines.Add((group.Measure, lIndex, text));
+                data.Plain.Add((group.Measure, lIndex, text));
             }
         }
+    }
 
+    // 원문 줄에서 온 노트면 그 줄 자리에, 아니면(옮긴 노트) 같은 갈래의 마지막 줄 바로 뒤에 둔다.
+    private static double BranchLineOrder(IReadOnlyList<BmsNote> notes, int branchId, Dictionary<int, int> lastOrderByBranch)
+    {
+        var sourceOrder = 0;
+        for (var i = 0; i < notes.Count; i++)
+        {
+            var lineOrder = notes[i].SourceLineOrder;
+            if (lineOrder > 0 && (sourceOrder == 0 || lineOrder < sourceOrder))
+                sourceOrder = lineOrder;
+        }
+
+        if (sourceOrder > 0)
+            return sourceOrder;
+
+        return lastOrderByBranch.TryGetValue(branchId, out var last) ? last + 0.5 : double.MaxValue;
+    }
+
+    private static void AppendDataLines(StringBuilder sb, DataSection data)
+    {
         // OrderBy 는 안정 정렬이라 순서 값이 같은 원문 줄끼리는 담은 순서가 유지된다.
-        foreach (var line in plainLines.OrderBy(d => d.Measure).ThenBy(d => d.Order))
+        foreach (var line in data.Plain.OrderBy(d => d.Measure).ThenBy(d => d.Order))
             sb.AppendLine(line.Text);
 
-        foreach (var line in conditionalLines.OrderBy(d => d.Order).ThenBy(d => d.Tie))
+        foreach (var line in data.Conditional.OrderBy(d => d.Order).ThenBy(d => d.Tie))
             sb.AppendLine(line.Text);
-
-        return sb.ToString();
     }
 
     private static bool IsMeasureLengthLine(BmsRawLine raw)

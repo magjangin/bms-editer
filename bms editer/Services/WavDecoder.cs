@@ -29,125 +29,141 @@ public static class WavDecoder
             using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             using var reader = new BinaryReader(stream);
 
-            if (stream.Length < 12)
-                return null;
-
-            var riff = reader.ReadBytes(4);
-            if (riff[0] != 'R' || riff[1] != 'I' || riff[2] != 'F' || riff[3] != 'F')
-                return null;
-
-            reader.ReadInt32(); // fileSize
-
-            var wave = reader.ReadBytes(4);
-            if (wave[0] != 'W' || wave[1] != 'A' || wave[2] != 'V' || wave[3] != 'E')
-                return null;
-
-            short audioFormat = 0;
-            short channels = 0;
-            int sampleRate = 0;
-            short bitsPerSample = 0;
-            byte[]? dataBytes = null;
-
-            while (stream.Position + 8 <= stream.Length)
-            {
-                var chunkIdBytes = reader.ReadBytes(4);
-                var chunkId = System.Text.Encoding.ASCII.GetString(chunkIdBytes);
-                var chunkSize = reader.ReadUInt32();
-                var remainingBytes = stream.Length - stream.Position;
-
-                // 녹음 중에 끊긴 파일이나 스트리밍 방식으로 쓰는 도구(일부 DAW·레코더)는 data 크기를
-                // 0xFFFFFFFF 같은 자리표시 값으로 남긴다. 예전에는 int 로 읽어 음수가 되면 그대로 멈춰
-                // 멀쩡한 표본이 있는데도 키음이 통째로 빠졌다. data 는 파일 끝까지를 크기로 삼는다.
-                if (chunkSize > remainingBytes && chunkId != "data")
-                    break;
-
-                var safeChunkSize = (int)Math.Min(Math.Min((long)chunkSize, remainingBytes), int.MaxValue);
-
-                if (chunkId == "fmt ")
-                {
-                    if (safeChunkSize < 16)
-                        return null;
-
-                    audioFormat = reader.ReadInt16();
-                    channels = reader.ReadInt16();
-                    sampleRate = reader.ReadInt32();
-                    reader.ReadInt32(); // byteRate
-                    reader.ReadInt16(); // blockAlign
-                    bitsPerSample = reader.ReadInt16();
-
-                    var readBytes = 16;
-
-                    // WAVE_FORMAT_EXTENSIBLE (0xFFFE) 처리
-                    if (audioFormat == unchecked((short)0xFFFE) && safeChunkSize >= 18)
-                    {
-                        var extraSize = reader.ReadInt16();
-                        readBytes += 2;
-                        if (extraSize >= 22 && safeChunkSize >= readBytes + 22)
-                        {
-                            reader.ReadInt16(); // validBitsPerSample
-                            reader.ReadInt32(); // channelMask
-                            var subFormatTag = reader.ReadInt16(); // 첫 2바이트가 GUID 포맷 (1 = PCM, 3 = Float)
-                            stream.Seek(14, SeekOrigin.Current); // 나머지 14바이트 GUID
-                            readBytes += 22;
-                            audioFormat = subFormatTag;
-                        }
-                    }
-
-                    var remaining = safeChunkSize - readBytes;
-                    if (remaining > 0)
-                        stream.Seek(remaining, SeekOrigin.Current);
-
-                    if (dataBytes is not null)
-                        break;
-                }
-                else if (chunkId == "data")
-                {
-                    dataBytes = reader.ReadBytes(safeChunkSize);
-                    if (sampleRate > 0 && channels > 0)
-                        break;
-                }
-                else
-                {
-                    stream.Seek(safeChunkSize, SeekOrigin.Current);
-                }
-
-                // RIFF 청크 2바이트 워드 패딩 처리
-                if ((chunkSize & 1) != 0 && stream.Position < stream.Length)
-                {
-                    stream.Position++;
-                }
-            }
-
-            if (dataBytes is null || channels <= 0 || sampleRate <= 0 || bitsPerSample <= 0)
-                return null;
-
-            // PCM(1) 또는 IEEE Float(3) 지원
-            if (audioFormat != 1 && audioFormat != 3)
-                return null;
-
-            // 키음 대부분은 이미 44.1kHz 16비트다. 이때는 float 로 풀었다가 다시 short 로 줄이지 않고
-            // 그대로 옮긴다. 중간 float 배열(원본의 두 배 크기)과 표본마다의 나눗셈·곱셈이 사라지고,
-            // 왕복 변환에서 생기던 1 LSB 손실(32767 → 32766)도 없어진다.
-            if (audioFormat == 1 && bitsPerSample == 16 && sampleRate == TargetSampleRate && channels is 1 or 2)
-            {
-                var direct = CopyPcm16(dataBytes, channels);
-                return direct.Length == 0 ? null : new PcmAudioData(direct, TargetSampleRate, TargetChannels);
-            }
-
-            var sourceFrames = ExtractFrames(dataBytes, audioFormat, channels, bitsPerSample);
-            if (sourceFrames is null || sourceFrames.Length == 0)
-                return null;
-
-            var resampled = ResampleToStereo44100(sourceFrames, channels, sampleRate);
-
-            // 너무 길거나(60분 초과) 변환 결과가 비면 "풀었지만 소리 없음" 대신 실패로 알린다.
-            // 그래야 부르는 쪽이 PlaySound 대체 재생으로 넘어가거나 누락으로 표시할 수 있다.
-            return resampled.Length == 0 ? null : new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
+            return ReadRiffHeader(reader) && ReadChunks(reader) is var (format, data)
+                ? ToStereo44100(format, data)
+                : null;
         }
         catch
         {
             return null;
         }
+    }
+
+    private readonly record struct WavFormat(short Tag, short Channels, int SampleRate, short BitsPerSample);
+
+    private static bool ReadRiffHeader(BinaryReader reader)
+    {
+        if (reader.BaseStream.Length < 12)
+            return false;
+
+        if (!reader.ReadBytes(4).AsSpan().SequenceEqual("RIFF"u8))
+            return false;
+
+        reader.ReadInt32(); // fileSize
+        return reader.ReadBytes(4).AsSpan().SequenceEqual("WAVE"u8);
+    }
+
+    // fmt 청크 하나를 읽고 청크 끝까지 넘긴다. 크기가 모자라면 null.
+    private static WavFormat? ReadFormatChunk(BinaryReader reader, int chunkSize)
+    {
+        if (chunkSize < 16)
+            return null;
+
+        var tag = reader.ReadInt16();
+        var channels = reader.ReadInt16();
+        var sampleRate = reader.ReadInt32();
+        reader.ReadInt32(); // byteRate
+        reader.ReadInt16(); // blockAlign
+        var bitsPerSample = reader.ReadInt16();
+
+        var readBytes = 16;
+
+        // WAVE_FORMAT_EXTENSIBLE (0xFFFE) 처리
+        if (tag == unchecked((short)0xFFFE) && chunkSize >= 18)
+        {
+            var extraSize = reader.ReadInt16();
+            readBytes += 2;
+            if (extraSize >= 22 && chunkSize >= 40)
+            {
+                reader.ReadInt16(); // validBitsPerSample
+                reader.ReadInt32(); // channelMask
+                tag = reader.ReadInt16(); // 첫 2바이트가 GUID 포맷 (1 = PCM, 3 = Float)
+                reader.BaseStream.Seek(14, SeekOrigin.Current); // 나머지 14바이트 GUID
+                readBytes += 22;
+            }
+        }
+
+        if (chunkSize > readBytes)
+            reader.BaseStream.Seek(chunkSize - readBytes, SeekOrigin.Current);
+
+        return new WavFormat(tag, channels, sampleRate, bitsPerSample);
+    }
+
+    // 청크를 차례로 훑어 형식(fmt)과 소리(data)를 찾는다. 둘 중 하나라도 없으면 null.
+    private static (WavFormat Format, byte[] Data)? ReadChunks(BinaryReader reader)
+    {
+        var stream = reader.BaseStream;
+        WavFormat format = default;
+        byte[]? data = null;
+
+        while (stream.Position + 8 <= stream.Length)
+        {
+            var chunkId = System.Text.Encoding.ASCII.GetString(reader.ReadBytes(4));
+            var chunkSize = reader.ReadUInt32();
+            var remainingBytes = stream.Length - stream.Position;
+
+            // 녹음 중에 끊긴 파일이나 스트리밍 방식으로 쓰는 도구(일부 DAW·레코더)는 data 크기를
+            // 0xFFFFFFFF 같은 자리표시 값으로 남긴다. 예전에는 int 로 읽어 음수가 되면 그대로 멈춰
+            // 멀쩡한 표본이 있는데도 키음이 통째로 빠졌다. data 는 파일 끝까지를 크기로 삼는다.
+            if (chunkSize > remainingBytes && chunkId != "data")
+                break;
+
+            var safeChunkSize = (int)Math.Min(Math.Min((long)chunkSize, remainingBytes), int.MaxValue);
+
+            if (chunkId == "fmt ")
+            {
+                if (ReadFormatChunk(reader, safeChunkSize) is not { } parsed)
+                    return null;
+
+                format = parsed;
+                if (data is not null)
+                    break;
+            }
+            else if (chunkId == "data")
+            {
+                data = reader.ReadBytes(safeChunkSize);
+                if (format.SampleRate > 0 && format.Channels > 0)
+                    break;
+            }
+            else
+            {
+                stream.Seek(safeChunkSize, SeekOrigin.Current);
+            }
+
+            // RIFF 청크 2바이트 워드 패딩 처리
+            if ((chunkSize & 1) != 0 && stream.Position < stream.Length)
+                stream.Position++;
+        }
+
+        return data is null || format.Channels <= 0 || format.SampleRate <= 0 || format.BitsPerSample <= 0
+            ? null
+            : (format, data);
+    }
+
+    private static PcmAudioData? ToStereo44100(WavFormat format, byte[] data)
+    {
+        // PCM(1) 또는 IEEE Float(3) 지원
+        if (format.Tag != 1 && format.Tag != 3)
+            return null;
+
+        // 키음 대부분은 이미 44.1kHz 16비트다. 이때는 float 로 풀었다가 다시 short 로 줄이지 않고
+        // 그대로 옮긴다. 중간 float 배열(원본의 두 배 크기)과 표본마다의 나눗셈·곱셈이 사라지고,
+        // 왕복 변환에서 생기던 1 LSB 손실(32767 → 32766)도 없어진다.
+        if (format is { Tag: 1, BitsPerSample: 16, SampleRate: TargetSampleRate, Channels: 1 or 2 })
+        {
+            var direct = CopyPcm16(data, format.Channels);
+            return direct.Length == 0 ? null : new PcmAudioData(direct, TargetSampleRate, TargetChannels);
+        }
+
+        var sourceFrames = ExtractFrames(data, format.Tag, format.Channels, format.BitsPerSample);
+        if (sourceFrames is null || sourceFrames.Length == 0)
+            return null;
+
+        var resampled = ResampleToStereo44100(sourceFrames, format.Channels, format.SampleRate);
+
+        // 너무 길거나(60분 초과) 변환 결과가 비면 "풀었지만 소리 없음" 대신 실패로 알린다.
+        // 그래야 부르는 쪽이 PlaySound 대체 재생으로 넘어가거나 누락으로 표시할 수 있다.
+        return resampled.Length == 0 ? null : new PcmAudioData(resampled, TargetSampleRate, TargetChannels);
     }
 
     // 44.1kHz 16비트 PCM 을 스테레오 short 배열로 바로 옮긴다. 모노는 좌우에 같은 값을 넣는다.
